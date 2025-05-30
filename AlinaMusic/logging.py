@@ -23,6 +23,8 @@ logging.basicConfig(
     ],
 )
 
+LOGGERR = logging.getLogger(__name__)
+
 for noisy in ["httpx", "ntgcalls", "pyrogram", "pytgcalls", "pymongo"]:
     logging.getLogger(noisy).setLevel(logging.ERROR)
 
