@@ -78,5 +78,5 @@ def git():
             nrs.pull(config.UPSTREAM_BRANCH)
         except GitCommandError:
             repo.git.reset("--hard", "FETCH_HEAD")
-        install_req("pip3 install --no-cache-dir -r requirements.txt")
+        install_req()
         LOGGER(__name__).info(f"Fetched Updates from: {REPO_LINK}")
