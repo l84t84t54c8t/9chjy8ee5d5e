@@ -14,22 +14,17 @@ import traceback
 from ntgcalls import TelegramServerError
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import (
+    BadRequest,
     ChannelsTooMuch,
     ChatAdminRequired,
     FloodWait,
     InviteRequestSent,
     UserAlreadyParticipant,
 )
-from pyrogram.errors.exceptions.forbidden_403 import UserNotParticipant
 from pyrogram.types import InlineKeyboardMarkup
 from pytgcalls import PyTgCalls, filters
 from pytgcalls.exceptions import NoActiveGroupCall
-from pytgcalls.types import (
-    ChatUpdate,
-    GroupCallConfig,
-    MediaStream,
-    StreamEnded,
-)
+from pytgcalls.types import ChatUpdate, GroupCallConfig, MediaStream, StreamEnded
 
 import config
 from AlinaMusic import app, userbot
@@ -198,24 +193,38 @@ class Call:
             _ = get_string(language)
         except Exception:
             _ = get_string("en")
+
+        # FIXED: Use BadRequest with error ID check instead of UserNotParticipant
         try:
             try:
                 get = await app.get_chat_member(chat_id, userbot.id)
+                if get.status in [ChatMemberStatus.BANNED, ChatMemberStatus.RESTRICTED]:
+                    try:
+                        await app.unban_chat_member(chat_id, userbot.id)
+                    except Exception:
+                        raise AssistantErr(
+                            _["call_2"].format(userbot.username, userbot.id)
+                        )
             except ChatAdminRequired:
                 raise AssistantErr(_["call_1"])
-            if get.status in [ChatMemberStatus.BANNED, ChatMemberStatus.RESTRICTED]:
-                try:
-                    await app.unban_chat_member(chat_id, userbot.id)
-                except Exception:
-                    raise AssistantErr(_["call_2"].format(userbot.username, userbot.id))
-        except UserNotParticipant:
-            pass
+            except BadRequest as e:
+                # Handle USER_NOT_PARTICIPANT error specifically
+                if e.ID == "USER_NOT_PARTICIPANT":
+                    pass  # Normal case - we'll join the chat later
+                else:
+                    raise  # Re-raise other BadRequest errors
+        except Exception as e:
+            # Catch-all for other unexpected exceptions
+            raise AssistantErr(_["call_3"].format(type(e).__name__))
+
+        # Rest of the function remains unchanged
         try:
             chat = await app.get_chat(chat_id)
         except ChatAdminRequired:
             raise AssistantErr(_["call_1"])
         except Exception as e:
             raise AssistantErr(_["call_3"].format(app.mention, type(e).__name__))
+
         if chat_id in links:
             invitelink = links[chat_id]
         else:
@@ -235,11 +244,9 @@ class Call:
                         _["call_3"].format(app.mention, type(e).__name__)
                     )
 
-            if invitelink.startswith("https://t.me/+"):
-                invitelink = invitelink.replace(
-                    "https://t.me/+", "https://t.me/joinchat/"
-                )
-            links[chat_id] = invitelink
+        if invitelink.startswith("https://t.me/+"):
+            invitelink = invitelink.replace("https://t.me/+", "https://t.me/joinchat/")
+        links[chat_id] = invitelink
 
         try:
             await asyncio.sleep(1)
@@ -250,7 +257,6 @@ class Call:
             except Exception as e:
                 raise AssistantErr(_["call_3"].format(type(e).__name__))
             await asyncio.sleep(1)
-            # raise AssistantErr(_["call_6"].format(app.mention))
         except UserAlreadyParticipant:
             pass
         except ChannelsTooMuch:
@@ -271,7 +277,6 @@ class Call:
                     attempts += 1
                     userbot = await set_assistant(chat_id)
                     return await self.join_chat(chat_id, attempts)
-
                 raise AssistantErr(_["call_10"].format(time))
         except Exception as e:
             raise AssistantErr(_["call_3"].format(type(e).__name__))
@@ -645,7 +650,7 @@ class Call:
         for x in await get_active_chats():
             t.append(self.leave_call(x))
         await asyncio.gather(*t, return_exceptions=True)
-        
+
     async def decorators(self):
         for call in self.calls:
 
