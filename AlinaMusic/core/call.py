@@ -309,16 +309,12 @@ class Call:
             )
 
         try:
-            # Optional: proactively check if group call is active
-            group_call = await assistant.get_call(chat_id)
-            if not group_call:
-                raise NoActiveGroupCall()
 
-                await assistant.play(
-                    chat_id,
-                    stream=stream,
-                    config=call_config,
-                )
+            await assistant.play(
+                chat_id,
+                stream=stream,
+                config=call_config,
+            )
 
         except NoActiveGroupCall:
             raise AssistantErr(
