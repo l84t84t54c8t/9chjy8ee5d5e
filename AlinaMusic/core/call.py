@@ -309,10 +309,25 @@ class Call:
             )
 
         try:
-            await assistant.play(
-                chat_id,
-                stream=stream,
-                config=call_config,
+            # Optional: proactively check if group call is active
+            group_call = await assistant.get_call(chat_id)
+            if not group_call:
+                raise NoActiveGroupCall()
+
+                await assistant.play(
+                    chat_id,
+                    stream=stream,
+                    config=call_config,
+                )
+
+        except NoActiveGroupCall:
+            raise AssistantErr(
+                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
+            )
+
+        except TelegramServerError:
+            raise AssistantErr(
+                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
             )
         except Exception:
             traceback.print_exc()
@@ -323,20 +338,19 @@ class Call:
                     stream=stream,
                     config=call_config,
                 )
+            except NoActiveGroupCall:
+                raise AssistantErr(
+                    "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
+                )
+            except TelegramServerError:
+                raise AssistantErr(
+                    "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
+                )
             except Exception:
                 traceback.print_exc()
                 raise AssistantErr(
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
-
-        except NoActiveGroupCall:
-            raise AssistantErr(
-                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
-            )
-        except TelegramServerError:
-            raise AssistantErr(
-                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
-            )
         await add_active_chat(chat_id)
         await music_on(chat_id)
         if video:
