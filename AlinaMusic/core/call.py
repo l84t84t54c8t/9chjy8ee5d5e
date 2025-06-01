@@ -341,6 +341,7 @@ class Call:
         await music_on(chat_id)
         if video:
             await add_active_video_chat(chat_id)
+            
 
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
