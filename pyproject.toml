@@ -1,5 +1,8 @@
 [build-system]
-requires = ["setuptools~=78.1.1", "black", "ruff"]
+requires = [
+    "setuptools>=61.0,<69.0",
+    "jaraco.functools<3.6"
+]
 build-backend = "setuptools.build_meta"
 
 [project]
