@@ -209,7 +209,7 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.1" },
-    { name = "g4f", extras = ["all"], specifier = "==0.5.3.0" },
+    { name = "g4f", extras = ["all"], specifier = "==0.5.3.2" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.44" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -221,7 +221,7 @@ requires-dist = [
     { name = "instaloader", specifier = "==4.14.1" },
     { name = "kurigram", specifier = "==2.2.4" },
     { name = "lexica-api", specifier = "==1.6.0" },
-    { name = "lyricsgenius", specifier = "==3.6.2" },
+    { name = "lyricsgenius", specifier = "==3.6.4" },
     { name = "mpv", specifier = "==1.0.8" },
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "nekos-py", specifier = "==1.1.0" },
@@ -1122,7 +1122,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "0.5.3.0"
+version = "0.5.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1131,9 +1131,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/72/e3/05d42edde60d3e2dd4e8e6c3d3a0344b6af7a1cc21d59a5a7e380793cbad/g4f-0.5.3.0.tar.gz", hash = "sha256:1b2d94b9bbb949269e498291f3f90a74e5bb367b077a77467319369551bb08ae", size = 388937, upload-time = "2025-05-21T15:57:29.649Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/23/53/b754347ad56ac8a8fbac60c04a623008314818c31a056fac4fc60ca69e55/g4f-0.5.3.2.tar.gz", hash = "sha256:1d7e33c9c4d8d1acd3f81171cbea71d8de3bea3a90f6f49d22b74a18a65e2323", size = 362119, upload-time = "2025-05-31T10:16:19.206Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/44/9d22c2612f3decf2ffa9a90382f57393f5cdc8bd950409cc8ad81bf6ff10/g4f-0.5.3.0-py3-none-any.whl", hash = "sha256:a058375de11050bb9ece15e2563cffdce161320787aeec0da8548f7163efffd7", size = 506201, upload-time = "2025-05-21T15:57:27.192Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/cf/52eeec9bbca36671480e914a25436c1fc331b9604e659cfa592232eb1f2d/g4f-0.5.3.2-py3-none-any.whl", hash = "sha256:1cb904886d5dd54343f80d2f9c8ef3d833c4e39f0565573af3500fc070340a6f", size = 452254, upload-time = "2025-05-31T10:16:16.578Z" },
 ]
 
 [package.optional-dependencies]
@@ -1550,15 +1550,15 @@ wheels = [
 
 [[package]]
 name = "lyricsgenius"
-version = "3.6.2"
+version = "3.6.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/64/47/ec4a105ce84659291216753e3bf80175d51870efd2308ef2ae603416c901/lyricsgenius-3.6.2.tar.gz", hash = "sha256:e23491940d26af7ec7b718f7d13eaf86e4e0085006b3e071e35bc2f248cab148", size = 506867, upload-time = "2025-04-19T13:47:12.558Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/b8/e377e67bb7816ce0ae5bc7da38a5d773edd764a4cb263069cc81234507bb/lyricsgenius-3.6.4.tar.gz", hash = "sha256:5a17da12ea981a8e96427c6f6802a7eb13422e2c43a97c464f2fc53ad827feba", size = 507482, upload-time = "2025-06-01T05:43:26.998Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d3/e5/84b9de1d76a32b48b56bdf493d3442686d2cfd37284e326be411d86cbd30/lyricsgenius-3.6.2-py3-none-any.whl", hash = "sha256:7990fe4c6fffbe570bbd84deaf7987de6921dd9937813ddf79fc3e8b13a39165", size = 44820, upload-time = "2025-04-19T13:47:11.106Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/93/c9c0a30d890e655c0adf47f728b60716128bc17b094c7e4d7d909384c140/lyricsgenius-3.6.4-py3-none-any.whl", hash = "sha256:7629148a8ff679c3d32e48f6a2baec65ec8b15ff18ecfe5410f733d5063ecc30", size = 45533, upload-time = "2025-06-01T05:43:24.834Z" },
 ]
 
 [[package]]
