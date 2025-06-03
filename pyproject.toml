@@ -46,7 +46,7 @@ dependencies = [
     "instaloader==4.14.1",
     "Kurigram==2.2.4",
     "lexica-api==1.6.0",
-    "lyricsgenius==3.6.2",
+    "lyricsgenius==3.6.4",
     "mpv==1.0.8",
     "MukeshAPI==0.7.4",
     "nekos.py==1.1.0",
