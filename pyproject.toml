@@ -56,7 +56,7 @@ dependencies = [
     "pillow==11.2.1",
     "py-yt-search==0.3",
     "py-tgcalls==2.2.1",
-    "pyfiglet==1.0.2",
+    "pyfiglet==1.0.3",
     "pykeyboard2==0.1.6",
     "pymongo==4.13.0",
     "pyromod==3.1.6",
