@@ -3,8 +3,13 @@
 [**AlinaMusic**](https://github.com/l84t84t54c8t/9chjy8ee5d5e) is a powerful, enhanced version of the original [**YukkiMusicBot**](https://github.com/TeamYukki/YukkiMusicBot), designed for seamless, high-quality music streaming in Telegram voice chats. Built with **Python** and **Pyrogram**, it offers a robust and user-friendly experience for music lovers and bot developers alike. 🚀
 
 
-## ⭐ Support the Original
-Show your love for the project that started it all! If you're using or forking **AlinaMusic**, please **star** the original repository: [**⭐ YukkiMusicBot**](https://github.com/TeamYukki/YukkiMusicBot)
+## ⚙️ Configuration
+
+Need help setting up? Check out our detailed configuration guide: [**Configuration Instructions**](https://github.com/l84t84t54c8t/9chjy8ee5d5e/blob/master/config/README.md).
+
+> [!TIP]
+> **Looking to use cookies for authentication?**  
+> See: [**Using Cookies for Authentication**](https://github.com/l84t84t54c8t/9chjy8ee5d5e/blob/master/config/README.md#using-cookies-for-authentication)
 
 ## Quick Deployment Options
 
@@ -64,31 +69,29 @@ Get started quickly by deploying to Heroku with just one click:
 - Detach from the **tmux** Session (Bot keeps running):  
   Press `Ctrl+b`, then `d`
 
-
-## ⚙️ Configuration
-
-Need help setting up? Check out our detailed configuration guide: [**Configuration Instructions**](https://github.com/l84t84t54c8t/9chjy8ee5d5e/blob/master/config/README.md).
-
-
 ## 🤝 Get Support
 
 We're here to help you every step of the way! Reach out through:
 
 - **📝 GitHub Issues**: Report bugs or ask questions by [**opening an issue**](https://github.com/l84t84t54c8t/9chjy8ee5d5e/issues/new?assignees=&labels=question&title=support).
 
-- **💬 Telegram Support**: Connect with us on [**Telegram Group**](https://t.me/GroupAlina).
+- **💬 Telegram Support**: Connect with us on [**Telegram**](https://t.me/IQ7amo).
 
 - **👥 Support Channel**: Join our community at
- [**SOURCE IQ**](https://t.me/MGIMT).
+ [**Source IQ**](https://t.me/MGIMT).
+
+
+## ⭐ Support the Original
+Show your love for the project that started it all! If you're using or forking **YukkiMusic**, please **star** the original repository: [**⭐ YukkiMusicBot**](https://github.com/TeamYukki/YukkiMusicBot)
 
 
 ## ❣️ Show Your Support
 
-Love AlinaMusic? Help us grow the project with these simple actions:
+Love YukkiMusic? Help us grow the project with these simple actions:
 
-- **⭐ Star the Original:** Give a star to [**AlinaMusic**](https://github.com/l84t84t54c8t/9chjy8ee5d5e).
+- **⭐ Star the Original:** Give a star to [**YukkiMusicBot**](https://github.com/TeamYukki/YukkiMusicBot).
   
-- **🍴 Fork & Contribute**: Dive into the code and contribute to [**AlinaMusic**](https://github.com/l84t84t54c8t/9chjy8ee5d5e).
+- **🍴 Fork & Contribute**: Dive into the code and contribute to [**YukkiMusic**](https://github.com/l84t84t54c8t/9chjy8ee5d5e).
 
 - **📢 Spread the Word**: Share your experience on [**Dev.to**](https://dev.to/), [**Medium**](https://medium.com/), or your personal blog.
 
@@ -100,4 +103,4 @@ A huge thank you to [**Team Alina**](https://github.com/IQ7amo) for creating the
 
 Special gratitude to [**Pranav-Saraswat**](https://github.com/Pranav-Saraswat) for reviving the project with [**YukkiMusicFork**](https://github.com/Pranav-Saraswat/YukkiMusicFork) (now deleted), which inspired YukkiMusic.
 
-**YukkiMusic** is an imported and enhanced version of the now-deleted **YukkiMusicFork**, with ongoing improvements to deliver the best music streaming experience.
+**AlinaMusic** is an imported and enhanced version of the now-deleted **YukkiMusicFork**, with ongoing improvements to deliver the best music streaming experience.
