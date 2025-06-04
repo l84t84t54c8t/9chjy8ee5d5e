@@ -63,28 +63,29 @@ async def make_carbon(code):
 
 
 @app.on_callback_query(filters.regex(r"refresh_logs"))
-async def handle_refresh_logs(_, query):
+async def handle_refresh_logs(client, query):
     try:
-        # Acknowledge the callback to prevent "loading..." stuck
         await query.answer("Refreshing logs...")
 
-        # Read the content of the log file
+        # Read the log file
         with open(config.LOG_FILE_NAME) as log_file:
             logs_content = log_file.read()
 
-        # Create a new carbon image
+        # Generate carbon image
         carbon_image = await make_carbon(logs_content)
 
-        # Delete the original message
+        # Delete the old message
         await query.message.delete()
 
-        # Re-send the updated carbon image with the same refresh button
+        # Create refresh button
         refresh_button = InlineKeyboardButton(
             "🥀ʀᴇғʀᴇsʜ✨", callback_data="refresh_logs"
         )
         keyboard = InlineKeyboardMarkup([[refresh_button]])
 
-        await query.message.chat.send_photo(
+        # Send new photo using client
+        await client.send_photo(
+            chat_id=query.message.chat.id,
             photo=carbon_image,
             caption="**🥀ᴛʜɪs ɪs ɴᴇᴡ ʀᴇғʀᴇsʜᴇᴅ ʟᴏɢs✨**",
             reply_markup=keyboard
