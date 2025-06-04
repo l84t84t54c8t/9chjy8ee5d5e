@@ -32,6 +32,7 @@ from pyrogram.types import (
 
 import config
 from AlinaMusic import app
+from AlinaMusic.platforms import carbon
 from AlinaMusic.core.call import Alina
 from AlinaMusic.misc import HAPP, SUDOERS, XCB, db
 from AlinaMusic.utils import pastebin
@@ -52,47 +53,36 @@ def is_heroku():
     return "heroku" in socket.getfqdn()
 
 
-async def make_carbon(code):
-    url = "https://carbonara.solopov.dev/api/cook"
-    async with aiohttp.ClientSession() as session:
-        async with session.post(url, json={"code": code}) as resp:
-            image = BytesIO(await resp.read())
-    image.name = "carbon.png"
-    return image
-
-
 
 @app.on_callback_query(filters.regex(r"refresh_logs"))
 async def handle_refresh_logs(client, query):
     try:
         await query.answer("Refreshing logs...")
 
-        # Read the log file
+        # Read logs
         with open(config.LOG_FILE_NAME) as log_file:
             logs_content = log_file.read()
 
         # Generate carbon image
-        carbon_image = await make_carbon(logs_content)
+        img = await carbon.generate(logs_content, randint(100, 10000000))
 
         # Delete the old message
         await query.message.delete()
 
         # Create refresh button
-        refresh_button = InlineKeyboardButton(
-            "🥀ʀᴇғʀᴇsʜ✨", callback_data="refresh_logs"
-        )
+        refresh_button = InlineKeyboardButton("🥀ʀᴇғʀᴇsʜ✨", callback_data="refresh_logs")
         keyboard = InlineKeyboardMarkup([[refresh_button]])
 
-        # Send new photo using client
+        # Send new carbon image
         await client.send_photo(
             chat_id=query.message.chat.id,
-            photo=carbon_image,
+            photo=img,
             caption="**🥀ᴛʜɪs ɪs ɴᴇᴡ ʀᴇғʀᴇsʜᴇᴅ ʟᴏɢs✨**",
             reply_markup=keyboard
         )
 
     except Exception as e:
-        print(f"An error occurred: {e}")
+        print(f"An error occurred in refresh_logs: {e}")
 
 
 @app.on_message(
@@ -105,26 +95,26 @@ async def handle_refresh_logs(client, query):
 @language
 async def log_(client, message, _):
     try:
-        # Read the content of the log file
+        # Read logs
         with open(config.LOG_FILE_NAME) as log_file:
             logs_content = log_file.read()
 
-        # Create a carbon image
-        carbon_image = await make_carbon(logs_content)
+        # Generate carbon image
+        img = await carbon.generate(logs_content, randint(100, 10000000))
 
-        # Create an inline keyboard with a refresh button
-        refresh_button = InlineKeyboardButton(
-            "🥀ʀᴇғʀᴇsʜ✨", callback_data="refresh_logs"
-        )
+        # Create refresh button
+        refresh_button = InlineKeyboardButton("🥀ʀᴇғʀᴇsʜ✨", callback_data="refresh_logs")
         keyboard = InlineKeyboardMarkup([[refresh_button]])
 
-        # Reply to the message with the carbon image and the inline keyboard
+        # Send carbon image
         await message.reply_photo(
-            carbon_image, caption="**🥀ᴛʜɪs ɪs ʏᴏᴜʀ ʟᴏɢs✨**", reply_markup=keyboard
+            img,
+            caption="**🥀ᴛʜɪs ɪs ʏᴏᴜʀ ʟᴏɢs✨**",
+            reply_markup=keyboard
         )
 
     except Exception as e:
-        print(f"An error occurred: {e}")
+        print(f"An error occurred in /clog: {e}")
 
 
 @app.on_message(command("GETLOG_COMMAND") & SUDOERS)
