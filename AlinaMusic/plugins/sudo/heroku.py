@@ -61,10 +61,13 @@ async def make_carbon(code):
     return image
 
 
-# Modify the existing code...
+
 @app.on_callback_query(filters.regex(r"refresh_logs"))
 async def handle_refresh_logs(_, query):
     try:
+        # Acknowledge the callback to prevent "loading..." stuck
+        await query.answer("Refreshing logs...")
+
         # Read the content of the log file
         with open(config.LOG_FILE_NAME) as log_file:
             logs_content = log_file.read()
@@ -72,9 +75,19 @@ async def handle_refresh_logs(_, query):
         # Create a new carbon image
         carbon_image = await make_carbon(logs_content)
 
-        # Edit the original message with the new carbon image
-        await query.message.edit_photo(
-            carbon_image, caption="**🥀ᴛʜɪs ɪs ɴᴇᴡ ʀᴇғʀᴇsʜᴇᴅ ʟᴏɢs✨**"
+        # Delete the original message
+        await query.message.delete()
+
+        # Re-send the updated carbon image with the same refresh button
+        refresh_button = InlineKeyboardButton(
+            "🥀ʀᴇғʀᴇsʜ✨", callback_data="refresh_logs"
+        )
+        keyboard = InlineKeyboardMarkup([[refresh_button]])
+
+        await query.message.chat.send_photo(
+            photo=carbon_image,
+            caption="**🥀ᴛʜɪs ɪs ɴᴇᴡ ʀᴇғʀᴇsʜᴇᴅ ʟᴏɢs✨**",
+            reply_markup=keyboard
         )
 
     except Exception as e:
