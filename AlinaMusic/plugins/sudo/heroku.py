@@ -22,6 +22,7 @@ import dotenv
 import heroku3
 from git import Repo
 from git.exc import GitCommandError, InvalidGitRepositoryError
+from random import randint
 from pyrogram import filters
 from pyrogram.enums import ChatType
 from pyrogram.types import (
