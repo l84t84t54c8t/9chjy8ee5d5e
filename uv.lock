@@ -230,7 +230,7 @@ requires-dist = [
     { name = "phonenumbers", specifier = "==9.0.6" },
     { name = "pillow", specifier = "==11.2.1" },
     { name = "psutil", specifier = "==7.0.0" },
-    { name = "py-tgcalls", specifier = "==2.2.0rc3" },
+    { name = "py-tgcalls", specifier = "==2.2.1" },
     { name = "py-yt-search", specifier = "==0.3" },
     { name = "pydub", specifier = "==0.25.1" },
     { name = "pyfiglet", specifier = "==1.0.3" },
@@ -2415,7 +2415,7 @@ wheels = [
 
 [[package]]
 name = "py-tgcalls"
-version = "2.2.0rc3"
+version = "2.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -2423,7 +2423,7 @@ dependencies = [
     { name = "ntgcalls" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6b/4a/6d83d596f6609178d3fad83665fd474343cc59ea3fd7d845bcfd16753cc8/py_tgcalls-2.2.0rc3-py3-none-any.whl", hash = "sha256:317b95f818d425fe77b1c95ad4232883cd1257724820ebcbe25bd07970a7dffe", size = 83287, upload-time = "2025-05-14T01:19:45.117Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/be/474a9ea82244fa29d9ad7f0289a057b2d5c52586409edce6be4ef0852dda/py_tgcalls-2.2.1-py3-none-any.whl", hash = "sha256:d47d0f8d7bff60509fb8092fa4e9b1df981b6f267e1040ab141114ac310e410d", size = 83529, upload-time = "2025-06-01T20:56:25.111Z" },
 ]
 
 [[package]]
