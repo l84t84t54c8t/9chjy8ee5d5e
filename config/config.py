@@ -114,6 +114,11 @@ OWNER_USERNAME = getenv("OWNER_USERNAME", "IQ7amo")
 USER_OWNER = getenv("USER_OWNER", "IQ7amo")
 
 
+# Api for playing song
+API_URL = getenv("API_URL")
+
+API_KEY = getenv("API_KEY")
+
 # Get it from http://dashboard.heroku.com/account
 HEROKU_API_KEY = getenv("HEROKU_API_KEY")
 
