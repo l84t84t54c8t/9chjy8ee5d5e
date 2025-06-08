@@ -10,10 +10,9 @@
 
 import asyncio
 import os
-import random
 import re
 from pathlib import Path
-from typing import Union, Optional
+from typing import Optional
 
 from async_lru import alru_cache
 from py_yt import VideosSearch
@@ -27,14 +26,17 @@ from AlinaMusic.platforms._httpx import HttpxClient
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.decorators import asyncify
 from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
-from config import API_URL, API_KEY, cookies
+from config import API_KEY, API_URL, cookies
 
 NOTHING = {"cookies_dead": None}
+
 
 class YouTubeUtils:
 
     @staticmethod
-    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
+    async def download_with_api(
+        video_id: str, is_video: bool = False
+    ) -> Optional[Path]:
         """
         Download audio using the API.
         """
@@ -46,7 +48,10 @@ class YouTubeUtils:
             return None
 
         from AlinaMusic import app
-        if public_url := await HttpxClient().make_request(f"{API_URL}/yt?id={video_id}&video={is_video}"):
+
+        if public_url := await HttpxClient().make_request(
+            f"{API_URL}/yt?id={video_id}&video={is_video}"
+        ):
             dl_url = public_url.get("results")
             if not dl_url:
                 LOGGER(__name__).error(f"Response from API is empty")
@@ -64,10 +69,12 @@ class YouTubeUtils:
                 path = await msg.download()
                 return path
             except errors.FloodWait as e:
-                await asyncio.sleep(e.value+1)
+                await asyncio.sleep(e.value + 1)
                 return await YouTubeUtils.download_with_api(video_id)
             except Exception as e:
-                LOGGER(__name__).error(f"Error getting message from pyrogram channel: {e}")
+                LOGGER(__name__).error(
+                    f"Error getting message from pyrogram channel: {e}"
+                )
                 return None
         return None
 
@@ -462,12 +469,10 @@ class YouTube:
                 return str(dl)
             return await song_video_dl()
 
-
         elif songaudio:
-              if dl := await YouTubeUtils.download_with_api(link):
-                  return str(dl)
-              return await song_audio_dl()
-
+            if dl := await YouTubeUtils.download_with_api(link):
+                return str(dl)
+            return await song_audio_dl()
 
         elif video:
             if await is_on_off(config.YTDOWNLOADER):
@@ -483,10 +488,10 @@ class YouTube:
                     "best",
                     link,
                 ]
-                
+
                 if dl := await YouTubeUtils.download_with_api(link, True):
                     return str(dl), direct
-                    
+
                 proc = await asyncio.create_subprocess_exec(
                     *command,
                     stdout=asyncio.subprocess.PIPE,
