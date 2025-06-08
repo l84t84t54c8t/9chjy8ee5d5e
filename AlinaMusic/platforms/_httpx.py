@@ -20,10 +20,11 @@ from urllib.parse import unquote
 import aiofiles
 import httpx
 
-from config import API_KEY, API_URL
 from AlinaMusic import LOGGER
+from config import API_KEY, API_URL
 
 DOWNLOADS_DIR = "downloads"
+
 
 @dataclass
 class DownloadResult:
@@ -53,7 +54,7 @@ class HttpxClient:
                 connect=self._timeout,
                 read=self._timeout,
                 write=self._timeout,
-                pool=self._timeout
+                pool=self._timeout,
             ),
             follow_redirects=max_redirects > 0,
             max_redirects=max_redirects,
@@ -71,7 +72,6 @@ class HttpxClient:
         if API_URL and url.startswith(API_URL):
             headers["X-API-Key"] = API_KEY
         return headers
-
 
     async def download_file(
         self,
@@ -92,7 +92,11 @@ class HttpxClient:
                 if file_path is None:
                     cd = response.headers.get("Content-Disposition", "")
                     match = re.search(r'filename="?([^"]+)"?', cd)
-                    filename = unquote(match[1]) if match else (Path(url).name or uuid.uuid4().hex)
+                    filename = (
+                        unquote(match[1])
+                        if match
+                        else (Path(url).name or uuid.uuid4().hex)
+                    )
                     path = Path(DOWNLOADS_DIR) / filename
                 else:
                     path = Path(file_path) if isinstance(file_path, str) else file_path
@@ -130,7 +134,9 @@ class HttpxClient:
                 response = await self._session.get(url, headers=headers, **kwargs)
                 response.raise_for_status()
                 duration = time.monotonic() - start
-                LOGGER(__name__).debug("Request to %s succeeded in %.2fs", url, duration)
+                LOGGER(__name__).debug(
+                    "Request to %s succeeded in %.2fs", url, duration
+                )
                 return response.json()
 
             except httpx.HTTPStatusError as e:
@@ -172,7 +178,7 @@ class HttpxClient:
                 LOGGER(__name__).error(error_msg)
                 return None
 
-            await asyncio.sleep(backoff_factor * (2 ** attempt))
+            await asyncio.sleep(backoff_factor * (2**attempt))
 
         LOGGER(__name__).error("All retries failed for URL: %s", url)
         return None
