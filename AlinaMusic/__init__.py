@@ -12,6 +12,10 @@ import uvloop as _uvloop
 
 _asyncio.set_event_loop_policy(_uvloop.EventLoopPolicy())  # noqa
 
+
+from aiohttp import ClientSession
+from Python_ARQ import ARQ
+
 from AlinaMusic.core.bot import AlinaBot
 from AlinaMusic.core.dir import dirr
 from AlinaMusic.core.git import git
@@ -19,6 +23,7 @@ from AlinaMusic.core.userbot import Userbot
 from AlinaMusic.misc import dbb, heroku
 
 from .logging import LOGGER
+from config import ARQ_API_URL, ARQ_API_KEY
 
 # Directories
 dirr()
@@ -36,3 +41,10 @@ app = AlinaBot()
 userbot = Userbot()
 
 HELPABLE = {}
+
+
+print("[INFO]: INITIALIZING AIOHTTP SESSION")
+aiohttpsession = ClientSession()
+# ARQ Client
+print("[INFO]: INITIALIZING ARQ CLIENT")
+arq = ARQ(ARQ_API_URL, ARQ_API_KEY, aiohttpsession)
