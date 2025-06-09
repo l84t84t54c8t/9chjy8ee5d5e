@@ -37,6 +37,7 @@ groupdb = mongodb.gr
 mustdb = mongodb.must
 storydb = mongodb.story
 nightdb = mongodb.night
+nsfwdb = mongodb.nsfw
 settingsjoinchdb = mongodb.settingsjoinch
 
 
@@ -110,6 +111,26 @@ async def get_nightchats() -> list:
         chats_list.append(chat)
     return chats_list
 
+
+async def is_nsfw_on(chat_id: int) -> bool:
+    chat = nsfwdb.find_one({"chat_id": chat_id})
+    if not chat:
+        return True
+    return False
+
+
+async def nsfw_on(chat_id: int):
+    is_nsfw = await is_nsfw_on(chat_id)
+    if is_nsfw:
+        return
+    return nsfwdb.delete_one({"chat_id": chat_id})
+
+
+async def nsfw_off(chat_id: int):
+    is_nsfw = await is_nsfw_on(chat_id)
+    if not is_nsfw:
+        return
+    return nsfwdb.insert_one({"chat_id": chat_id})
 
 # Ensure the global join check setting exists and is valid in the database
 async def ensure_global_setting_in_db():
