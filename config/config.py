@@ -121,8 +121,8 @@ API_KEY = getenv("API_KEY")
 
 
 # ARQ
-ARQ_API_URL = getenv("ARQ_API_URL", "https://thearq.tech")
-ARQ_API_KEY = getenv("ARQ_API_KEY", "EZFTWF-QGLKSF-BIDRUE-LRCZSZ-ARQ")
+ARQ_API_URL = getenv("ARQ_API_URL")
+ARQ_API_KEY = getenv("ARQ_API_KEY")
 
 # Get it from http://dashboard.heroku.com/account
 HEROKU_API_KEY = getenv("HEROKU_API_KEY")
