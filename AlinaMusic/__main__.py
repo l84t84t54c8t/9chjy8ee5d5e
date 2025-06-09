@@ -13,7 +13,7 @@ from pyrogram import idle
 from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
-from AlinaMusic import HELPABLE, LOGGER, app, userbot
+from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients
 from AlinaMusic.core.call import Alina
 from AlinaMusic.misc import sudo
 from AlinaMusic.utils.database import get_banned_users, get_gbanned
@@ -41,6 +41,7 @@ async def init():
     except Exception:
         pass
     await sudo()
+    await initialize_clients()
     await app.start()
     for mod in app.load_plugins_from("AlinaMusic/plugins"):
         if mod and hasattr(mod, "__MODULE__") and mod.__MODULE__:
