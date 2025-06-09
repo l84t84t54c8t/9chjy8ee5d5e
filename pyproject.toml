@@ -65,6 +65,7 @@ dependencies = [
     "psutil==7.0.0",
     "pydub==0.25.1",
     "python-dotenv==1.1.0",
+    "python-arq",
     "PyYAML==6.0.2",
     "selenium==4.33.0",
     "speedtest-cli==2.1.3",
