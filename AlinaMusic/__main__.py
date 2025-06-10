@@ -6,6 +6,7 @@
 # Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
 #
 # All rights reserved.
+
 import asyncio
 import os
 
@@ -54,39 +55,28 @@ async def init():
                 HELPABLE[mod.__MODULE__.lower()] = mod
 
     # Load EXTRA_PLUGINS if set
-    if config.EXTRA_PLUGINS:
-        if os.path.exists("xtraplugins"):
-            if os.path.exists("xtraplugins/.git"):
-                logger.info(
-                    "Found 'xtraplugins' git directory. Attempting to pull updates."
-                )
-                result = await app.run_shell_command(
-                    ["git", "-C", "xtraplugins", "pull"]
-                )
-                if result["returncode"] != 0:
-                    logger.warning("Could not pull updates from EXTRA_PLUGINS_REPO")
-            else:
-                logger.info(
-                    "Found local 'xtraplugins' directory. Using as private plugins without Git."
-                )
-
-        # Install requirements if found
-        req = os.path.join("xtraplugins", "requirements.txt")
-        if os.path.exists(req):
-            result = await app.run_shell_command(
-                ["uv", "pip", "install", "--system", "-r", req]
-            )
-            if result["returncode"] != 0:
-                logger.error(f"Error installing extra requirements: {result['stderr']}")
-                exit()
-
-        # Try to pull updates if it's a public repo
+    if config.EXTRA_PLUGINS and os.path.exists("xtraplugins"):
         if os.path.exists("xtraplugins/.git"):
+            logger.info("Found 'xtraplugins' Git repo. Attempting to pull updates.")
             result = await app.run_shell_command(["git", "-C", "xtraplugins", "pull"])
             if result["returncode"] != 0:
-                logger.warning("Could not pull updates from EXTRA_PLUGINS_REPO")
+                logger.warning("Could not pull updates from xtraplugins repo.")
+        else:
+            logger.info("Found local 'xtraplugins' folder (not a Git repo).")
+            exit()
+            
+        # Install requirements if present
+        req_path = os.path.join("xtraplugins", "requirements.txt")
+        if os.path.exists(req_path):
+            logger.info("Installing extra requirements from xtraplugins/requirements.txt")
+            result = await app.run_shell_command(
+                ["uv", "pip", "install", "--system", "-r", req_path]
+            )
+            if result["returncode"] != 0:
+                logger.error(f"Error installing requirements: {result['stderr']}")
+                exit()
 
-        # Load the extra plugins
+        # Load the plugins
         for mod in app.load_plugins_from("xtraplugins"):
             if mod and hasattr(mod, "__MODULE__") and mod.__MODULE__:
                 if hasattr(mod, "__HELP__") and mod.__HELP__:
