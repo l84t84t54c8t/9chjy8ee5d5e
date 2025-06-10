@@ -77,7 +77,7 @@ dependencies = [
     "uvloop==0.21.0",
     "wget==3.2",
     "xvfbwrapper==0.2.13",
-    "yt-dlp==2025.5.22",
+    "yt-dlp==2025.06.09",
     "youtube_search==2.1.2",
     "youtube-search-python @ https://github.com/KSKOP69/youtube-search-python/archive/refs/heads/ksk.zip"
 ]
