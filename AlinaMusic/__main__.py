@@ -56,18 +56,19 @@ async def init():
     # Load EXTRA_PLUGINS if set
     if config.EXTRA_PLUGINS:
         if os.path.exists("xtraplugins"):
-            logger.info("Found local 'xtraplugins' directory. Assuming private repo.")
-        elif config.EXTRA_PLUGINS_REPO:
-            logger.info("Cloning public EXTRA_PLUGINS_REPO.")
-            result = await app.run_shell_command(
-                ["git", "clone", config.EXTRA_PLUGINS_REPO, "xtraplugins"]
-            )
-            if result["returncode"] != 0:
-                logger.error(f"Error cloning extra plugins: {result['stderr']}")
-                exit()
-        else:
-            logger.warning("EXTRA_PLUGINS is set, but no repo provided.")
-            return
+            if os.path.exists("xtraplugins/.git"):
+                logger.info(
+                    "Found 'xtraplugins' git directory. Attempting to pull updates."
+                )
+                result = await app.run_shell_command(
+                    ["git", "-C", "xtraplugins", "pull"]
+                )
+                if result["returncode"] != 0:
+                    logger.warning("Could not pull updates from EXTRA_PLUGINS_REPO")
+            else:
+                logger.info(
+                    "Found local 'xtraplugins' directory. Using as private plugins without Git."
+                )
 
         # Install requirements if found
         req = os.path.join("xtraplugins", "requirements.txt")
