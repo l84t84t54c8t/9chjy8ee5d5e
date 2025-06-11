@@ -149,6 +149,6 @@ Paste the BatBin URL(s) into your **`COOKIE_LINK`** environment variable.
 
 **Or**
 
-#### **4. Upload & Paste Cookies From File**  
+#### **1. Upload & Paste Cookies From File**  
 
 Paste the Netscape HTTP cookies into config/cookies/ directory.
