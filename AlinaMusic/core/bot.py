@@ -101,7 +101,7 @@ class AlinaBot(Client):
                         f"<b>Command/Text:</b>\n<pre language='python'><code>{command}</code></pre>\n\n"
                         f"<b>Traceback:</b>\n<pre language='python'><code>{error_trace}</code></pre>"
                     )
-                    await self.send_message(config.LOG_GROUP_ID, error_message, timeout=10)
+                    await self.send_message(config.LOG_GROUP_ID, error_message)
 
             handler = MessageHandler(wrapper, filters)
             self.add_handler(handler, group)
