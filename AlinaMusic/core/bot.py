@@ -102,13 +102,9 @@ class AlinaBot(Client):
                         f"<b>Traceback:</b>\n<pre language='python'><code>{error_trace}</code></pre>"
                     )
 
-                    # Safe send_message with timeout, retry and error handling
                     try:
                         await self.send_message(
-                            config.LOG_GROUP_ID,
-                            error_message,
-                            timeout=10,
-                            retries=2
+                            config.LOG_GROUP_ID, error_message, timeout=10, retries=2
                         )
                     except Exception as send_err:
                         print(f"[ERROR] Failed to send log to LOG_GROUP_ID: {send_err}")
