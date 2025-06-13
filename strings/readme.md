@@ -5,26 +5,69 @@
 | Code | Language | Contributor |
 |------|----------|-------------|
 | en   | English  | Thanks to [TeamYukki](https://t.me/TeamYukki) |
-| ckb   | Kurdish   | Thanks to [Mohammed](https://t.me/IQ7amo) |
-| ar   | Arabic   | Thanks to [Mustafa](https://t.me/tr_4z) |
+| ku   | Kurdish  | Thanks to [Mohammed](https://t.me/IQ7amo) |
+| ar   | Arabic   | Thanks to [Mustafa](https://t.me/tr_4z)
 
+---
 
 ### Help Us Add More Languages to YukkiMusic! How to Contribute?
 
-We are always looking for contributors to help us translate AlinaMusic into more languages. Here's how you can contribute:
+1. Translate using the enhanced web-based translator  
+   Use [**TranslateIt**](https://vivekkumar-in.github.io/translateit), an enhanced web-based translator created with the help of [**lovable AI ❤️**](https://loveable.dev) — to easily and quickly translate YukkiMusic without editing files manually.
 
-1. **Edit the Language File:**  
-   You can start by editing the [`en.yml`](https://github.com/TheTeamVivek/YukkiMusic/blob/master/strings%2Flangs%2Fen.yml) file, which contains the English language strings, and translate it into your language.
+---
 
-2. **Submit Your Translation:**  
+If you prefer manual translation, follow the steps below:
+
+1. **Edit the language file manually**  
+   Start by editing the [`en.yml`](https://github.com/TheTeamVivek/YukkiMusic/blob/master/strings%2Flangs%2Fen.yml) file, which contains the English language strings. Translate it into your language.
+
+2. **Submit your translation**  
    Once you've completed your translation, send the edited file to us at [@TheTeamVk](https://t.me/TheTeamVk) or open a pull request in our GitHub repository.
+
+---
 
 ### Points to Remember While Editing:
 
 - **Do Not Modify Placeholders:**  
-  Ensure that placeholders like `{0}`, `{1}`, etc., are not changed when translating your strings, as they play a crucial role in dynamic text rendering.
+  Placeholders like `{0}`, `{1}`, etc., should remain unchanged, as they are used for dynamic text rendering.
 
 - **Maintain Key Consistency:**  
-  Be careful not to change keys such as "general_1" or any other keys present in the file, as these should remain intact.
+  Keys such as `"general_1"` or others in the file should not be renamed or modified.
 
-By contributing to YukkiMusic translations, you help make it accessible to more users around the world. Thank you for your support!
+---
+
+### Translating Bot Commands (Optional)
+
+If you want to localize the bot commands in your language, you can do so by editing the `commands.yml` file.
+
+Unlike `en.yml`, this file maps each command to language codes directly. Here’s how it looks:
+
+```yaml
+START_COMMAND:
+  ar: ["تفعيل", "ميوزك"]
+  ku: ["دەستپێکردن", "چالاککردن"]
+  en: ["start"]
+  tr: ["baslat"]
+```
+
+To add new translations, simply follow this format:
+
+```yaml
+COMMAND_NAME:
+  isolangkey: ["translated_command_1", "translated_command_2"]
+```
+
+For example, to add Hindi commands for `START_COMMAND`:
+
+```yaml
+START_COMMAND:
+  hi: ["शुरू", "चालू"]
+```
+
+Save your changes in the same `commands.yml` file and include it when you submit your translation.
+
+---
+
+By contributing to AlinaMusic translations, you help make it accessible to more users around the world.  
+**Thank you for your support! ❤️**
