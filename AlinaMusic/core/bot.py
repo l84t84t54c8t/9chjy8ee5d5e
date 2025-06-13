@@ -104,7 +104,7 @@ class AlinaBot(Client):
 
                     try:
                         await self.send_message(
-                            config.LOG_GROUP_ID, error_message, timeout=10, retries=2
+                            config.LOG_GROUP_ID, error_message, timeout=10
                         )
                     except Exception as send_err:
                         print(f"[ERROR] Failed to send log to LOG_GROUP_ID: {send_err}")
