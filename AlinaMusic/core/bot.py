@@ -86,11 +86,12 @@ class AlinaBot(Client):
                     chat_id = message.chat.id if message.chat else "Unknown"
                     chat_username = (
                         f"@{message.chat.username}"
-                        if message.chat.username
+                        if message.chat and message.chat.username
                         else "Private Group"
                     )
-                    command = message.text
+                    command = message.text or "No message text"
                     error_trace = traceback.format_exc()
+                    
                     error_message = (
                         f"<b>Error:</b> {type(e).__name__}\n"
                         f"<b>Date:</b> {date_time}\n"
