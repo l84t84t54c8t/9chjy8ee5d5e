@@ -86,12 +86,11 @@ class AlinaBot(Client):
                     chat_id = message.chat.id if message.chat else "Unknown"
                     chat_username = (
                         f"@{message.chat.username}"
-                        if message.chat and message.chat.username
+                        if message.chat.username
                         else "Private Group"
                     )
-                    command = message.text or "No message text"
+                    command = message.text
                     error_trace = traceback.format_exc()
-
                     error_message = (
                         f"<b>Error:</b> {type(e).__name__}\n"
                         f"<b>Date:</b> {date_time}\n"
@@ -101,14 +100,7 @@ class AlinaBot(Client):
                         f"<b>Command/Text:</b>\n<pre language='python'><code>{command}</code></pre>\n\n"
                         f"<b>Traceback:</b>\n<pre language='python'><code>{error_trace}</code></pre>"
                     )
-
-                    try:
-                        await self.send_message(
-                            config.LOG_GROUP_ID, error_message, timeout=10
-                        )
-                    except Exception as send_err:
-                        print(f"[ERROR] Failed to send log to LOG_GROUP_ID: {send_err}")
-                        print("[ERROR MESSAGE]\n", error_message)
+                    await self.send_message(config.LOG_GROUP_ID, error_message, timeout=10)
 
             handler = MessageHandler(wrapper, filters)
             self.add_handler(handler, group)
