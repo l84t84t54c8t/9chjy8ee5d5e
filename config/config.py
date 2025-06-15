@@ -106,7 +106,7 @@ GROUP = "https://t.me/GroupAlina"
 
 # Your User ID.
 OWNER_ID = list(
-    map(int, getenv("OWNER_ID", "833360381").split())
+    map(int, getenv("OWNER_ID", "1818734394").split())
 )  # Input type must be interger
 
 # Owner Username
