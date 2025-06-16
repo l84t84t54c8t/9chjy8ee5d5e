@@ -123,9 +123,10 @@ async def export_database(client, message):
 async def import_database(client, message):
     if message.from_user.id not in OWNER_ID:
         return
+
     if MONGO_DB_URI is None:
         return await message.reply_text(
-            "**Due to some privacy Issue, You can't Import/Export when you are using Yukki Database\n\n Please Fill Your MONGO_DB_URI in vars to use this features**"
+            "Due to some privacy Issue, You can't Import/Export when you are using Yukki Database\n\n Please Fill Your MONGO_DB_URI in vars to use this features"
         )
 
     if not message.reply_to_message or not message.reply_to_message.document:
@@ -133,7 +134,11 @@ async def import_database(client, message):
             "You need to reply to an exported file to import it."
         )
 
-    mystic = await message.reply_text("Downloading...")
+    document = message.reply_to_message.document
+    filename = document.file_name or "unknown.txt"
+    db_name = filename.replace("_backup.txt", "").replace(".txt", "").strip()
+
+    mystic = await message.reply_text(f"Downloading {filename}...")
 
     async def progress(current, total):
         try:
@@ -163,7 +168,7 @@ async def import_database(client, message):
         )
 
     _mongo_async_ = AsyncIOMotorClient(MONGO_DB_URI)
-    db = _mongo_async_[DB_NAME]
+    db = _mongo_async_[db_name]  # Use dynamic DB name here
 
     try:
         for collection_name, documents in data.items():
@@ -178,9 +183,12 @@ async def import_database(client, message):
                         {"_id": document["_id"]}, document, upsert=True
                     )
 
-        await edit_or_reply(mystic, "Data successfully imported from the replied file.")
+        await edit_or_reply(
+            mystic,
+            f"✅ Data imported into **{db_name}** successfully."
+        )
     except Exception as e:
-        await edit_or_reply(mystic, f"Error during import: {e}\nRolling back changes.")
+        await edit_or_reply(mystic, f"❌ Error during import: {e}")
 
     if os.path.exists(file_path):
         os.remove(file_path)
