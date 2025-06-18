@@ -36,7 +36,7 @@ jobs:
           uv lock
 
       - name: pull request
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "⬆️ Update dependencies"
@@ -44,5 +44,5 @@ jobs:
           body: "This PR updates outdated dependencies to their latest versions."
           branch: deps/update-pip-deps
           delete-branch: true
-          assignees: Vivekkumar-IN
-          reviewers: Vivekkumar-IN
+          assignees: IQ7amo
+          reviewers: IQ7amo
