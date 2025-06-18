@@ -3,7 +3,7 @@ aiohttp==3.12.13
 APScheduler==3.11.0
 async-lru==2.0.5
 beautifulsoup4==4.13.4
-cachetools==6.0.0
+cachetools==6.1.0
 deep_translator==1.11.4
 filetype==1.2.0
 Flask==3.1.1
@@ -14,7 +14,7 @@ googlesearch-python==1.3.0
 gpytranslate==2.0.0
 gunicorn==23.0.0
 gTTS==2.5.4
-g4f[all]==0.5.4.5
+g4f[all]==0.5.4.6
 heroku3==5.2.1
 instaloader==4.14.1
 Kurigram==2.2.6
@@ -31,7 +31,7 @@ py-yt-search==0.3
 py-tgcalls==2.2.3
 pyfiglet==1.0.3
 pykeyboard2==0.1.6
-pymongo==4.13.1
+pymongo==4.13.2
 pyromod==3.1.6
 pytube==15.0.0
 pytz==2025.2
