@@ -23,7 +23,7 @@ lyricsgenius==3.6.4
 mpv==1.0.8
 MukeshAPI==0.7.4
 nekos.py==1.1.0
-ntgcalls>=2.0.3,<3.0.0
+ntgcalls==2.0.4
 phonenumbers==9.0.7
 pillow==11.2.1
 py-yt-search==0.3
