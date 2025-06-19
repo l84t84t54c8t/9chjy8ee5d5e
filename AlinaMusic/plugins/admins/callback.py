@@ -625,7 +625,6 @@ async def play_playlists_cb(client, query, _):
         return await mystic.edit_text(err)
     return await mystic.delete()
 
-
 @app.on_callback_query(filters.regex("slider") & ~BANNED_USERS)
 @languageCB
 async def slider_queries(client, query, _):
@@ -634,18 +633,21 @@ async def slider_queries(client, query, _):
     (
         what,
         rtype,
-        query,
+        search_query,  # renamed
         user_id,
         cplay,
         fplay,
     ) = callback_request.split("|")
+
     if query.from_user.id != int(user_id):
         try:
             return await query.answer(_["playcb_1"], show_alert=True)
         except Exception:
             return
+
     what = str(what)
     rtype = int(rtype)
+
     if what == "F":
         if rtype == 9:
             query_type = 0
@@ -655,29 +657,8 @@ async def slider_queries(client, query, _):
             await query.answer(_["playcb_2"])
         except Exception:
             pass
-        title, duration_min, thumbnail, vidid = await youtube.slider(query, query_type)
-        buttons = slider_markup(_, vidid, user_id, query, query_type, cplay, fplay)
-        med = InputMediaPhoto(
-            media=thumbnail,
-            caption=_["play_11"].format(
-                title.title(),
-                duration_min,
-            ),
-        )
-        return await query.edit_message_media(
-            media=med, reply_markup=InlineKeyboardMarkup(buttons)
-        )
-    if what == "B":
-        if rtype == 0:
-            query_type = 9
-        else:
-            query_type = int(rtype - 1)
-        try:
-            await query.answer(_["playcb_2"])
-        except Exception:
-            pass
-        title, duration_min, thumbnail, vidid = await youtube.slider(query, query_type)
-        buttons = slider_markup(_, vidid, user_id, query, query_type, cplay, fplay)
+        title, duration_min, thumbnail, vidid = await youtube.slider(search_query, query_type)
+        buttons = slider_markup(_, vidid, user_id, search_query, query_type, cplay, fplay)
         med = InputMediaPhoto(
             media=thumbnail,
             caption=_["play_11"].format(
@@ -689,6 +670,27 @@ async def slider_queries(client, query, _):
             media=med, reply_markup=InlineKeyboardMarkup(buttons)
         )
 
+    if what == "B":
+        if rtype == 0:
+            query_type = 9
+        else:
+            query_type = int(rtype - 1)
+        try:
+            await query.answer(_["playcb_2"])
+        except Exception:
+            pass
+        title, duration_min, thumbnail, vidid = await youtube.slider(search_query, query_type)
+        buttons = slider_markup(_, vidid, user_id, search_query, query_type, cplay, fplay)
+        med = InputMediaPhoto(
+            media=thumbnail,
+            caption=_["play_11"].format(
+                title.title(),
+                duration_min,
+            ),
+        )
+        return await query.edit_message_media(
+            media=med, reply_markup=InlineKeyboardMarkup(buttons)
+        )
 
 @app.on_callback_query(filters.regex("close") & ~BANNED_USERS)
 async def close_menu(_, query):
