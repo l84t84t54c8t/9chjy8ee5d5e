@@ -180,7 +180,6 @@ dependencies = [
     { name = "mukeshapi" },
     { name = "nekos-py" },
     { name = "ntgcalls" },
-    { name = "numpy" },
     { name = "phonenumbers" },
     { name = "pillow" },
     { name = "psutil" },
@@ -205,7 +204,6 @@ dependencies = [
     { name = "uuid" },
     { name = "uvloop" },
     { name = "wget" },
-    { name = "xvfbwrapper" },
     { name = "youtube-search" },
     { name = "youtube-search-python" },
     { name = "yt-dlp" },
@@ -222,7 +220,7 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.1" },
-    { name = "g4f", extras = ["all"], specifier = "==0.5.4.6" },
+    { name = "g4f", extras = ["all"], specifier = "==0.5.5.5" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.44" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -239,7 +237,6 @@ requires-dist = [
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "nekos-py", specifier = "==1.1.0" },
     { name = "ntgcalls", specifier = ">=2.0.3,<3.0.0" },
-    { name = "numpy", specifier = "==2.2.6" },
     { name = "phonenumbers", specifier = "==9.0.7" },
     { name = "pillow", specifier = "==11.2.1" },
     { name = "psutil", specifier = "==7.0.0" },
@@ -252,7 +249,7 @@ requires-dist = [
     { name = "pyromod", specifier = "==3.1.6" },
     { name = "pytgcrypto", specifier = "==1.2.11" },
     { name = "python-arq" },
-    { name = "python-dotenv", specifier = "==1.1.0" },
+    { name = "python-dotenv", specifier = "==1.1.1" },
     { name = "pytube", specifier = "==15.0.0" },
     { name = "pytz", specifier = "==2025.2" },
     { name = "pyyaml", specifier = "==6.0.2" },
@@ -264,7 +261,6 @@ requires-dist = [
     { name = "uuid", specifier = "==1.30" },
     { name = "uvloop", specifier = "==0.21.0" },
     { name = "wget", specifier = "==3.2" },
-    { name = "xvfbwrapper", specifier = "==0.2.13" },
     { name = "youtube-search", specifier = "==2.1.2" },
     { name = "youtube-search-python", url = "https://github.com/KSKOP69/youtube-search-python/archive/refs/heads/ksk.zip" },
     { name = "yt-dlp", specifier = "==2025.6.9" },
@@ -1132,7 +1128,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "0.5.4.6"
+version = "0.5.5.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1141,9 +1137,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/51/ce/8d53abd436deebe2e5070221d2c46372ecc0fce59a6e7b2c8999d4b46c30/g4f-0.5.4.6.tar.gz", hash = "sha256:e06dc59e2c2fa05f15f3e3428e1b68bf84cb615d9b22c5a885d38cdceffeac2e", size = 358793, upload-time = "2025-06-16T17:43:41.73Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/37/87/4584cd70e670d25c5964f9ec1669cca9f882638a8e6aa61be95a284e53c9/g4f-0.5.5.5.tar.gz", hash = "sha256:6a8293488c2d0ee0a0d9be6dd29a22eeb704f6dcfd8cf0bce044a60246595cab", size = 361323, upload-time = "2025-06-19T04:30:41Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/fa/d184fdd59f2bf49ee13d601397aab53a69fa3d53e461c37c9c93fc27e2c0/g4f-0.5.4.6-py3-none-any.whl", hash = "sha256:c892b0b4cbb9fc69b5459ab6ea5598e0de43e3c4fd3efff5439f9a28c90c57f9", size = 445745, upload-time = "2025-06-16T17:43:39.348Z" },
+    { url = "https://files.pythonhosted.org/packages/64/a4/304ecb03a6e959600dec7ac677fb453f137cb75fc16b94596b4e2c230e84/g4f-0.5.5.5-py3-none-any.whl", hash = "sha256:ad9eb38437776e618c3a6b885d4e99a1d173a67989b62fd88d8e385c2eabf0a6", size = 448998, upload-time = "2025-06-19T04:30:38.708Z" },
 ]
 
 [package.optional-dependencies]
@@ -2978,11 +2974,11 @@ wheels = [
 
 [[package]]
 name = "python-dotenv"
-version = "1.1.0"
+version = "1.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/88/2c/7bb1416c5620485aa793f2de31d3df393d3686aa8a8506d11e10e13c5baf/python_dotenv-1.1.0.tar.gz", hash = "sha256:41f90bc6f5f177fb41f53e87666db362025010eb28f60a01c9143bfa33a2b2d5", size = 39920, upload-time = "2025-03-25T10:14:56.835Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f6/b0/4bc07ccd3572a2f9df7e6782f52b0c6c90dcbb803ac4a167702d7d0dfe1e/python_dotenv-1.1.1.tar.gz", hash = "sha256:a8a6399716257f45be6a007360200409fce5cda2661e3dec71d23dc15f6189ab", size = 41978, upload-time = "2025-06-24T04:21:07.341Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/18/98a99ad95133c6a6e2005fe89faedf294a748bd5dc803008059409ac9b1e/python_dotenv-1.1.0-py3-none-any.whl", hash = "sha256:d7c01d9e2293916c18baf562d95698754b0dbbb5e74d457c45d4f6561fb9d55d", size = 20256, upload-time = "2025-03-25T10:14:55.034Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/ed/539768cf28c661b5b068d66d96a2f155c4971a5d55684a514c1a0e0dec2f/python_dotenv-1.1.1-py3-none-any.whl", hash = "sha256:31f23644fe2602f88ff55e1f5c79ba497e01224ee7737937930c448e4d0e24dc", size = 20556, upload-time = "2025-06-24T04:21:06.073Z" },
 ]
 
 [[package]]
@@ -3766,15 +3762,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/a7/d1/e026d33dd5d552e5bf3a873dee54dad66b550230df8290d79394f09b2315/xlsxwriter-3.2.3.tar.gz", hash = "sha256:ad6fd41bdcf1b885876b1f6b7087560aecc9ae5a9cc2ba97dcac7ab2e210d3d5", size = 209135, upload-time = "2025-04-17T10:11:23.481Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/37/b1/a252d499f2760b314fcf264d2b36fcc4343a1ecdb25492b210cb0db70a68/XlsxWriter-3.2.3-py3-none-any.whl", hash = "sha256:593f8296e8a91790c6d0378ab08b064f34a642b3feb787cf6738236bd0a4860d", size = 169433, upload-time = "2025-04-17T10:11:21.329Z" },
-]
-
-[[package]]
-name = "xvfbwrapper"
-version = "0.2.13"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b4/a9/e97b6aa0335cf8f2e05024591e38b7f2499f0a105c9623297a6aed935cf8/xvfbwrapper-0.2.13.tar.gz", hash = "sha256:a2e476c9a4f19737fe2b2d0b801e66f0ff701fda33d986a4bf34ddc414754102", size = 8383, upload-time = "2025-05-03T20:43:40.569Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/40/c6/80754981cab44e7797d3997b662825f4409edcc2f79fe8d5d5a869e34c55/xvfbwrapper-0.2.13-py3-none-any.whl", hash = "sha256:2f215cacd4a02112cf272a5e369229001003171a7bab7342720d0db46b814e87", size = 5930, upload-time = "2025-05-03T20:43:39.577Z" },
 ]
 
 [[package]]
