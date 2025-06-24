@@ -36,7 +36,7 @@ pytube==15.0.0
 pytz==2025.2
 psutil==7.0.0
 pydub==0.25.1
-python-dotenv==1.1.0
+python-dotenv==1.1.1
 python-arq
 PyYAML==6.0.2
 selenium==4.33.0
