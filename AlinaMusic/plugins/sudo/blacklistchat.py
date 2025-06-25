@@ -18,13 +18,28 @@ from AlinaMusic.utils.decorators.language import language
 from strings import command
 
 
+async def extract_chat_id(chat_arg: str) -> int | None:
+    """Extract chat_id from a given ID or @username."""
+    try:
+        if chat_arg.startswith("@") or not chat_arg.lstrip("-").isdigit():
+            chat = await app.get_chat(chat_arg)
+            return chat.id
+        return int(chat_arg)
+    except Exception:
+        return None
+
+
 @app.on_message(command("BLACKLISTCHAT_COMMAND") & SUDOERS)
 @language
 async def blacklist_chat_func(client, message: Message, _):
     try:
-        chat_id = int(message.text.strip().split()[1])
-    except (IndexError, ValueError):
-        return await message.reply_text(_["black_1"])  # Invalid format
+        chat_arg = message.text.strip().split()[1]
+    except IndexError:
+        return await message.reply_text(_["black_1"])  # Missing argument
+
+    chat_id = await extract_chat_id(chat_arg)
+    if not chat_id:
+        return await message.reply_text("❌ Invalid username or chat ID.")
 
     blacklisted = await blacklisted_chats()
     if chat_id in blacklisted:
@@ -34,7 +49,7 @@ async def blacklist_chat_func(client, message: Message, _):
     if success:
         await message.reply_text(_["black_3"])  # Blacklisted successfully
     else:
-        await message.reply_text("Something went wrong.")  # Optional: _["black_error"]
+        await message.reply_text("❌ Something went wrong.")
 
     try:
         await app.leave_chat(chat_id)
@@ -46,9 +61,13 @@ async def blacklist_chat_func(client, message: Message, _):
 @language
 async def whitelist_chat_func(client, message: Message, _):
     try:
-        chat_id = int(message.text.strip().split()[1])
-    except (IndexError, ValueError):
-        return await message.reply_text(_["black_4"])  # Invalid format
+        chat_arg = message.text.strip().split()[1]
+    except IndexError:
+        return await message.reply_text(_["black_4"])  # Missing argument
+
+    chat_id = await extract_chat_id(chat_arg)
+    if not chat_id:
+        return await message.reply_text("❌ Invalid username or chat ID.")
 
     blacklisted = await blacklisted_chats()
     if chat_id not in blacklisted:
@@ -57,7 +76,7 @@ async def whitelist_chat_func(client, message: Message, _):
     success = await whitelist_chat(chat_id)
     if success:
         return await message.reply_text(_["black_6"])  # Removed from blacklist
-    await message.reply_text("Something went wrong.")  # Optional: _["black_error"]
+    await message.reply_text("❌ Something went wrong.")
 
 
 @app.on_message(command("BLACKLISTEDCHAT_COMMAND") & ~BANNED_USERS)
