@@ -124,7 +124,7 @@ def resize_youtube_thumbnail(img: Image.Image) -> Image.Image:
     Resize a YouTube thumbnail to 640x640 while keeping important content.
     It crops the center of the image after resizing.
     """
-    target_width, target_height = 800, 600
+    target_size = 640
     aspect_ratio = img.width / img.height
 
     if aspect_ratio > 1:
@@ -136,12 +136,13 @@ def resize_youtube_thumbnail(img: Image.Image) -> Image.Image:
 
     img = img.resize((new_width, new_height), Image.Resampling.LANCZOS)
 
-    # Crop to 800x600 (4:3 center crop)
-    left = (img.width - target_width) // 2
-    top = (img.height - target_height) // 2
-    right = left + target_width
-    bottom = top + target_height
-    return img.crop((left, top, right, bottom))  # 4:3 crop
+    # Crop to 640x640 (center crop)
+    left = (img.width - target_size) // 2
+    top = (img.height - target_size) // 2
+    right = left + target_size
+    bottom = top + target_size
+
+    return img.crop((left, top, right, bottom))
 
 
 def resize_jiosaavn_thumbnail(img: Image.Image) -> Image.Image:
@@ -149,8 +150,8 @@ def resize_jiosaavn_thumbnail(img: Image.Image) -> Image.Image:
     Resize a JioSaavn thumbnail from 500x500 to 600x600.
     It upscales the image while preserving quality.
     """
-    target_width, target_height = 800, 600
-    img = img.resize((target_width, target_height), Image.Resampling.LANCZOS)
+    target_size = 600
+    img = img.resize((target_size, target_size), Image.Resampling.LANCZOS)
     return img
 
 
@@ -195,7 +196,7 @@ def add_controls(img: Image.Image) -> Image.Image:
     Adds blurred background effect and overlay controls.
     """
     img = img.filter(ImageFilter.GaussianBlur(25))
-    box = (100, 100, 700, 550)  # 4:3 crop box
+    box = (120, 120, 520, 480)
 
     region = img.crop(box)
     controls = Image.open("assets/controls.png").convert("RGBA")
@@ -347,7 +348,7 @@ async def gen_thumb(videoid) -> str:
     image = make_sq(thumb)
 
     # Paste thumbnail image into the background
-    bg.paste(image, (120, 140), image)  # adjusted for 4:3
+    bg.paste(image, (145, 155), image)
 
     draw = ImageDraw.Draw(bg)
     draw.text((285, 180), "Alina Music", (192, 192, 192), font=FONTS["nfont"])
@@ -441,7 +442,7 @@ async def gen_qthumb(vidid) -> str:
     image = make_sq(thumb)
 
     # Paste thumbnail image into the background
-    bg.paste(image, (120, 140), image)  # adjusted for 4:3
+    bg.paste(image, (145, 155), image)
 
     draw = ImageDraw.Draw(bg)
     draw.text((285, 180), "Alina Music", (192, 192, 192), font=FONTS["nfont"])
