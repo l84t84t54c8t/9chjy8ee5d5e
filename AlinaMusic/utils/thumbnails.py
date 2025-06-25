@@ -136,12 +136,11 @@ def resize_youtube_thumbnail(img: Image.Image) -> Image.Image:
 
     img = img.resize((new_width, new_height), Image.Resampling.LANCZOS)
 
-    # Resize and crop to 800x600 (4:3)
+    # Crop to 800x600 (4:3 center crop)
     left = (img.width - target_width) // 2
-    top = (img.height - target_size) // 2
-    right = left + target_size
-    bottom = top + target_size
-
+    top = (img.height - target_height) // 2
+    right = left + target_width
+    bottom = top + target_height
     return img.crop((left, top, right, bottom))  # 4:3 crop
 
 
