@@ -1,14 +1,12 @@
 #
-# Copyright (C) 2024 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
+# Copyright (C) 2024 by TheTeamVivek@Github
+# This file is part of https://github.com/TheTeamVivek/YukkiMusic
+# Released under the MIT License.
 #
-# This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
-# and is released under the MIT License.
-# Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
-#
-# All rights reserved.
-#
+
 from pyrogram.types import Message
 
+from config import BANNED_USERS
 from AlinaMusic import app
 from AlinaMusic.misc import SUDOERS
 from AlinaMusic.utils.database import (
@@ -17,23 +15,27 @@ from AlinaMusic.utils.database import (
     whitelist_chat,
 )
 from AlinaMusic.utils.decorators.language import language
-from config import BANNED_USERS
 from strings import command
 
 
 @app.on_message(command("BLACKLISTCHAT_COMMAND") & SUDOERS)
 @language
 async def blacklist_chat_func(client, message: Message, _):
-    if len(message.command) != 2:
-        return await message.reply_text(_["black_1"])
-    chat_id = int(message.text.strip().split()[1])
-    if chat_id in await blacklisted_chats():
-        return await message.reply_text(_["black_2"])
-    blacklisted = await blacklist_chat(chat_id)
-    if blacklisted:
-        await message.reply_text(_["black_3"])
+    try:
+        chat_id = int(message.text.strip().split()[1])
+    except (IndexError, ValueError):
+        return await message.reply_text(_["black_1"])  # Invalid format
+
+    blacklisted = await blacklisted_chats()
+    if chat_id in blacklisted:
+        return await message.reply_text(_["black_2"])  # Already blacklisted
+
+    success = await blacklist_chat(chat_id)
+    if success:
+        await message.reply_text(_["black_3"])  # Blacklisted successfully
     else:
-        await message.reply_text("sᴏᴍᴇᴛʜɪɴɢ ᴡʀᴏɴɢ ʜᴀᴘᴘᴇɴᴇᴅ.")
+        await message.reply_text("Something went wrong.")  # Optional: _["black_error"]
+
     try:
         await app.leave_chat(chat_id)
     except Exception:
@@ -42,31 +44,35 @@ async def blacklist_chat_func(client, message: Message, _):
 
 @app.on_message(command("WHITELISTCHAT_COMMAND") & SUDOERS)
 @language
-async def white_funciton(client, message: Message, _):
-    if len(message.command) != 2:
-        return await message.reply_text(_["black_4"])
-    chat_id = int(message.text.strip().split()[1])
-    if chat_id not in await blacklisted_chats():
-        return await message.reply_text(_["black_5"])
-    whitelisted = await whitelist_chat(chat_id)
-    if whitelisted:
-        return await message.reply_text(_["black_6"])
-    await message.reply_text("Something wrong happened")
+async def whitelist_chat_func(client, message: Message, _):
+    try:
+        chat_id = int(message.text.strip().split()[1])
+    except (IndexError, ValueError):
+        return await message.reply_text(_["black_4"])  # Invalid format
+
+    blacklisted = await blacklisted_chats()
+    if chat_id not in blacklisted:
+        return await message.reply_text(_["black_5"])  # Not in blacklist
+
+    success = await whitelist_chat(chat_id)
+    if success:
+        return await message.reply_text(_["black_6"])  # Removed from blacklist
+    await message.reply_text("Something went wrong.")  # Optional: _["black_error"]
 
 
 @app.on_message(command("BLACKLISTEDCHAT_COMMAND") & ~BANNED_USERS)
 @language
-async def all_chats(client, message: Message, _):
+async def list_blacklisted_chats(client, message: Message, _):
+    chats = await blacklisted_chats()
+    if not chats:
+        return await message.reply_text(_["black_8"])  # No blacklisted chats
+
     text = _["black_7"]
-    j = 0
-    for count, chat_id in enumerate(await blacklisted_chats(), 1):
+    for count, chat_id in enumerate(chats, 1):
         try:
             title = (await app.get_chat(chat_id)).title
         except Exception:
             title = "Private"
-        j = 1
         text += f"**{count}. {title}** [`{chat_id}`]\n"
-    if j == 0:
-        await message.reply_text(_["black_8"])
-    else:
-        await message.reply_text(text)
+
+    await message.reply_text(text)
