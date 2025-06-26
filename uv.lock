@@ -3757,13 +3757,12 @@ wheels = [
 
 [[package]]
 name = "xlsxwriter"
-version = "3.2.3"
+version = "3.2.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a7/d1/e026d33dd5d552e5bf3a873dee54dad66b550230df8290d79394f09b2315/xlsxwriter-3.2.3.tar.gz", hash = "sha256:ad6fd41bdcf1b885876b1f6b7087560aecc9ae5a9cc2ba97dcac7ab2e210d3d5", size = 209135, upload-time = "2025-04-17T10:11:23.481Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/83/9a/cb861d81c6f8f5de84d5b9f7c06f6075c8a1e2b790bde2b34234b6bc42e5/XlsxWriter-3.2.5.tar.gz", hash = "sha256:9cf2a61dc898e21fe9d5ffb89db62190ec36b23e38e153f1b3dbb8b7305e88e7" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/37/b1/a252d499f2760b314fcf264d2b36fcc4343a1ecdb25492b210cb0db70a68/XlsxWriter-3.2.3-py3-none-any.whl", hash = "sha256:593f8296e8a91790c6d0378ab08b064f34a642b3feb787cf6738236bd0a4860d", size = 169433, upload-time = "2025-04-17T10:11:21.329Z" },
+    { url = "https://files.pythonhosted.org/packages/42/2c/e35d447a063ffb1b2bcdb9a2a05eab18ad6c3aabf8d6f16e3e464e4fa449/XlsxWriter-3.2.5-py3-none-any.whl", hash = "sha256:0e6db50ed3651996cfb4fc122c2f59a8be29486cbf2f79f91f7b9fd373ae9c1d" },
 ]
-
 
 [[package]]
 name = "yarl"
