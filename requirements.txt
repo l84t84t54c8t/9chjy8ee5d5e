@@ -10,17 +10,13 @@ Flask==3.1.1
 geopy==2.4.1
 gitpython==3.1.44
 googletrans==4.0.2
-googlesearch-python==1.3.0
 gpytranslate==2.0.0
 gunicorn==23.0.0
 gTTS==2.5.4
 g4f[all]==0.5.5.5
 heroku3==5.2.1
-instaloader==4.14.1
 Kurigram==2.2.6
-lexica-api==1.6.0
 lyricsgenius==3.6.4
-mpv==1.0.8
 MukeshAPI==0.7.4
 nekos.py==1.1.0
 ntgcalls==2.0.4
@@ -39,9 +35,7 @@ pydub==0.25.1
 python-dotenv==1.1.1
 python-arq
 PyYAML==6.0.2
-selenium==4.33.0
 speedtest-cli==2.1.3
-SpeechRecognition~=3.14.3
 spotipy==2.25.1
 telegraph==2.2.0
 pytgcrypto==1.2.11
