@@ -13,7 +13,7 @@ from pyrogram import idle
 from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
-from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients
+from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients, aiohttpsession
 from AlinaMusic.core.call import Alina
 from AlinaMusic.misc import sudo
 from AlinaMusic.utils.database import get_banned_users, get_gbanned
@@ -97,6 +97,12 @@ async def init():
     await app.stop()
     await userbot.stop()
     await Alina.stop()
+    
+    # ✅ Properly close aiohttp session to prevent memory leaks
+    if aiohttpsession and not aiohttpsession.closed:
+        logger.info("Closing aiohttp session...")
+        await aiohttpsession.close()
+        logger.info("aiohttp session closed.")
 
 
 def main():
