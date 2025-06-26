@@ -11,7 +11,7 @@ import asyncio
 import logging
 import traceback
 
-from ntgcalls import TelegramServerError
+from ntgcalls import TelegramServerError, ConnectionNotFound
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import (
     ChannelsTooMuch,
@@ -329,7 +329,7 @@ class Call:
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
 
-        except NoActiveGroupCall:
+        except (NoActiveGroupCall, ConnectionNotFound):
             raise AssistantErr(
                 "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
             )
