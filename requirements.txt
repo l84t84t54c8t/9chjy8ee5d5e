@@ -20,11 +20,11 @@ Kurigram==2.2.6
 lyricsgenius==3.6.4
 MukeshAPI==0.7.4
 nekos.py==1.1.0
-ntgcalls==2.0.4
+ntgcalls==2.0.5
 phonenumbers==9.0.8
 pillow==11.2.1
 py-yt-search==0.3
-py-tgcalls==2.2.3
+py-tgcalls==2.2.4
 pyfiglet==1.0.3
 pykeyboard2==0.1.6
 pymongo==4.13.2
