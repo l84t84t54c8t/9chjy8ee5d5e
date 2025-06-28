@@ -302,23 +302,23 @@ class Call:
                 audio_path=link,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-             )
+            )
         else:
-             stream = MediaStream(
-                 link,
-                 audio_parameters=audio_stream_quality,
-                 video_flags=MediaStream.Flags.IGNORE,
-             )
+            stream = MediaStream(
+                link,
+                audio_parameters=audio_stream_quality,
+                video_flags=MediaStream.Flags.IGNORE,
+            )
 
         # First try to play directly
         try:
             await assistant.play(
-               chat_id,
-               stream=stream,
-               config=call_config,
+                chat_id,
+                stream=stream,
+                config=call_config,
             )
 
-         # Handle specific error: group call is not active
+        # Handle specific error: group call is not active
         except (NoActiveGroupCall, ConnectionNotFound):
             raise AssistantErr(
                 "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
