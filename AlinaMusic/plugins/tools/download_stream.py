@@ -2,12 +2,12 @@ import os
 import time
 
 import wget
+from AlinaMusic import app
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from youtubesearchpython import SearchVideos, VideosSearch
 from yt_dlp import YoutubeDL
 
-from AlinaMusic import app
 from config import cookies
 
 # User spam control
@@ -190,13 +190,17 @@ async def download_audio(client, CallbackQuery):
     )
 
     try:
-        search = SearchVideos(f"https://youtube.com/{videoid}", offset=1, mode="dict", max_results=1)
+        search = SearchVideos(
+            f"https://youtube.com/{videoid}", offset=1, mode="dict", max_results=1
+        )
         mi = search.result()
         if not mi or not mi.get("search_result"):
             raise ValueError("No result from YouTube")
         mio = mi.get("search_result")[0]
     except Exception as e:
-        await pablo.edit(f"**● ꒐ {chutiya} گۆرانی نەدۆزرایەوە لە یوتوب دووبارە هەوڵدەوە**")
+        await pablo.edit(
+            f"**● ꒐ {chutiya} گۆرانی نەدۆزرایەوە لە یوتوب دووبارە هەوڵدەوە**"
+        )
         return
 
     url = mio.get("link", "")
@@ -235,7 +239,13 @@ async def download_audio(client, CallbackQuery):
             thumb=sedlyf,
             caption=caption,
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("نوێکارییەکانی ئەلینا 🍻", url="https://t.me/MGIMT")]]
+                [
+                    [
+                        InlineKeyboardButton(
+                            "نوێکارییەکانی ئەلینا 🍻", url="https://t.me/MGIMT"
+                        )
+                    ]
+                ]
             ),
         )
 
@@ -243,7 +253,14 @@ async def download_audio(client, CallbackQuery):
             CallbackQuery.message.chat.id,
             f"**✅ ꒐ بە سەرکەوتوویی داگرترا\n\n● ꒐ ئەزیزم {chutiya}\n● ꒐ گۆرانیم ناردە چاتی تایبەت**",
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("🎸 ئێرە دابگرە 🎸", url=f"tg://openmessage?user_id={app.id}")]]
+                [
+                    [
+                        InlineKeyboardButton(
+                            "🎸 ئێرە دابگرە 🎸",
+                            url=f"tg://openmessage?user_id={app.id}",
+                        )
+                    ]
+                ]
             ),
         )
         await pablo.delete()
@@ -258,6 +275,13 @@ async def download_audio(client, CallbackQuery):
             CallbackQuery.message.chat.id,
             f"**● ꒐ {chutiya} بلۆکم لابدە تا بتوانم گۆرانی دابگرم**",
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("🧑🏻‍💻 بلۆکم لابدە 🧑🏻‍💻", url=f"https://t.me/{app.username}?start=info_{videoid}")]]
+                [
+                    [
+                        InlineKeyboardButton(
+                            "🧑🏻‍💻 بلۆکم لابدە 🧑🏻‍💻",
+                            url=f"https://t.me/{app.username}?start=info_{videoid}",
+                        )
+                    ]
+                ]
             ),
         )
