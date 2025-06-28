@@ -276,6 +276,7 @@ class Call:
         except Exception as e:
             raise AssistantErr(_["call_3"].format(type(e).__name__))
 
+
     async def join_call(
         self,
         chat_id: int,
@@ -288,6 +289,7 @@ class Call:
         audio_stream_quality = await get_audio_bitrate(chat_id)
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
+
         if video:
             stream = MediaStream(
                 link,
@@ -300,20 +302,35 @@ class Call:
                 audio_path=link,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-            )
+             )
         else:
-            stream = MediaStream(
-                link,
-                audio_parameters=audio_stream_quality,
-                video_flags=MediaStream.Flags.IGNORE,
-            )
+             stream = MediaStream(
+                 link,
+                 audio_parameters=audio_stream_quality,
+                 video_flags=MediaStream.Flags.IGNORE,
+             )
 
+        # First try to play directly
         try:
             await assistant.play(
-                chat_id,
-                stream=stream,
-                config=call_config,
+               chat_id,
+               stream=stream,
+               config=call_config,
             )
+
+         # Handle specific error: group call is not active
+        except (NoActiveGroupCall, ConnectionNotFound):
+            raise AssistantErr(
+                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
+            )
+
+        # Handle Telegram server error
+        except TelegramServerError:
+            raise AssistantErr(
+                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
+            )
+
+        # Fallback: join chat and try again
         except Exception:
             traceback.print_exc()
             await self.join_chat(chat_id)
@@ -329,19 +346,12 @@ class Call:
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
 
-        except (NoActiveGroupCall, ConnectionNotFound):
-            raise AssistantErr(
-                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
-            )
-        except TelegramServerError:
-            raise AssistantErr(
-                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
-            )
+        # Success - mark chat as active
         await add_active_chat(chat_id)
         await music_on(chat_id)
         if video:
-            await add_active_video_chat(chat_id)          
-
+            await add_active_video_chat(chat_id)
+        
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
         popped = None
