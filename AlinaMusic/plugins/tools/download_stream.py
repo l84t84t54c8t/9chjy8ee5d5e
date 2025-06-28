@@ -170,9 +170,9 @@ async def download_audio(client, CallbackQuery):
             show_alert=True,
         )
         return
-    else:
-        user_last_CallbackQuery_time[user_id] = current_time
-        user_CallbackQuery_count[user_id] = user_CallbackQuery_count.get(user_id, 0) + 1
+
+    user_last_CallbackQuery_time[user_id] = current_time
+    user_CallbackQuery_count[user_id] = user_CallbackQuery_count.get(user_id, 0) + 1
 
     # Parse callback data
     callback_data = CallbackQuery.data.strip()
@@ -181,8 +181,7 @@ async def download_audio(client, CallbackQuery):
     except IndexError:
         return await CallbackQuery.answer("هەڵەیە لە داتای گەڕان!", show_alert=True)
 
-    user_name = CallbackQuery.from_user.first_name
-    chutiya = f"[{user_name}](tg://user?id={user_id})"
+    chutiya = f"[{CallbackQuery.from_user.first_name}](tg://user?id={user_id})"
 
     await CallbackQuery.answer("کەمێك چاوەڕێ بکە ئەزیزم . . .", show_alert=True)
     pablo = await client.send_message(
@@ -190,26 +189,22 @@ async def download_audio(client, CallbackQuery):
         f"**● ꒐ {chutiya} دەگەڕێم بۆ گۆرانی چاوەڕێ بکە 🧑🏻‍💻**",
     )
 
-    # Search YouTube
-    search = SearchVideos(
-        f"https://youtube.com/{videoid}", offset=1, mode="dict", max_results=1
-    )
-    mi = search.result()
-    mio = mi.get("search_result", [])
-    if not mio:
-        return await pablo.edit(
-            f"**● ꒐ {chutiya} گۆرانی نەدۆزرایەوە لە یوتوب دووبارە هەوڵدەوە**"
-        )
+    try:
+        search = SearchVideos(f"https://youtube.com/{videoid}", offset=1, mode="dict", max_results=1)
+        mi = search.result()
+        if not mi or not mi.get("search_result"):
+            raise ValueError("No result from YouTube")
+        mio = mi.get("search_result")[0]
+    except Exception as e:
+        await pablo.edit(f"**● ꒐ {chutiya} گۆرانی نەدۆزرایەوە لە یوتوب دووبارە هەوڵدەوە**")
+        return
 
-    video_info = mio[0]
-    url = video_info.get("link", "")
-    title = video_info.get("title", "")
-    vid_id = video_info.get("id", "")
-    video_info.get("channel", "")
+    url = mio.get("link", "")
+    title = mio.get("title", "")
+    vid_id = mio.get("id", "")
     thumb_url = f"https://img.youtube.com/vi/{vid_id}/hqdefault.jpg"
     sedlyf = wget.download(thumb_url)
 
-    # yt-dl options
     opts = {
         "format": "bestaudio/best",
         "addmetadata": True,
@@ -222,6 +217,7 @@ async def download_audio(client, CallbackQuery):
         "logtostderr": False,
         "quiet": True,
     }
+
     try:
         with YoutubeDL(opts) as ytdl:
             ytdl_data = ytdl.extract_info(url, download=True)
@@ -239,50 +235,29 @@ async def download_audio(client, CallbackQuery):
             thumb=sedlyf,
             caption=caption,
             reply_markup=InlineKeyboardMarkup(
-                [
-                    [
-                        InlineKeyboardButton(
-                            "نوێکارییەکانی ئەلینا 🍻", url="https://t.me/MGIMT"
-                        )
-                    ]
-                ]
+                [[InlineKeyboardButton("نوێکارییەکانی ئەلینا 🍻", url="https://t.me/MGIMT")]]
             ),
         )
 
         await client.send_message(
             CallbackQuery.message.chat.id,
-            f"**✅ ꒐ بە سەرکەوتوویی داگرترا\n\n● ꒐ ئەزیزم {chutiya}\n● ꒐ گۆرانیم ناردە چاتی تایبەت\n● ꒐ [ئێرە دابگرە](tg://openmessage?user_id={app.id}) 🎸**",
+            f"**✅ ꒐ بە سەرکەوتوویی داگرترا\n\n● ꒐ ئەزیزم {chutiya}\n● ꒐ گۆرانیم ناردە چاتی تایبەت**",
             reply_markup=InlineKeyboardMarkup(
-                [
-                    [
-                        InlineKeyboardButton(
-                            "🎸 ئێرە دابگرە 🎸",
-                            url=f"tg://openmessage?user_id={app.id}",
-                        )
-                    ]
-                ]
+                [[InlineKeyboardButton("🎸 ئێرە دابگرە 🎸", url=f"tg://openmessage?user_id={app.id}")]]
             ),
         )
         await pablo.delete()
 
-        # Clean up
         for f in (sedlyf, file_path):
             if os.path.exists(f):
                 os.remove(f)
 
-    except Exception:
+    except Exception as e:
         await pablo.delete()
         await client.send_message(
             CallbackQuery.message.chat.id,
-            f"**● ꒐ {chutiya} بلۆکم لابدە تا بتوانم ڤیدیۆ دابگرم**",
+            f"**● ꒐ {chutiya} بلۆکم لابدە تا بتوانم گۆرانی دابگرم**",
             reply_markup=InlineKeyboardMarkup(
-                [
-                    [
-                        InlineKeyboardButton(
-                            "🧑🏻‍💻 بلۆکم لابدە 🧑🏻‍💻",
-                            url=f"https://t.me/{app.username}?start=info_{videoid}",
-                        )
-                    ]
-                ]
+                [[InlineKeyboardButton("🧑🏻‍💻 بلۆکم لابدە 🧑🏻‍💻", url=f"https://t.me/{app.username}?start=info_{videoid}")]]
             ),
         )
