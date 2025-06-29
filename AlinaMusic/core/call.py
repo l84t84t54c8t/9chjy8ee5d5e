@@ -11,7 +11,7 @@ import asyncio
 import logging
 import traceback
 
-from ntgcalls import TelegramServerError
+from ntgcalls import ConnectionNotFound, TelegramServerError
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import (
     ChannelsTooMuch,
@@ -329,7 +329,7 @@ class Call:
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
 
-        except NoActiveGroupCall:
+        except (NoActiveGroupCall, ConnectionNotFound):
             raise AssistantErr(
                 "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
             )
@@ -480,7 +480,7 @@ class Call:
                         original_chat_id,
                         text=_["call_7"],
                     )
-                img = await gen_thumb(videoid, thumbnail)
+                img = await gen_thumb(videoid)
                 button = stream_markup(_, videoid, chat_id)
                 await mystic.delete()
                 run = await app.send_photo(
@@ -488,7 +488,7 @@ class Call:
                     photo=img,
                     caption=_["stream_1"].format(
                         title[:18],
-                        flink,
+                        f"https://t.me/{app.username}?start=info_{videoid}",
                         check[0]["dur"],
                         user,
                     ),
