@@ -9,7 +9,7 @@
 import asyncio
 import os
 
-from pyrogram import idle
+from pyrogram import idle, utils
 from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
@@ -22,6 +22,16 @@ from config import BANNED_USERS
 logger = LOGGER("AlinaMusic")
 loop = asyncio.get_event_loop()
 
+def get_peer_type_new(peer_id: int) -> str:
+    peer_id_str = str(peer_id)
+    if not peer_id_str.startswith("-"):
+        return "user"
+    elif peer_id_str.startswith("-100"):
+        return "channel"
+    else:
+        return "chat"
+
+utils.get_peer_type = get_peer_type_new
 
 async def init():
     if len(config.STRING_SESSIONS) == 0:
