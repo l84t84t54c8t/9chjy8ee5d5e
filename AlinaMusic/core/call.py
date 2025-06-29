@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
+# Copyright (C) 2024-2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
 #
 # This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
 # and is released under the MIT License.
@@ -11,7 +11,7 @@ import asyncio
 import logging
 import traceback
 
-from ntgcalls import TelegramServerError, ConnectionNotFound
+from ntgcalls import TelegramServerError
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import (
     ChannelsTooMuch,
@@ -32,6 +32,7 @@ from pytgcalls.types import (
 )
 
 import config
+from strings import get_string
 from AlinaMusic import app, userbot
 from AlinaMusic.core.userbot import assistants
 from AlinaMusic.misc import db
@@ -56,7 +57,6 @@ from AlinaMusic.utils.exceptions import AssistantErr
 from AlinaMusic.utils.inline.play import stream_markup, telegram_markup
 from AlinaMusic.utils.stream.autoclear import auto_clean
 from AlinaMusic.utils.thumbnails import gen_thumb
-from strings import get_string
 
 links = {}
 logger = logging.getLogger(__name__)
@@ -276,7 +276,6 @@ class Call:
         except Exception as e:
             raise AssistantErr(_["call_3"].format(type(e).__name__))
 
-
     async def join_call(
         self,
         chat_id: int,
@@ -289,7 +288,6 @@ class Call:
         audio_stream_quality = await get_audio_bitrate(chat_id)
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
-
         if video:
             stream = MediaStream(
                 link,
@@ -310,27 +308,12 @@ class Call:
                 video_flags=MediaStream.Flags.IGNORE,
             )
 
-        # First try to play directly
         try:
             await assistant.play(
                 chat_id,
                 stream=stream,
                 config=call_config,
             )
-
-        # Handle specific error: group call is not active
-        except (NoActiveGroupCall, ConnectionNotFound):
-            raise AssistantErr(
-                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
-            )
-
-        # Handle Telegram server error
-        except TelegramServerError:
-            raise AssistantErr(
-                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
-            )
-
-        # Fallback: join chat and try again
         except Exception:
             traceback.print_exc()
             await self.join_chat(chat_id)
@@ -346,12 +329,20 @@ class Call:
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
 
-        # Success - mark chat as active
+        except NoActiveGroupCall:
+            raise AssistantErr(
+                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
+            )
+        except TelegramServerError:
+            raise AssistantErr(
+                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
+            )
         await add_active_chat(chat_id)
         await music_on(chat_id)
         if video:
             await add_active_video_chat(chat_id)
-        
+
+    
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
         popped = None
@@ -456,9 +447,8 @@ class Call:
                         video=True if str(streamtype) == "video" else False,
                     )
                 except Exception:
-                    return await mystic.edit_text(
-                        _["call_7"], disable_web_page_preview=True
-                    )
+                    return await mystic.edit_text(_["call_7"])
+
                 if video:
                     stream = MediaStream(
                         file_path,
@@ -490,7 +480,7 @@ class Call:
                         original_chat_id,
                         text=_["call_7"],
                     )
-                img = await gen_thumb(videoid)
+                img = await gen_thumb(videoid, thumbnail)
                 button = stream_markup(_, videoid, chat_id)
                 await mystic.delete()
                 run = await app.send_photo(
@@ -498,7 +488,7 @@ class Call:
                     photo=img,
                     caption=_["stream_1"].format(
                         title[:18],
-                        f"https://t.me/{app.username}?start=info_{videoid}",
+                        flink,
                         check[0]["dur"],
                         user,
                     ),
@@ -655,7 +645,7 @@ class Call:
         for x in await get_active_chats():
             t.append(self.leave_call(x))
         await asyncio.gather(*t, return_exceptions=True)
-        
+
     async def decorators(self):
         for call in self.calls:
 
