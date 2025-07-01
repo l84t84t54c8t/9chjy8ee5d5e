@@ -70,7 +70,7 @@ dependencies = [
     "uuid==1.30",
     "uvloop==0.21.0",
     "wget==3.2",
-    "yt-dlp==2025.6.25",
+    "yt-dlp==2025.6.30",
     "youtube_search==2.1.2",
     "youtube-search-python @ https://github.com/KSKOP69/youtube-search-python/archive/refs/heads/ksk.zip"
 ]
