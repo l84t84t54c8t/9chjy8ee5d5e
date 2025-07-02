@@ -416,7 +416,7 @@ async def reboot(client, message: Message, _):
     )
 
 
-@app.on_message(command("RESTART_COMMAND") & ~BANNED_USERS)
+@app.on_message(command("RESTART_COMMAND") & ~filters.channel & ~BANNED_USERS)
 async def restart_(client, message):
     if message.from_user and not message.from_user.id in SUDOERS:
         if message.chat.type not in [ChatType.GROUP, ChatType.SUPERGROUP]:
