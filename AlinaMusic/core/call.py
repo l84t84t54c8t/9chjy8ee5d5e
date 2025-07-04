@@ -9,7 +9,6 @@
 #
 import asyncio
 import logging
-import traceback
 
 from ntgcalls import ConnectionNotFound, TelegramServerError
 from pyrogram.enums import ChatMemberStatus
@@ -315,7 +314,6 @@ class Call:
                 config=call_config,
             )
         except Exception:
-            traceback.print_exc()
             await self.join_chat(chat_id)
             try:
                 await assistant.play(
@@ -324,7 +322,6 @@ class Call:
                     config=call_config,
                 )
             except Exception:
-                traceback.print_exc()
                 raise AssistantErr(
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
