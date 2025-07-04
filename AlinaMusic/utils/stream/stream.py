@@ -126,6 +126,13 @@ async def stream(
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
+                if (
+                    chat_id not in db
+                    or not isinstance(db[chat_id], list)
+                    or len(db[chat_id]) == 0
+                ):
+                    db[chat_id] = [{}]
+                    
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
         if count == 0:
@@ -280,6 +287,13 @@ async def stream(
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
+                if (
+                    chat_id not in db
+                    or not isinstance(db[chat_id], list)
+                    or len(db[chat_id]) == 0
+                ):
+                    db[chat_id] = [{}]
+                
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "tg"
 
@@ -341,6 +355,13 @@ async def stream(
                         ),
                         reply_markup=InlineKeyboardMarkup(button),
                     )
+                    if (
+                        chat_id not in db
+                        or not isinstance(db[chat_id], list)
+                        or len(db[chat_id]) == 0
+                    ):
+                        db[chat_id] = [{}]
+                    
                     db[chat_id][0]["mystic"] = run
                     db[chat_id][0]["markup"] = "tg"
             if count == 0:
@@ -407,6 +428,13 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
+            if (
+                chat_id not in db
+                or not isinstance(db[chat_id], list)
+                or len(db[chat_id]) == 0
+            ):
+                db[chat_id] = [{}]
+                
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
     elif streamtype == "telegram":
@@ -457,6 +485,13 @@ async def stream(
                 caption=_["stream_1"].format(title, link, duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
+            if (
+                chat_id not in db
+                or not isinstance(db[chat_id], list)
+                or len(db[chat_id]) == 0
+            ):
+                db[chat_id] = [{}]
+                
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
     elif streamtype == "live":
@@ -521,6 +556,13 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
+            if (
+                chat_id not in db
+                or not isinstance(db[chat_id], list)
+                or len(db[chat_id]) == 0
+            ):
+                db[chat_id] = [{}]
+
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
     elif streamtype == "index":
@@ -569,6 +611,14 @@ async def stream(
                 caption=_["stream_2"].format(user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
+            if (
+                chat_id not in db
+                or not isinstance(db[chat_id], list)
+                or len(db[chat_id]) == 0
+            ):
+                db[chat_id] = [{}]
+
+            
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
             await mystic.delete()
