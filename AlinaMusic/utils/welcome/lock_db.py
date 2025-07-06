@@ -1,8 +1,6 @@
 from AlinaMusic.utils.welcome import MongoDB
 
 
-# ─── LOCKS Class ─────────────────────────────────────────────────────────────
-
 lock_t = [
     "bot",
     "anti_c_send",
@@ -30,7 +28,25 @@ class LOCKS(MongoDB):
     def __init__(self) -> None:
         super().__init__(self.db_name)
 
+    async def get_lock_channel(self, chat: int, locktype: str = "all"):
+        # First get existing locks
+        existing_locks = await self.find_all({"chat_id": chat})
+        
+        # If no locks exist at all, return default with forwardc locked
+        if not existing_locks and locktype == "all":
+            return {"anti_fwd_c": True}  # Default locked
+        
+        # Normal lock check behavior
+        if locktype != "all":
+            if locktype == "anti_fwd_c" and not existing_locks:
+                return True  # Default locked
+            return bool(await self.find_one({"chat_id": chat, "locktype": locktype}))
+
+        # Return existing locks (empty dict if none)
+        return {entry["locktype"]: True for entry in existing_locks} if existing_locks else {}
+
     async def insert_lock_channel(self, chat: int, locktype: str):
+        # Normal lock insertion
         if locktype == "all":
             for i in lock_t:
                 if i in ["anti_fwd_u", "anti_fwd_c"]:
@@ -47,6 +63,7 @@ class LOCKS(MongoDB):
         return True
 
     async def remove_lock_channel(self, chat: int, locktype: str):
+        # Normal unlock behavior
         if locktype == "all":
             for i in lock_t:
                 await self.delete_one({"chat_id": chat, "locktype": i})
@@ -55,6 +72,7 @@ class LOCKS(MongoDB):
         if await self.find_one({"chat_id": chat, "locktype": locktype}):
             await self.delete_one({"chat_id": chat, "locktype": locktype})
             return True
+            
         return False
 
     async def get_lock_channel(self, chat: int, locktype: str = "all"):
