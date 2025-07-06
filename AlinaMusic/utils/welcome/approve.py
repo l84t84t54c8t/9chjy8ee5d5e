@@ -1,9 +1,6 @@
 from AlinaMusic.logging import LOGGERR
 from AlinaMusic.utils.welcome import MongoDB
 
-
-# ─── Approve Class ───────────────────────────────────────────────────────────
-
 class Approve(MongoDB):
     db_name = "approve"
 
