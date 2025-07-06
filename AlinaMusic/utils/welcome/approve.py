@@ -1,83 +1,123 @@
+from threading import RLock
+
 from AlinaMusic import LOGGER
 from AlinaMusic.utils.welcome import MongoDB
 
+INSERTION_LOCK = RLock()
+
+
 class Approve(MongoDB):
+    """Class for managing Approves in Chats in Bot."""
+
+    # Database name to connect to to preform operations
     db_name = "approve"
 
     def __init__(self, chat_id: int) -> None:
         super().__init__(self.db_name)
         self.chat_id = chat_id
+        self.chat_info = self.__ensure_in_db()
 
-    async def __ensure_in_db(self):
-        chat_data = await self.find_one({"_id": self.chat_id})
+    def check_approve(self, user_id: int):
+        with INSERTION_LOCK:
+            if not self.chat_info["users"]:
+                return False
+            for i in self.chat_info["users"]:
+                if user_id in i:
+                    j = True
+                    break
+                else:
+                    j = False
+            return j
+
+    def add_approve(self, user_id: int, user_name: str):
+        with INSERTION_LOCK:
+            if not self.check_approve(user_id):
+                self.chat_info["users"].append((user_id, user_name))
+                return self.update(
+                    {"_id": self.chat_id},
+                    {"users": self.chat_info["users"]},
+                )
+            return True
+
+    def remove_approve(self, user_id: int):
+        with INSERTION_LOCK:
+            if self.check_approve(user_id):
+                inde = next(
+                    (
+                        index
+                        for index, user in enumerate(self.chat_info["users"])
+                        if user[0] == user_id
+                    ),
+                    0,
+                )
+                self.chat_info["users"].pop(inde)
+                return self.update(
+                    {"_id": self.chat_id},
+                    {"users": self.chat_info["users"]},
+                )
+            return True
+
+    def unapprove_all(self):
+        with INSERTION_LOCK:
+            return self.delete_one(
+                {"_id": self.chat_id},
+            )
+
+    def clean_approve(self):
+        with INSERTION_LOCK:
+            return self.delete_one({"_id": self.chat_id})
+
+    def list_approved(self):
+        with INSERTION_LOCK:
+            return self.chat_info["users"]
+
+    def count_approved(self):
+        with INSERTION_LOCK:
+            return len(self.chat_info["users"])
+
+    def load_from_db(self):
+        return self.find_all()
+
+    def __ensure_in_db(self):
+        chat_data = self.find_one({"_id": self.chat_id})
         if not chat_data:
             new_data = {"_id": self.chat_id, "users": []}
-            await self.insert_one(new_data)
+            self.insert_one(new_data)
             return new_data
         return chat_data
 
-    async def check_approve(self, user_id: int):
-        chat_info = await self.__ensure_in_db()
-        return any(user_id == uid for uid, _ in chat_info["users"])
+    # Migrate if chat id changes!
 
-    async def add_approve(self, user_id: int, user_name: str):
-        chat_info = await self.__ensure_in_db()
-        if not any(user_id == uid for uid, _ in chat_info["users"]):
-            chat_info["users"].append((user_id, user_name))
-            return await self.update({"_id": self.chat_id}, {"users": chat_info["users"]})
-        return True
-
-    async def remove_approve(self, user_id: int):
-        chat_info = await self.__ensure_in_db()
-        chat_info["users"] = [user for user in chat_info["users"] if user[0] != user_id]
-        return await self.update({"_id": self.chat_id}, {"users": chat_info["users"]})
-
-    async def unapprove_all(self):
-        return await self.delete_one({"_id": self.chat_id})
-
-    async def clean_approve(self):
-        return await self.delete_one({"_id": self.chat_id})
-
-    async def list_approved(self):
-        chat_info = await self.__ensure_in_db()
-        return chat_info["users"]
-
-    async def count_approved(self):
-        users = await self.list_approved()
-        return len(users)
-
-    async def migrate_chat(self, new_chat_id: int):
-        old_data = await self.find_one({"_id": self.chat_id})
-        if old_data:
-            old_data["_id"] = new_chat_id
-            await self.insert_one(old_data)
-            await self.delete_one({"_id": self.chat_id})
+    def migrate_chat(self, new_chat_id: int):
+        old_chat_db = self.find_one({"_id": self.chat_id})
+        new_data = old_chat_db.update({"_id": new_chat_id})
+        self.insert_one(new_data)
+        self.delete_one({"_id": self.chat_id})
 
     @staticmethod
-    async def count_all_approved():
-        collection = MongoDB(Approve.db_name)
-        all_data = await collection.find_all()
-        count = 0
-        async for doc in all_data:
-            if "users" in doc:
-                count += len(doc["users"])
-        return count
+    def count_all_approved():
+        with INSERTION_LOCK:
+            collection = MongoDB(Approve.db_name)
+            all_data = collection.find_all()
+            return sum(len(i["users"]) for i in all_data if len(i["users"]) >= 1)
 
     @staticmethod
-    async def count_approved_chats():
-        collection = MongoDB(Approve.db_name)
-        all_data = await collection.find_all()
-        count = 0
-        async for doc in all_data:
-            if "users" in doc and len(doc["users"]) >= 1:
-                count += 1
-        return count
+    def count_approved_chats():
+        with INSERTION_LOCK:
+            collection = MongoDB(Approve.db_name)
+            all_data = collection.find_all()
+            return sum(len(i["users"]) >= 1 for i in all_data)
 
     @staticmethod
-    async def repair_db():
-        collection = MongoDB(Approve.db_name)
-        all_data = await collection.find_all()
-        async for data in all_data:
-            if "users" not in data:
-                LOGGER.warning(f"Repairing DB: adding 'users': [] to chat {data['_id']}")
-                await collection.update({"_id": data["_id"]}, {"users": []})
+    def repair_db(collection):
+        all_data = collection.find_all()
+        keys = {"users": []}
+        for data in all_data:
+            for key, val in keys.items():
+                try:
+                    _ = data[key]
+                except KeyError:
+                    LOGGER.warning(
+                        f"Repairing Approve Database - setting '{key}:{val}' for {data['_id']}",
+                    )
+                    collection.update({"_id": data["_id"]}, {key: val})
