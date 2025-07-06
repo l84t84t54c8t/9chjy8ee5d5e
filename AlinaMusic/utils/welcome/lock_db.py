@@ -69,10 +69,10 @@ class LOCKS(MongoDB):
             return {}
 
         result = {}
-        async for entry in all_locks:
+        for entry in all_locks:
             result[entry["locktype"]] = True
         return result
-
+        
     async def merge_u_and_c(self, chat: int, locktype: str):
         if locktype == "anti_fwd_u":
             curr = await self.find_one({"chat_id": chat, "locktype": "anti_fwd_c"})
