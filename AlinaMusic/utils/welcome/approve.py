@@ -1,6 +1,9 @@
 from AlinaMusic.logging import LOGGERR
 from AlinaMusic.utils.welcome import MongoDB
 
+
+# ─── Approve Class ───────────────────────────────────────────────────────────
+
 class Approve(MongoDB):
     db_name = "approve"
 
@@ -24,13 +27,13 @@ class Approve(MongoDB):
         chat_info = await self.__ensure_in_db()
         if not any(user_id == user["id"] for user in chat_info["users"]):
             chat_info["users"].append({"id": user_id, "name": user_name})
-            await self.update({"_id": self.chat_id}, {"$set": {"users": chat_info["users"]}})
+            await self.update({"_id": self.chat_id}, {"users": chat_info["users"]})
         return True
 
     async def remove_approve(self, user_id: int):
         chat_info = await self.__ensure_in_db()
         chat_info["users"] = [user for user in chat_info["users"] if user["id"] != user_id]
-        await self.update({"_id": self.chat_id}, {"$set": {"users": chat_info["users"]}})
+        await self.update({"_id": self.chat_id}, {"users": chat_info["users"]})
         return True
 
     async def unapprove_all(self):
@@ -58,21 +61,13 @@ class Approve(MongoDB):
     async def count_all_approved():
         collection = MongoDB(Approve.db_name)
         all_data = await collection.find_all()
-        count = 0
-        for doc in all_data:
-            if "users" in doc:
-                count += len(doc["users"])
-        return count
+        return sum(len(doc["users"]) for doc in all_data if "users" in doc)
 
     @staticmethod
     async def count_approved_chats():
         collection = MongoDB(Approve.db_name)
         all_data = await collection.find_all()
-        count = 0
-        for doc in all_data:
-            if "users" in doc and len(doc["users"]) >= 1:
-                count += 1
-        return count
+        return sum(1 for doc in all_data if "users" in doc and len(doc["users"]) > 0)
 
     @staticmethod
     async def repair_db():
@@ -81,4 +76,4 @@ class Approve(MongoDB):
         for data in all_data:
             if "users" not in data:
                 LOGGERR.warning(f"Repairing DB: adding 'users': [] to chat {data['_id']}")
-                await collection.update({"_id": data["_id"]}, {"$set": {"users": []}})
+                await collection.update({"_id": data["_id"]}, {"users": []})
