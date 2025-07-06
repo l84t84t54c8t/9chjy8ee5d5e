@@ -1,73 +1,61 @@
 from sys import exit as exiter
-
-from pymongo import AsyncMongoClient
 from pymongo.errors import PyMongoError
+from motor.motor_asyncio import AsyncIOMotorClient  # Use Motor for async MongoDB
 
-from AlinaMusic.logging import *
 from AlinaMusic.logging import LOGGERR
-
 from config import DB_NAME, MONGO_DB_URI
 
-
 try:
-    alinachat_db_client = AsyncMongoClient(MONGO_DB_URI)
-except PyMongoError as f:
-    LOGGERR.error(f"Error in Mongodb: {f}")
+    alinachat_db_client = AsyncIOMotorClient(MONGO_DB_URI)
+except PyMongoError as e:
+    LOGGERR.error(f"MongoDB connection failed: {e}")
     exiter(1)
+
 alinachat_main_db = alinachat_db_client[DB_NAME]
 
 
 class MongoDB:
-    """Async Class for interacting with Bot database."""
+    """Async MongoDB helper class."""
 
-    def __init__(self, collection) -> None:
+    def __init__(self, collection: str):
         self.collection = alinachat_main_db[collection]
 
-    # Insert one entry into collection
-    async def insert_one(self, document):
+    async def insert_one(self, document: dict):
         result = await self.collection.insert_one(document)
-        return repr(result.inserted_id)
+        return str(result.inserted_id)
 
-    # Find one entry from collection
-    async def find_one(self, query):
-        result = await self.collection.find_one(query)
-        if result:
-            return result
-        return False
+    async def find_one(self, query: dict):
+        return await self.collection.find_one(query)
 
-    # Find entries from collection
-    async def find_all(self, query=None):
-        if query is None:
-            query = {}
+    async def find_all(self, query: dict = None):
+        query = query or {}
         cursor = self.collection.find(query)
         return [doc async for doc in cursor]
 
-    # Count entries from collection
-    async def count(self, query=None):
-        if query is None:
-            query = {}
+    async def count(self, query: dict = None):
+        query = query or {}
         return await self.collection.count_documents(query)
 
-    # Delete entry/entries from collection
-    async def delete_one(self, query):
+    async def delete_one(self, query: dict):
+        await self.collection.delete_one(query)
+        return await self.collection.count_documents({})
+
+    async def delete_many(self, query: dict):
         await self.collection.delete_many(query)
         return await self.collection.count_documents({})
 
-    # Replace one entry in collection
-    async def replace(self, query, new_data):
+    async def update(self, query: dict, update: dict):
+        result = await self.collection.update_one(query, {"$set": update})
+        new_doc = await self.collection.find_one(query)
+        return result.modified_count, new_doc
+
+    async def replace(self, query: dict, new_data: dict):
         old = await self.collection.find_one(query)
         if not old:
             return None, None
         _id = old["_id"]
         await self.collection.replace_one({"_id": _id}, new_data)
-        new = await self.collection.find_one({"_id": _id})
-        return old, new
-
-    # Update one entry from collection
-    async def update(self, query, update):
-        result = await self.collection.update_one(query, {"$set": update})
-        new_document = await self.collection.find_one(query)
-        return result.modified_count, new_document
+        return old, new_data
 
     @staticmethod
     async def close():
@@ -76,6 +64,4 @@ class MongoDB:
 
 async def __connect_first():
     _ = MongoDB("test")
-    LOGGERR.info("Initialized Database!\n")
-
-# To call this on startup, remember to await __connect_first() from an async context
+    LOGGERR.info("✅ MongoDB initialized and connected!")
