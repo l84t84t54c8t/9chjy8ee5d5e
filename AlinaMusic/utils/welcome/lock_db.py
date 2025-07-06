@@ -1,5 +1,8 @@
 from AlinaMusic.utils.welcome import MongoDB
 
+
+# ─── LOCKS Class ─────────────────────────────────────────────────────────────
+
 lock_t = [
     "bot",
     "anti_c_send",
@@ -19,6 +22,7 @@ lock_t = [
     "anti_games",
     "anti_stickers",
 ]
+
 
 class LOCKS(MongoDB):
     db_name = "locks"
@@ -58,13 +62,7 @@ class LOCKS(MongoDB):
             return bool(await self.find_one({"chat_id": chat, "locktype": locktype}))
 
         all_locks = await self.find_all({"chat_id": chat})
-        if not all_locks:
-            return {}
-
-        result = {}
-        for entry in all_locks:
-            result[entry["locktype"]] = True
-        return result
+        return {entry["locktype"]: True for entry in all_locks} if all_locks else {}
 
     async def merge_u_and_c(self, chat: int, locktype: str):
         if locktype == "anti_fwd_u":
