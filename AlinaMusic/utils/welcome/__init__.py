@@ -1,6 +1,6 @@
 from sys import exit as exiter
 from pymongo.errors import PyMongoError
-from pymongo import AsyncMongoClient
+from pymongo import ASCENDING, AsyncMongoClient
 
 from AlinaMusic.logging import LOGGERR
 from config import DB_NAME, MONGO_DB_URI
@@ -57,11 +57,25 @@ class MongoDB:
         await self.collection.replace_one({"_id": _id}, new_data)
         return old, new_data
 
+    async def ensure_indexes(self, fields: list[str], unique: bool = False):
+        """Create indexes on the given fields."""
+        for field in fields:
+            try:
+                await self.collection.create_index(
+                    [(field, ASCENDING)],
+                    unique=unique if field == "_id" else False,
+                    background=True,
+                )
+                LOGGERR.info(f"Ensured index on `{field}` in `{self.collection.name}`")
+            except Exception as e:
+                LOGGERR.warning(f"Index creation failed for `{field}`: {e}")
+
     @staticmethod
     async def close():
         alinachat_db_client.close()
 
 
 async def __connect_first():
-    _ = MongoDB("test")
+    test_col = MongoDB("test")
+    await test_col.ensure_indexes(["_id"])  # Optional test index
     LOGGERR.info("✅ MongoDB connection initialized.")
