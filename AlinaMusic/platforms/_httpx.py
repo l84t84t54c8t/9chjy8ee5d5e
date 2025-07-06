@@ -16,7 +16,7 @@ import httpx
 from aiofiles import os
 
 import config
-from ..logging import LOGGER
+from AlinaMusic.logging import LOGGER
 
 DOWNLOADS_DIR = "download"
 
