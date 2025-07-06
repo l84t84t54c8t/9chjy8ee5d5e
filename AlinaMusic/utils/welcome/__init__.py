@@ -1,12 +1,12 @@
 from sys import exit as exiter
 from pymongo.errors import PyMongoError
-from motor.motor_asyncio import AsyncIOMotorClient  # Use Motor for async MongoDB
+from pymongo import AsyncMongoClient
 
 from AlinaMusic.logging import LOGGERR
 from config import DB_NAME, MONGO_DB_URI
 
 try:
-    alinachat_db_client = AsyncIOMotorClient(MONGO_DB_URI)
+    alinachat_db_client = AsyncMongoClient(MONGO_DB_URI)
 except PyMongoError as e:
     LOGGERR.error(f"MongoDB connection failed: {e}")
     exiter(1)
@@ -15,7 +15,7 @@ alinachat_main_db = alinachat_db_client[DB_NAME]
 
 
 class MongoDB:
-    """Async MongoDB helper class."""
+    """Async MongoDB handler using pymongo.AsyncMongoClient."""
 
     def __init__(self, collection: str):
         self.collection = alinachat_main_db[collection]
@@ -25,7 +25,7 @@ class MongoDB:
         return str(result.inserted_id)
 
     async def find_one(self, query: dict):
-        return await self.collection.find_one(query)
+        return await self.collection.find_one(query) or False
 
     async def find_all(self, query: dict = None):
         query = query or {}
@@ -64,4 +64,4 @@ class MongoDB:
 
 async def __connect_first():
     _ = MongoDB("test")
-    LOGGERR.info("✅ MongoDB initialized and connected!")
+    LOGGERR.info("✅ MongoDB connection initialized.")
