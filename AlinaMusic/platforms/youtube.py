@@ -20,13 +20,53 @@ from pyrogram.types import Message
 from yt_dlp import YoutubeDL
 
 import config
+from AlinaMusic.logging import LOGGER
+from AlinaMusic.platforms._httpx import HttpxClient
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.decorators import asyncify
 from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
-from config import cookies
+from config import API_URL, API_KEY, cookies
 
 NOTHING = {"cookies_dead": None}
 
+class YouTubeUtils:
+    @staticmethod
+    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
+        """
+        Download audio using the API.
+        """
+        if API_URL is None or API_KEY is None:
+            return None
+
+        if video_id is None:
+            LOGGER(__name__).warning("Video ID is None")
+            return None
+
+        from AlinaMusic import app
+        if public_url := await HttpxClient().make_request(f"{API_URL}/yt?id={video_id}&video={is_video}"):
+            dl_url = public_url.get("results")
+            if not dl_url:
+                LOGGER(__name__).error(f"Response from API is empty")
+                return None
+
+            if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url):
+                dl = await HttpxClient().download_file(dl_url)
+                return dl.file_path if dl.success else None
+
+            try:
+                msg = await app.get_messages(message_ids=dl_url)
+                if not msg:
+                    LOGGER(__name__).error("Message not found in pyrogram channel")
+                    return None
+                path = await msg.download()
+                return path
+            except errors.FloodWait as e:
+                await asyncio.sleep(e.value+1)
+                return await YouTubeUtils.download_with_api(video_id)
+            except Exception as e:
+                LOGGER(__name__).error(f"Error getting message from pyrogram channel: {e}")
+                return None
+        return None
 
 async def shell_cmd(cmd):
     proc = await asyncio.create_subprocess_shell(
@@ -145,6 +185,9 @@ class YouTube:
         return thumbnail
 
     async def video(self, link: str, videoid: bool | str = None):
+        if dl := await YouTubeUtils.download_with_api(link, True):
+            return True, str(dl)
+
         if videoid:
             link = self.base + link
         if "&" in link:
