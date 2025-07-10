@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
+# Copyright (C) 2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
 #
 # This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
 # and is released under the MIT License.
@@ -110,9 +110,12 @@ async def init():
     
     # ✅ Properly close aiohttp session to prevent memory leaks
     if aiohttpsession and not aiohttpsession.closed:
-        logger.info("Closing aiohttp session...")
-        await aiohttpsession.close()
-        logger.info("aiohttp session closed.")
+        try:
+            logger.info("Closing aiohttp session...")
+            await aiohttpsession.close()
+            logger.info("aiohttp session closed.")
+        except Exception as e:
+            logger.warning(f"Failed to close aiohttp session: {e}")
 
 
 def main():
