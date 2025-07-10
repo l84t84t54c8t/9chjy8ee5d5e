@@ -18,7 +18,7 @@ from aiofiles import os
 import config
 from AlinaMusic.logging import LOGGER
 
-DOWNLOADS_DIR = Path(__file__).parent / "downloads/music"
+DOWNLOADS_DIR = "downloads"
 
 
 @dataclass
