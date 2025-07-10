@@ -107,6 +107,16 @@ async def init():
     await app.stop()
     await userbot.stop()
     await Alina.stop()
+    
+    # ✅ Properly close aiohttp session to prevent memory leaks
+    if aiohttpsession and not aiohttpsession.closed:
+        try:
+            logger.info("Closing aiohttp session...")
+            await aiohttpsession.close()
+            logger.info("aiohttp session closed.")
+        except Exception as e:
+            logger.warning(f"Failed to close aiohttp session: {e}")
+
 
 def main():
     loop.run_until_complete(init())
