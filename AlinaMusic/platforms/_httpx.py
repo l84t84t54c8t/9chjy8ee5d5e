@@ -18,7 +18,9 @@ from aiofiles import os
 import config
 from AlinaMusic.logging import LOGGER
 
-DOWNLOADS_DIR = "downloads"
+# Fixed: Changed from string to Path object and ensure directory exists
+DOWNLOADS_DIR = Path("downloads")
+DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @dataclass
