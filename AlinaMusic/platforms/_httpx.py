@@ -18,10 +18,6 @@ from aiofiles import os
 import config
 from AlinaMusic.logging import LOGGER
 
-# Fixed: Changed from string to Path object and ensure directory exists
-DOWNLOADS_DIR = Path("downloads")
-DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
-
 
 @dataclass
 class DownloadResult:
@@ -122,7 +118,7 @@ class HttpxClient:
                         if match
                         else Path(url).name or f"{uuid.uuid4().hex}.tmp"
                     )
-                    path = DOWNLOADS_DIR / self._sanitize_filename(filename)
+                    path = config.DOWNLOADS_DIR / self._sanitize_filename(filename)
                 else:
                     path = Path(file_path) if isinstance(file_path, str) else file_path
 
