@@ -10,6 +10,7 @@
 import os as _os
 import re as _re
 import sys as _sys
+from pathlib import Path
 
 import dotenv as _dotenv
 from pyrogram import filters as _flt
@@ -116,9 +117,10 @@ USER_OWNER = getenv("USER_OWNER", "IQ7amo")
 
 # Api for playing song
 API_URL = getenv("API_URL")
-
 API_KEY = getenv("API_KEY")
 
+# Dir
+DOWNLOADS_DIR: Path = Path(getenv("DOWNLOADS_DIR", "downloads"))
 
 # ARQ
 ARQ_API_URL = getenv("ARQ_API_URL")
