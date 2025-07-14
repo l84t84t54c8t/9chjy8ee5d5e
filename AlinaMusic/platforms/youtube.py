@@ -22,6 +22,7 @@ from yt_dlp import YoutubeDL
 
 import config
 from AlinaMusic.logging import LOGGER
+from AlinaMusic import app
 from AlinaMusic.platforms._httpx import HttpxClient
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.decorators import asyncify
