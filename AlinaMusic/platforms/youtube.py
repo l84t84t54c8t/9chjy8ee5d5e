@@ -32,42 +32,76 @@ NOTHING = {"cookies_dead": None}
 
 class YouTubeUtils:
     @staticmethod
-    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
+    async def download_with_api(
+        video_id: str, is_video: bool = False
+    ) -> Optional[Path]:
         """
-        Download audio using the API.
+        Download audio or video using external API.
+        Handles both direct URLs and Telegram message links.
         """
-        if API_URL is None or API_KEY is None:
+        if not API_URL or not API_KEY:
+            LOGGER(__name__).warning("API URL or Key is missing.")
             return None
 
-        if video_id is None:
-            LOGGER(__name__).warning("Video ID is None")
+        if not video_id:
+            LOGGER(__name__).warning("Video ID is None.")
             return None
 
-        from AlinaMusic import app
-        if public_url := await HttpxClient().make_request(f"{API_URL}/yt?id={video_id}&video={is_video}"):
-            dl_url = public_url.get("results")
-            if not dl_url:
-                LOGGER(__name__).error(f"Response from API is empty")
-                return None
+        try:
+            public_url = await HttpxClient().make_request(
+                f"{API_URL}/yt?id={video_id}&video={is_video}"
+            )
+        except Exception as e:
+            LOGGER(__name__).error(f"API request failed: {e}")
+            return None
 
-            if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url):
-                dl = await HttpxClient().download_file(dl_url)
-                return dl.file_path if dl.success else None
+        if not public_url or not public_url.get("results"):
+            LOGGER(__name__).error("Empty response from API.")
+            return None
 
+        dl_url = public_url.get("results")
+        if not isinstance(dl_url, str):
+            LOGGER(__name__).error("Invalid download URL format.")
+            return None
+
+        # Telegram link
+        match_username = re.search(r"https:\/\/t\.me\/([a-zA-Z0-9_]+)/(\d+)", dl_url)
+        match_chatid = re.search(r"https:\/\/t\.me\/c\/(\d+)\/(\d+)", dl_url)
+
+        if match_username:
+            chat = match_username.group(1)
+            msg_id = int(match_username.group(2))
+        elif match_chatid:
+            # Convert /c/<id> to -100<id>
+            chat = f"-100{match_chatid.group(1)}"
+            msg_id = int(match_chatid.group(2))
+        else:
+            chat = None
+            msg_id = None
+
+        if chat and msg_id:
             try:
-                msg = await app.get_messages(message_ids=dl_url)
+                msg = await app.get_messages(chat_id=chat, message_ids=msg_id)
                 if not msg:
-                    LOGGER(__name__).error("Message not found in pyrogram channel")
+                    LOGGER(__name__).error("Message not found in Telegram.")
                     return None
                 path = await msg.download()
                 return path
             except FloodWait as e:
-                await asyncio.sleep(e.value+1)
-                return await YouTubeUtils.download_with_api(video_id)
+                LOGGER(__name__).warning(f"FloodWait: Sleeping for {e.value} seconds.")
+                await asyncio.sleep(e.value + 1)
+                return await YouTubeUtils.download_with_api(video_id, is_video)
             except Exception as e:
-                LOGGER(__name__).error(f"Error getting message from pyrogram channel: {e}")
+                LOGGER(__name__).error(f"Error downloading Telegram file: {e}")
                 return None
-        return None
+        else:
+            # Direct file
+            try:
+                dl = await HttpxClient().download_file(dl_url)
+                return dl.file_path if dl.success else None
+            except Exception as e:
+                LOGGER(__name__).error(f"File download failed: {e}")
+                return None
 
 async def shell_cmd(cmd):
     proc = await asyncio.create_subprocess_shell(
@@ -455,25 +489,24 @@ class YouTube:
                 return file_path
 
         if songvideo:
-            
             if dl := await YouTubeUtils.download_with_api(link, True):
                 return str(dl), True
             return await song_video_dl()
 
         elif songaudio:
-              if dl := await YouTubeUtils.download_with_api(link, False):
-                  return str(dl), True
-              return await song_audio_dl()
+            if dl := await YouTubeUtils.download_with_api(link, False):
+                return str(dl), True
+            return await song_audio_dl()
 
         elif video:
-        
-            if dl := await YouTubeUtils.download_with_api(link, True):
-                return str(dl), True
-        
+
             if await is_on_off(config.YTDOWNLOADER):
                 direct = True
                 downloaded_file = await video_dl()
             else:
+                if dl := await YouTubeUtils.download_with_api(link, True):
+                    return str(dl), direct
+
                 command = [
                     "yt-dlp",
                     f"--cookies",
@@ -498,11 +531,11 @@ class YouTube:
                     downloaded_file = await video_dl()
                     direct = True
         else:
-            
-            if dl := await YouTubeUtils.download_with_api(link, False):
-                return str(dl), True
-                
+
             direct = True
+            if dl := await YouTubeUtils.download_with_api(link):
+                return str(dl), direct
+
             downloaded_file = await audio_dl()
 
         return downloaded_file, direct
