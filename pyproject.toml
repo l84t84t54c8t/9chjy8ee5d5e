@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "AlinaMusic"
 version = "1.5.0"
-description = "This is AlinaMusic an updated version of YukkiMusicBot for streaming in Telegram voice chats."
+description = "This is AlinaMusic an updated version of YukkiMusic for streaming in Telegram voice chats."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
