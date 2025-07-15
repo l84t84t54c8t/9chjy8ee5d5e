@@ -32,7 +32,7 @@ from config import (
 from strings import command
 from AlinaMusic import app
 from AlinaMusic.platforms import youtube
-from AlinaMusic.platforms.youtube import download_with_api
+from AlinaMusic.platforms.youtube import YouTubeUtils
 from AlinaMusic.utils.decorators.language import language, languageCB
 from AlinaMusic.utils.formatters import convert_bytes
 from AlinaMusic.utils.inline.song import song_markup
@@ -291,7 +291,7 @@ async def song_download_cb(client, query, _):
         width = query.message.photo.width
         height = query.message.photo.height
 
-        file_path = await youtube.download_with_api(vidid, is_video=True)
+        file_path = await YouTubeUtils.download_with_api(vidid, is_video=True)
         if file_path is None:
             return await mystic.edit_text("❌ Failed to download video with API.")
 
@@ -317,7 +317,7 @@ async def song_download_cb(client, query, _):
         os.remove(file_path)
 
     elif stype == "audio":
-        filename = await youtube.download_with_api(vidid, is_video=False)
+        filename = await YouTubeUtils.download_with_api(vidid, is_video=False)
         if filename is None:
             return await mystic.edit_text("❌ Failed to download audio with API.")
 
