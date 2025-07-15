@@ -93,7 +93,7 @@ async def download_video(client, CallbackQuery):
         await pablo.edit(f"**● ꒐ شکستی هێنا\nهەڵە : **\n`{str(e)}`")
         return
 
-    file_stark = f"{ytdl_data['id']}.mp4"
+    file_stark = os.path.join("downloads", f"{ytdl_data['id']}.mp4")
     capy = f"**🎸 ꒐ داگرترا : [{video_title}]({video_url})\n\n🧑🏻‍💻 ꒐ لەلایەن : {chutiya}**"
     try:
         await client.send_video(
@@ -228,7 +228,7 @@ async def download_audio(client, CallbackQuery):
     except Exception as e:
         return await pablo.edit(f"**● ꒐ شکستی هێنا\nهەڵە : **\n`{str(e)}`")
 
-    file_path = f"{ytdl_data['id']}.mp3"
+    file_path = os.path.join("downloads", f"{ytdl_data['id']}.mp3")
     caption = f"**🎸 ꒐ داگرترا : [{title}]({url})\n\n🧑🏻‍💻 ꒐ لەلایەن : {chutiya}**"
 
     try:
