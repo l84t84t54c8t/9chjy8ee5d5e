@@ -264,7 +264,6 @@ async def song_helper_cb(client, query, _):
 
 # Downloading Songs Here
 
-
 @app.on_callback_query(filters.regex(pattern=r"song_download") & ~BANNED_USERS)
 @languageCB
 async def song_download_cb(client, query, _):
@@ -291,9 +290,21 @@ async def song_download_cb(client, query, _):
         width = query.message.photo.width
         height = query.message.photo.height
 
+        # ✅ First try download_with_api
         file_path = await YouTubeUtils.download_with_api(vidid, is_video=True)
+
+        # 🔁 Fallback to yt-dlp if API fails
         if file_path is None:
-            return await mystic.edit_text("❌ Failed to download video with API.")
+            try:
+                file_path, _ = await youtube.download(
+                    yturl,
+                    mystic,
+                    songvideo=True,
+                    format_id=format_id,
+                    title=title,
+                )
+            except Exception as e:
+                return await mystic.edit_text(_["song_9"].format(e))
 
         med = InputMediaVideo(
             media=file_path,
@@ -306,7 +317,10 @@ async def song_download_cb(client, query, _):
         )
 
         await mystic.edit_text(_["song_11"])
-        await app.send_chat_action(query.message.chat.id, enums.ChatAction.UPLOAD_VIDEO)
+        await app.send_chat_action(
+            chat_id=query.message.chat.id,
+            action=enums.ChatAction.UPLOAD_VIDEO,
+        )
 
         try:
             await query.edit_message_media(media=med)
@@ -317,9 +331,21 @@ async def song_download_cb(client, query, _):
         os.remove(file_path)
 
     elif stype == "audio":
+        # ✅ First try download_with_api
         filename = await YouTubeUtils.download_with_api(vidid, is_video=False)
+
+        # 🔁 Fallback to yt-dlp if API fails
         if filename is None:
-            return await mystic.edit_text("❌ Failed to download audio with API.")
+            try:
+                filename, _ = await youtube.download(
+                    yturl,
+                    mystic,
+                    songaudio=True,
+                    format_id=format_id,
+                    title=title,
+                )
+            except Exception as e:
+                return await mystic.edit_text(_["song_9"].format(e))
 
         med = InputMediaAudio(
             media=filename,
@@ -330,7 +356,10 @@ async def song_download_cb(client, query, _):
         )
 
         await mystic.edit_text(_["song_11"])
-        await app.send_chat_action(query.message.chat.id, enums.ChatAction.UPLOAD_AUDIO)
+        await app.send_chat_action(
+            chat_id=query.message.chat.id,
+            action=enums.ChatAction.UPLOAD_AUDIO,
+        )
 
         try:
             await query.edit_message_media(media=med)
