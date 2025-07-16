@@ -39,10 +39,10 @@ async def download_video(client, CallbackQuery):
         return
     videoid = parts[1]
     mention = f"[{CallbackQuery.from_user.first_name}](tg://user?id={user_id})"
-    await CallbackQuery.answer("کەمێك چاوەڕێ بکە...", show_alert=True)
+    await CallbackQuery.answer("کەمێك چاوەڕێ بکە ئەزیزم . . .", show_alert=True)
     pablo = await client.send_message(
         CallbackQuery.message.chat.id,
-        f"**● ꒐ {mention} دەگەڕێم بۆ ڤیدیۆ…**"
+        f"**● ꒐ {mention} دەگەڕێم بۆ ڤیدیۆ چاوەڕێ بکە 🧑🏻‍💻**",
     )
 
     info = get_video_info(videoid)
@@ -92,7 +92,7 @@ async def download_video(client, CallbackQuery):
         )
         await client.send_message(
             CallbackQuery.message.chat.id,
-            f"✅ ڤیدیۆ ناردرا بۆ {mention}",
+            f"**✅ ꒐ بە سەرکەوتوویی داگرترا\n\n● ꒐ ئەزیزم {mention}\n● ꒐ گۆرانیم ناردە چاتی تایبەت**",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🎸 ئێرە دابگرە 🎸", url=f"tg://openmessage?user_id={app.id}")]])
         )
         await pablo.delete()
@@ -100,8 +100,8 @@ async def download_video(client, CallbackQuery):
         await pablo.delete()
         await client.send_message(
             CallbackQuery.message.chat.id,
-            f"⚠️ {mention} بلۆکە: ناتوانم ڤیدیۆ بنێرم",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🧑🏻‍💻 بلۆکم بکە", url=f"https://t.me/{app.username}?start=info_{videoid}")]])
+            f"**● ꒐ {mention} بلۆکم لابدە تا بتوانم گۆرانی دابگرم**",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🧑🏻‍💻 بلۆکم لابدە", url=f"https://t.me/{app.username}?start=info_{videoid}")]])
         )
     finally:
         for f in (thumb_path, file_path):
@@ -127,10 +127,10 @@ async def download_audio(client, CallbackQuery):
         return await CallbackQuery.answer("هەڵەی داواکاری!", show_alert=True)
     videoid = parts[1]
     mention = f"[{CallbackQuery.from_user.first_name}](tg://user?id={user_id})"
-    await CallbackQuery.answer("کەمێك چاوەڕێ بکە...", show_alert=True)
+    await CallbackQuery.answer("کەمێك چاوەڕێ بکە ئەزیزم . . .", show_alert=True)
     pablo = await client.send_message(
         CallbackQuery.message.chat.id,
-        f"**● ꒐ {mention} دەگەڕێم بۆ گۆرانی…**"
+        f"**● ꒐ {mention} دەگەڕێم بۆ گۆرانی چاوەڕێ بکە 🧑🏻‍💻**",
     )
 
     # Search by link or ID
@@ -181,7 +181,7 @@ async def download_audio(client, CallbackQuery):
         )
         await client.send_message(
             CallbackQuery.message.chat.id,
-            f"✅ گۆرانی ناردرا بۆ {mention}",
+            f"**✅ ꒐ بە سەرکەوتوویی داگرترا\n\n● ꒐ ئەزیزم {mention}\n● ꒐ گۆرانیم ناردە چاتی تایبەت**",
             reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🎸 ئێرە دابگرە 🎸", url=f"tg://openmessage?user_id={app.id}")]])
         )
         await pablo.delete()
@@ -189,8 +189,8 @@ async def download_audio(client, CallbackQuery):
         await pablo.delete()
         await client.send_message(
             CallbackQuery.message.chat.id,
-            f"⚠️ {mention} بلۆکە: ناتوانم گۆرانی بنێرم",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🧑🏻‍💻 بلۆکم بکە", url=f"https://t.me/{app.username}?start=info_{videoid}")]])
+            f"**● ꒐ {mention} بلۆکم لابدە تا بتوانم گۆرانی دابگرم**",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("🧑🏻‍💻 بلۆکم لابده", url=f"https://t.me/{app.username}?start=info_{videoid}")]])
         )
     finally:
         for f in (thumb_path, file_path):
