@@ -8,7 +8,7 @@ class Approve(MongoDB):
         super().__init__(self.db_name)
         self.chat_id = chat_id
 
-    async def __ensure_in_db(self):
+    async def ensure_in_db(self):  # ← FIXED name
         chat_data = await self.find_one({"_id": self.chat_id})
         if not chat_data:
             new_data = {"_id": self.chat_id, "users": []}
@@ -17,18 +17,18 @@ class Approve(MongoDB):
         return chat_data
 
     async def check_approve(self, user_id: int):
-        chat_info = await self.__ensure_in_db()
+        chat_info = await self.ensure_in_db()
         return any(user_id == user["id"] for user in chat_info["users"])
 
     async def add_approve(self, user_id: int, user_name: str):
-        chat_info = await self.__ensure_in_db()
+        chat_info = await self.ensure_in_db()
         if not any(user_id == user["id"] for user in chat_info["users"]):
             chat_info["users"].append({"id": user_id, "name": user_name})
             await self.update({"_id": self.chat_id}, {"users": chat_info["users"]})
         return True
 
     async def remove_approve(self, user_id: int):
-        chat_info = await self.__ensure_in_db()
+        chat_info = await self.ensure_in_db()
         chat_info["users"] = [user for user in chat_info["users"] if user["id"] != user_id]
         await self.update({"_id": self.chat_id}, {"users": chat_info["users"]})
         return True
@@ -40,7 +40,7 @@ class Approve(MongoDB):
         return await self.delete_one({"_id": self.chat_id})
 
     async def list_approved(self):
-        chat_info = await self.__ensure_in_db()
+        chat_info = await self.ensure_in_db()
         return chat_info["users"]
 
     async def count_approved(self):
