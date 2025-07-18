@@ -25,12 +25,12 @@ class MongoDB:
         return str(result.inserted_id)
 
     async def insert_one(self, document: dict):
-    try:
-        result = await self.collection.insert_one(document)
-        return str(result.inserted_id)
-    except DuplicateKeyError:
-        LOGGERR.warning(f"Duplicate _id detected: {document.get('_id')}")
-        return None
+        try:
+            result = await self.collection.insert_one(document)
+            return str(result.inserted_id)
+        except DuplicateKeyError:
+            LOGGERR.warning(f"Duplicate _id detected: {document.get('_id')}")
+            return None
 
 
     async def find_one(self, query: dict):
