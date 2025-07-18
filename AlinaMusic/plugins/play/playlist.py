@@ -34,7 +34,7 @@ from AlinaMusic.utils.pastebin import Alinabin
 from AlinaMusic.utils.stream.stream import stream
 
 
-@app.on_message(command("PLAYLIST_COMMAND") & ~BANNED_USERS)
+@app.on_message(command("PLAYLIST_COMMAND") & ~filters.channel & ~BANNED_USERS)
 @language
 async def check_playlist(client, message: Message, _):
     _playlist = await get_playlist_names(message.from_user.id)
