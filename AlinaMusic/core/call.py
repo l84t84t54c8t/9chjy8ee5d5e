@@ -275,6 +275,7 @@ class Call:
         except Exception as e:
             raise AssistantErr(_["call_3"].format(type(e).__name__))
 
+
     async def join_call(
         self,
         chat_id: int,
@@ -338,7 +339,6 @@ class Call:
         await music_on(chat_id)
         if video:
             await add_active_video_chat(chat_id)
-
     
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
