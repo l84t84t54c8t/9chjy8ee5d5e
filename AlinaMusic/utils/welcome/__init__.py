@@ -1,5 +1,6 @@
 from sys import exit as exiter
 from pymongo.errors import PyMongoError
+from pymongo.errors import DuplicateKeyError
 from pymongo import ASCENDING, AsyncMongoClient
 
 from AlinaMusic.logging import LOGGERR
