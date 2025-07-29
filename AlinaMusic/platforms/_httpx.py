@@ -1,6 +1,5 @@
 # Copyright (c) 2025 IQ7amo
-# Licensed under the GNU AGPL v3.0: https://www.gnu.org/licenses/agpl-3.0.html
-# Part of the AlinaMusic project. All rights reserved where applicable.
+# Licensed under GNU AGPL v3.0: https://www.gnu.org/licenses/agpl-3.0.html
 
 import asyncio
 import re
@@ -15,8 +14,8 @@ import aiofiles
 import aiofiles.os
 import httpx
 
-from AlinaMusic.logging import LOGGER
 from config import API_KEY, API_URL, DOWNLOADS_DIR
+from AlinaMusic.logging import LOGGER
 
 
 @dataclass
@@ -30,7 +29,7 @@ class DownloadResult:
 class HttpxClient:
     DEFAULT_TIMEOUT = 30
     DEFAULT_DOWNLOAD_TIMEOUT = 120
-    CHUNK_SIZE = 1024 * 1024
+    CHUNK_SIZE = 1024 * 1024  # 1 MB
     MAX_RETRIES = 2
     BACKOFF_FACTOR = 1.0
 
@@ -69,22 +68,14 @@ class HttpxClient:
         return re.sub(r'[<>:"/\\|?*]', "", name).strip()
 
     @staticmethod
-    def _handle_http_error(e: Exception, url: str) -> str:
-        if isinstance(e, httpx.TooManyRedirects):
-            return f"Too many redirects for {url}: {repr(e)}"
-        elif isinstance(e, httpx.HTTPStatusError):
-            try:
-                error_response = e.response.json()
-                if isinstance(error_response, dict) and "error" in error_response:
-                    return f"HTTP {e.response.status_code} for {url}: {error_response['error']}"
-            except ValueError:
-                pass
-            return f"HTTP {e.response.status_code} for {url}. Body: {e.response.text}"
-        elif isinstance(e, httpx.ReadTimeout):
-            return f"Read timeout for {url}: {repr(e)}"
-        elif isinstance(e, httpx.RequestError):
-            return f"Request failed for {url}: {repr(e)}"
-        return f"Unexpected error for {url}: {repr(e)}"
+    async def _parse_error_response(response: httpx.Response) -> str:
+        try:
+            data = response.json()
+            if isinstance(data, dict):
+                return data.get("error") or data.get("message") or str(data)
+        except ValueError:
+            return response.text or "No error details"
+        return "Unknown error"
 
     async def download_file(
         self,
@@ -99,26 +90,26 @@ class HttpxClient:
         headers = self._get_headers(url, kwargs.pop("headers", {}))
 
         try:
-            async with self._session.stream(
-                "GET", url, timeout=self._download_timeout, headers=headers
-            ) as response:
-                response.raise_for_status()
+            async with self._session.stream("GET", url, timeout=self._download_timeout, headers=headers) as response:
+                if not response.is_success:
+                    error_msg = await self._parse_error_response(response)
+                    LOGGER(__name__).error("Download failed %s (%d): %s", url, response.status_code, error_msg)
+                    return DownloadResult(success=False, error=error_msg, status_code=response.status_code)
 
+                # Determine filename
                 if file_path is None:
                     cd = response.headers.get("Content-Disposition", "")
                     match = re.search(r'filename="?([^"]+)"?', cd)
-                    filename = (
-                        unquote(match[1])
-                        if match
-                        else (Path(url).name or f"{uuid.uuid4().hex}.tmp")
-                    )
+                    filename = unquote(match[1]) if match else Path(url).name or f"{uuid.uuid4().hex}.tmp"
                     path = DOWNLOADS_DIR / self._sanitize_filename(filename)
                 else:
                     path = Path(file_path) if isinstance(file_path, str) else file_path
 
                 if path.exists() and not overwrite:
+                    LOGGER(__name__).debug("File exists at %s (overwrite=False)", path)
                     return DownloadResult(success=True, file_path=path)
 
+                # Write to a temp file first
                 temp_path = path.with_suffix(path.suffix + ".part")
                 path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -132,12 +123,11 @@ class HttpxClient:
                     raise e
 
                 temp_path.rename(path)
-
                 LOGGER(__name__).info("Downloaded file to %s (%d bytes)", path, path.stat().st_size)
                 return DownloadResult(success=True, file_path=path, status_code=response.status_code)
 
         except Exception as e:
-            error_msg = self._handle_http_error(e, url)
+            error_msg = f"Unexpected error for {url}: {repr(e)}"
             LOGGER(__name__).error(error_msg, exc_info=True)
             return DownloadResult(success=False, error=error_msg)
 
@@ -159,20 +149,32 @@ class HttpxClient:
             try:
                 start = time.monotonic()
                 response = await self._session.get(url, headers=headers, **kwargs)
-                response.raise_for_status()
                 duration = time.monotonic() - start
+
+                if not response.is_success:
+                    error_msg = await self._parse_error_response(response)
+                    LOGGER(__name__).warning(
+                        "Request failed (%s, attempt %d/%d, status %d): %s",
+                        url, attempt + 1, max_retries, response.status_code, error_msg
+                    )
+                    last_error = error_msg
+                    await asyncio.sleep(backoff_factor * (2 ** attempt))
+                    continue
 
                 LOGGER(__name__).debug("Request to %s succeeded in %.2fs", url, duration)
                 return response.json()
 
+            except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as e:
+                last_error = str(e)
+                LOGGER(__name__).warning(
+                    "Attempt %d/%d failed for %s: %s",
+                    attempt + 1, max_retries, url, last_error, exc_info=True
+                )
+                await asyncio.sleep(backoff_factor * (2 ** attempt))
+
             except Exception as e:
-                last_error = self._handle_http_error(e, url)
-                LOGGER(__name__).warning("Attempt %d/%d failed: %s", attempt + 1, max_retries, last_error)
+                LOGGER(__name__).error("Unexpected error for %s: %s", url, repr(e), exc_info=True)
+                return None
 
-                if attempt == max_retries - 1:
-                    LOGGER(__name__).error("All retries failed: %s", last_error)
-                    return None
-
-                await asyncio.sleep(backoff_factor * (2**attempt))
-
+        LOGGER(__name__).error("All retries failed for %s. Last error: %s", url, last_error)
         return None
