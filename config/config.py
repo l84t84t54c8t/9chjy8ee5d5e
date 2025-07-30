@@ -120,7 +120,8 @@ API_URL = getenv("API_URL")
 API_KEY = getenv("API_KEY")
 
 # Dir
-DOWNLOADS_DIR: Path = Path(getenv("DOWNLOADS_DIR", "downloads"))
+DOWNLOADS_DIR = Path("downloads")
+DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 # ARQ
 ARQ_API_URL = getenv("ARQ_API_URL")
