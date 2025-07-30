@@ -65,44 +65,24 @@ class YouTubeUtils:
             LOGGER(__name__).error("Invalid download URL format.")
             return None
 
-        # Telegram link
-        match_username = re.search(r"https:\/\/t\.me\/([a-zA-Z0-9_]+)/(\d+)", dl_url)
-        match_chatid = re.search(r"https:\/\/t\.me\/c\/(\d+)\/(\d+)", dl_url)
+        if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url):
+                dl = await HttpxClient().download_file(dl_url)
+                return dl.file_path if dl.success else None
 
-        if match_username:
-            chat = match_username.group(1)
-            msg_id = int(match_username.group(2))
-        elif match_chatid:
-            # Convert /c/<id> to -100<id>
-            chat = f"-100{match_chatid.group(1)}"
-            msg_id = int(match_chatid.group(2))
-        else:
-            chat = None
-            msg_id = None
-
-        if chat and msg_id:
             try:
-                msg = await app.get_messages(chat_id=chat, message_ids=msg_id)
+                msg = await app.get_messages(message_ids=dl_url)
                 if not msg:
-                    LOGGER(__name__).error("Message not found in Telegram.")
+                    LOGGER(__name__).error("Message not found in pyrogram channel")
                     return None
                 path = await msg.download()
                 return path
-            except FloodWait as e:
-                LOGGER(__name__).warning(f"FloodWait: Sleeping for {e.value} seconds.")
-                await asyncio.sleep(e.value + 1)
-                return await YouTubeUtils.download_with_api(video_id, is_video)
+            except errors.FloodWait as e:
+                await asyncio.sleep(e.value+1)
+                return await YouTubeUtils.download_with_api(video_id)
             except Exception as e:
-                LOGGER(__name__).error(f"Error downloading Telegram file: {e}")
+                LOGGER(__name__).error(f"Error getting message from pyrogram channel: {e}")
                 return None
-        else:
-            # Direct file
-            try:
-                dl = await HttpxClient().download_file(dl_url)
-                return dl.file_path if dl.success else None
-            except Exception as e:
-                LOGGER(__name__).error(f"File download failed: {e}")
-                return None
+        return None
 
 async def shell_cmd(cmd):
     proc = await asyncio.create_subprocess_shell(
