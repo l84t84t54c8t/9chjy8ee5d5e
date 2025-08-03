@@ -191,7 +191,7 @@ SUDOUSERS_COMMAND:
 
 BROADCAST_COMMAND:
   ar: ["اذاعة"]
-  ku: ["ناردن", "ڕێکلام", "فۆروارد", "ناردنی"]
+  ku: ["ناردن", "ڕێکلام"]
   en: ["broadcast", "gcast"]
 
 BLACKLISTCHAT_COMMAND:
