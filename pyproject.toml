@@ -54,7 +54,7 @@ dependencies = [
     "py-tgcalls==2.2.5",
     "pyfiglet==1.0.3",
     "pykeyboard2==0.1.6",
-    "pymongo==4.13.2",
+    "pymongo==4.14.0",
     "pyromod==3.1.6",
     "pytube==15.0.0",
     "pytz==2025.2",
