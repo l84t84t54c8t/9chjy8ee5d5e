@@ -226,11 +226,11 @@ requires-dist = [
     { name = "gunicorn", specifier = "==23.0.0" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.7" },
-    { name = "lyricsgenius", specifier = "==3.6.5" },
+    { name = "lyricsgenius", specifier = "==3.7.0" },
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "nekos-py", specifier = "==1.1.0" },
     { name = "ntgcalls", specifier = "==2.0.5" },
-    { name = "phonenumbers", specifier = "==9.0.10" },
+    { name = "phonenumbers", specifier = "==9.0.11" },
     { name = "pillow", specifier = "==11.3.0" },
     { name = "psutil", specifier = "==7.0.0" },
     { name = "py-tgcalls", specifier = "==2.2.5" },
@@ -1524,15 +1524,15 @@ wheels = [
 
 [[package]]
 name = "lyricsgenius"
-version = "3.6.5"
+version = "3.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/67/bc/5454ced216d240a1d830a685aeaf2da3e2e542adaabf1bb147191b493d15/lyricsgenius-3.6.5.tar.gz", hash = "sha256:309d0e7e828eb8459bea141712c9720dfd53309a98a183024e558b60b1c098f7", size = 507904, upload-time = "2025-07-22T03:00:40.666Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/7e/45dddd5814123daf1f4a243b3a972bb0967ca083f2f9124942ca0efbaa6c/lyricsgenius-3.7.0.tar.gz", hash = "sha256:caf644a225fa1f9cda2043e581ab86cbe8b9d74c70b4ee2daceb55ef23eb4cfd", size = 512427, upload-time = "2025-08-07T04:49:28.942Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/39/555c339fdf775185630813f2480f76c327c9bdfb02a22b839600102aecbd/lyricsgenius-3.6.5-py3-none-any.whl", hash = "sha256:bbae8c4a5baaf781629bce0d19315f25fdbf3154b50473845e3c13bdf77f7650", size = 45629, upload-time = "2025-07-22T03:00:38.972Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/27/20ea59659d33cf8369d64b5a108bd8854bd2f9695d79b23686ca2a8a1a46/lyricsgenius-3.7.0-py3-none-any.whl", hash = "sha256:2c552fc19fc72f91acfb849b89b48b251ef3b7e8ccdc322cd6b9496629979f10", size = 48293, upload-time = "2025-08-07T04:49:26.901Z" },
 ]
 
 [[package]]
@@ -2181,11 +2181,11 @@ wheels = [
 
 [[package]]
 name = "phonenumbers"
-version = "9.0.10"
+version = "9.0.11"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d0/b3/0092ef7813f663a06cc0474adfaee5e9c327a2fde416a7926d958fd6cd8a/phonenumbers-9.0.10.tar.gz", hash = "sha256:c2d15a6a9d0534b14a7764f51246ada99563e263f65b80b0251d1a760ac4a1ba", size = 2297752, upload-time = "2025-07-18T08:47:39.477Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/54/367d3b262bb1505af1c2b164e6e31c87522e17c68095faa56e01f4dbbd57/phonenumbers-9.0.11.tar.gz", hash = "sha256:6573858dcf0a7a2753a071375e154d9fc11791546c699b575af95d2ba7d84a1d", size = 2297786, upload-time = "2025-08-07T15:42:47.807Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/93/44/4a200f2e06f6ece2de33ff09978cdccc03e2df8007fadcc706f846167dec/phonenumbers-9.0.10-py2.py3-none-any.whl", hash = "sha256:13b12d269be1f2b363c9bc2868656a7e2e8b50f1a1cef629c75005da6c374c6b", size = 2583494, upload-time = "2025-07-18T08:47:35.808Z" },
+    { url = "https://files.pythonhosted.org/packages/90/1a/cc7f1a81045cb4c1f5801082adf29c34b67c7193f0d29ae56ce68546137c/phonenumbers-9.0.11-py2.py3-none-any.whl", hash = "sha256:a8ebb2136f1f14dfdbadb98be01cb71b96f880dea011eb5e0921967fe3a23abf", size = 2583590, upload-time = "2025-08-07T15:42:44.048Z" },
 ]
 
 [[package]]
