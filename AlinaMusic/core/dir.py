@@ -20,6 +20,7 @@ files = [
     ".mp4",
     ".webm",
     ".png",
+    ".temp",
 ]
 
 
