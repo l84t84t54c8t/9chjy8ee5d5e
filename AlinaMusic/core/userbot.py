@@ -81,5 +81,5 @@ class Userbot:
         tasks = []
         for client in self.clients:
             with contextlib.suppress(Exception):
-                tasks.append(client.disconnect())
+                tasks.append(client.stop())  # ✅ use stop() instead of disconnect()
         await asyncio.gather(*tasks)
