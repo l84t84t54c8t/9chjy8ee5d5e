@@ -8,6 +8,7 @@
 # All rights reserved.
 #
 import asyncio
+import contextlib
 import sys
 
 from pyrogram import Client
@@ -77,5 +78,8 @@ class Userbot:
 
     async def stop(self):
         """Gracefully stop all clients."""
-        tasks = [client.stop() for client in self.clients]
+        tasks = []
+        for client in self.clients:
+            with contextlib.suppress(Exception):
+                tasks.append(client.disconnect())
         await asyncio.gather(*tasks)
