@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
+# Copyright (C) 2024-2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
 #
 # This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
 # and is released under the MIT License.
@@ -9,23 +9,11 @@
 #
 import asyncio
 import sys
-import traceback
-from datetime import datetime
-from functools import wraps
 
-from pyrogram import Client, StopPropagation
-from pyrogram.errors import (
-    ChatSendMediaForbidden,
-    ChatSendPhotosForbidden,
-    ChatWriteForbidden,
-    FloodWait,
-    MessageIdInvalid,
-    MessageNotModified,
-)
-from pyrogram.handlers import MessageHandler
+from pyrogram import Client
+from pyrogram.errors import ChatWriteForbidden
 
 import config
-
 from ..logging import LOGGER
 
 assistants = []
@@ -39,7 +27,6 @@ class Userbot:
                 f"AlinaString_{i}",
                 api_id=config.API_ID,
                 api_hash=config.API_HASH,
-                plugins=dict(root="AlinaMusic.plugins.USERBOT"),
                 session_string=session.strip(),
             )
             for i, session in enumerate(config.STRING_SESSIONS, start=1)
@@ -52,15 +39,11 @@ class Userbot:
             await client.start()
             assistants.append(index)
             try:
-                await client.send_message(
-                    config.LOG_GROUP_ID, "<b>یاریدەدەر چالاککرا</b>"
-                )
+                await client.send_message(config.LOG_GROUP_ID, "<b>یاریدەدەر چالاککرا</b>")
             except ChatWriteForbidden:
                 try:
                     await client.join_chat(config.LOG_GROUP_ID)
-                    await client.send_message(
-                        config.LOG_GROUP_ID, "<b>یاریدەدەر چالاککرا</b>"
-                    )
+                    await client.send_message(config.LOG_GROUP_ID, "<b>یاریدەدەر چالاککرا</b>")
                 except Exception:
                     LOGGER(__name__).error(
                         f"Assistant Account {index} failed to send message in log group. "
@@ -96,63 +79,3 @@ class Userbot:
         """Gracefully stop all clients."""
         tasks = [client.stop() for client in self.clients]
         await asyncio.gather(*tasks)
-
-    def on_message(self, filters=None, group=0):
-        """Decorator for handling messages with error handling."""
-
-        def decorator(func):
-            @wraps(func)
-            async def wrapper(client, message):
-                try:
-                    await func(client, message)
-                except FloodWait as e:
-                    LOGGER(__name__).warning(
-                        f"FloodWait: Sleeping for {e.value} seconds."
-                    )
-                    await asyncio.sleep(e.value)
-                except (
-                    ChatWriteForbidden,
-                    ChatSendMediaForbidden,
-                    ChatSendPhotosForbidden,
-                    MessageNotModified,
-                    MessageIdInvalid,
-                ):
-                    pass
-                except StopPropagation:
-                    raise
-                except Exception as e:
-                    # Detailed error logging
-                    date_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    user_id = message.from_user.id if message.from_user else "Unknown"
-                    chat_id = message.chat.id if message.chat else "Unknown"
-                    chat_username = (
-                        f"@{message.chat.username}"
-                        if message.chat.username
-                        else "Private Group"
-                    )
-                    command = (
-                        " ".join(message.command)
-                        if hasattr(message, "command")
-                        else message.text
-                    )
-                    error_trace = traceback.format_exc()
-                    error_message = (
-                        f"**Error:** {type(e).__name__}\n"
-                        f"**Date:** {date_time}\n"
-                        f"**Chat ID:** {chat_id}\n"
-                        f"**Chat Username:** {chat_username}\n"
-                        f"**User ID:** {user_id}\n"
-                        f"**Command/Text:** {command}\n"
-                        f"**Traceback:**\n{error_trace}"
-                    )
-                    await client.send_message(config.LOG_GROUP_ID, error_message)
-                    try:
-                        await client.send_message(config.OWNER_ID[0], error_message)
-                    except Exception:
-                        pass
-
-            handler = MessageHandler(wrapper, filters)
-            self.handlers.append((handler, group))
-            return func
-
-        return decorator
