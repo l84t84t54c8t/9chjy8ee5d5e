@@ -22,7 +22,6 @@ from yt_dlp import YoutubeDL
 
 import config
 from AlinaMusic.logging import LOGGER
-from AlinaMusic import app
 from AlinaMusic.platforms._httpx import HttpxClient
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.decorators import asyncify
@@ -34,15 +33,11 @@ NOTHING = {"cookies_dead": None}
 
 class YouTubeUtils:
     @staticmethod
-    async def download_with_api(
-        video_id: str, is_video: bool = False
-    ) -> Optional[Path]:
+    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
         """
         Download audio or video using external API.
         Handles both direct URLs and Telegram message links.
         """
-        from AlinaMusic import app
-
         if not API_URL or not API_KEY:
             LOGGER(__name__).warning("API URL or Key is missing.")
             return None
@@ -50,14 +45,6 @@ class YouTubeUtils:
         if not video_id:
             LOGGER(__name__).warning("Video ID is None.")
             return None
-
-        # Cache directory
-        cache_dir = Path("cache")
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        cache_file = cache_dir / f"{video_id}.{'mp4' if is_video else 'mp3'}"
-        if cache_file.exists():
-            LOGGER(__name__).info(f"Using cached file for {video_id}")
-            return cache_file
 
         try:
             public_url = await HttpxClient().make_request(
@@ -67,6 +54,7 @@ class YouTubeUtils:
             LOGGER(__name__).error(f"API request failed: {e}")
             return None
 
+        from AlinaMusic import app
         if not public_url or not public_url.get("results"):
             LOGGER(__name__).error("Empty response from API.")
             return None
@@ -77,23 +65,16 @@ class YouTubeUtils:
             return None
 
         # If the URL is NOT a Telegram message, treat it as a direct download
-        if not re.match(
-            r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url
-        ) and not re.match(r"https:\/\/t\.me\/c\/(\d+)\/(\d+)", dl_url):
+        if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url) and not re.match(r"https:\/\/t\.me\/c\/(\d+)\/(\d+)", dl_url):
             try:
                 dl = await HttpxClient().download_file(dl_url)
-                if dl.success:
-                    os.rename(dl.file_path, cache_file)
-                    return cache_file
-                return None
+                return dl.file_path if dl.success else None
             except Exception as e:
                 LOGGER(__name__).error(f"Direct download failed: {e}")
                 return None
         else:
             # It's a Telegram message link — extract chat and msg_id
-            match_username = re.search(
-                r"https:\/\/t\.me\/([a-zA-Z0-9_]+)/(\d+)", dl_url
-            )
+            match_username = re.search(r"https:\/\/t\.me\/([a-zA-Z0-9_]+)/(\d+)", dl_url)
             match_chatid = re.search(r"https:\/\/t\.me\/c/(\d+)/(\d+)", dl_url)
 
             if match_username:
@@ -112,14 +93,8 @@ class YouTubeUtils:
                     LOGGER(__name__).error("Message not found in Telegram.")
                     return None
                 path = await msg.download()
-                os.rename(path, cache_file)
-                return cache_file
+                return path
             except FloodWait as e:
-                if e.value > 300:  # More than 5 minutes
-                    LOGGER(__name__).error(
-                        f"FloodWait too long ({e.value}s). Skipping download."
-                    )
-                    return None
                 LOGGER(__name__).warning(f"FloodWait: Sleeping for {e.value} seconds.")
                 await asyncio.sleep(e.value + 1)
                 return await YouTubeUtils.download_with_api(video_id)
