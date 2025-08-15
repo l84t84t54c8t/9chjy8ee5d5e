@@ -122,7 +122,7 @@ class YouTubeUtils:
                     return None
                 LOGGER(__name__).warning(f"FloodWait: Sleeping for {e.value} seconds.")
                 await asyncio.sleep(e.value + 1)
-                return await YouTubeUtils.download_with_api(video_id, is_video)
+                return await YouTubeUtils.download_with_api(video_id)
             except Exception as e:
                 LOGGER(__name__).error(f"Error downloading Telegram file: {e}")
                 return None
