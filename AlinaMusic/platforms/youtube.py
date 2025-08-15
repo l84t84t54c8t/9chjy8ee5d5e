@@ -496,7 +496,7 @@ class YouTube:
             return await song_video_dl()
 
         elif songaudio:
-            if dl := await YouTubeUtils.download_with_api(link, False):
+            if dl := await YouTubeUtils.download_with_api(link):
                 return str(dl), True
             return await song_audio_dl()
 
