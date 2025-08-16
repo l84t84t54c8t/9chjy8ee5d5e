@@ -33,10 +33,12 @@ NOTHING = {"cookies_dead": None}
 
 class YouTubeUtils:
     @staticmethod
-    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
+    async def download_with_api(
+        video_id: str, is_video: bool = False
+    ) -> Optional[Path]:
         """
-        Download audio or video using external API.
-        Handles both direct URLs and Telegram message links.
+        Download audio or video using external API only.
+        No Telegram file fallback (avoids FloodWait).
         """
         if not API_URL or not API_KEY:
             LOGGER(__name__).warning("API URL or Key is missing.")
@@ -54,7 +56,6 @@ class YouTubeUtils:
             LOGGER(__name__).error(f"API request failed: {e}")
             return None
 
-        from AlinaMusic import app
         if not public_url or not public_url.get("results"):
             LOGGER(__name__).error("Empty response from API.")
             return None
@@ -64,45 +65,13 @@ class YouTubeUtils:
             LOGGER(__name__).error("Invalid download URL format.")
             return None
 
-        # If the URL is NOT a Telegram message, treat it as a direct download
-        if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url) and not re.match(r"https:\/\/t\.me\/c\/(\d+)\/(\d+)", dl_url):
-            try:
-                dl = await HttpxClient().download_file(dl_url)
-                return dl.file_path if dl.success else None
-            except Exception as e:
-                LOGGER(__name__).error(f"Direct download failed: {e}")
-                return None
-        else:
-            # It's a Telegram message link — extract chat and msg_id
-            match_username = re.search(r"https:\/\/t\.me\/([a-zA-Z0-9_]+)/(\d+)", dl_url)
-            match_chatid = re.search(r"https:\/\/t\.me\/c/(\d+)/(\d+)", dl_url)
-
-            if match_username:
-                chat = match_username.group(1)
-                msg_id = int(match_username.group(2))
-            elif match_chatid:
-                chat = int(f"-100{match_chatid.group(1)}")
-                msg_id = int(match_chatid.group(2))
-            else:
-                LOGGER(__name__).error("Invalid Telegram URL format.")
-                return None
-
-            try:
-                msg = await app.get_messages(chat_id=chat, message_ids=msg_id)
-                if not msg:
-                    LOGGER(__name__).error("Message not found in Telegram.")
-                    return None
-                path = await msg.download()
-                return path
-            except FloodWait as e:
-                LOGGER(__name__).warning(f"FloodWait: Sleeping for {e.value} seconds.")
-                await asyncio.sleep(e.value + 1)
-                return await YouTubeUtils.download_with_api(video_id)
-            except Exception as e:
-                LOGGER(__name__).error(f"Error downloading Telegram file: {e}")
-                return None
-
-        return None
+        # ✅ Only allow direct downloads, no Telegram links
+        try:
+            dl = await HttpxClient().download_file(dl_url)
+            return dl.file_path if dl.success else None
+        except Exception as e:
+            LOGGER(__name__).error(f"Direct download failed: {e}")
+            return None
 
 
 async def shell_cmd(cmd):
