@@ -62,7 +62,7 @@ class YouTubeUtils:
                     return None
                 path = await msg.download()
                 return path
-            except errors.FloodWait as e:
+            except FloodWait as e:
                 await asyncio.sleep(e.value+1)
                 return await YouTubeUtils.download_with_api(video_id)
             except Exception as e:
