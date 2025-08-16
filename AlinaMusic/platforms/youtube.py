@@ -33,45 +33,42 @@ NOTHING = {"cookies_dead": None}
 
 class YouTubeUtils:
     @staticmethod
-    async def download_with_api(
-        video_id: str, is_video: bool = False
-    ) -> Optional[Path]:
+    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
         """
-        Download audio or video using external API only.
-        No Telegram file fallback (avoids FloodWait).
+        Download audio using the API.
         """
-        if not API_URL or not API_KEY:
-            LOGGER(__name__).warning("API URL or Key is missing.")
+        if API_URL is None or API_KEY is None:
             return None
 
-        if not video_id:
-            LOGGER(__name__).warning("Video ID is None.")
+        if video_id is None:
+            LOGGER(__name__).warning("Video ID is None")
             return None
 
-        try:
-            public_url = await HttpxClient().make_request(
-                f"{API_URL}/yt?id={video_id}&video={is_video}"
-            )
-        except Exception as e:
-            LOGGER(__name__).error(f"API request failed: {e}")
-            return None
+        from AnonXMusic import app
+        if public_url := await HttpxClient().make_request(f"{API_URL}/yt?id={video_id}&video={is_video}"):
+            dl_url = public_url.get("results")
+            if not dl_url:
+                LOGGER(__name__).error(f"Response from API is empty")
+                return None
 
-        if not public_url or not public_url.get("results"):
-            LOGGER(__name__).error("Empty response from API.")
-            return None
+            if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", dl_url):
+                dl = await HttpxClient().download_file(dl_url)
+                return dl.file_path if dl.success else None
 
-        dl_url = public_url.get("results")
-        if not isinstance(dl_url, str):
-            LOGGER(__name__).error("Invalid download URL format.")
-            return None
-
-        # ✅ Only allow direct downloads, no Telegram links
-        try:
-            dl = await HttpxClient().download_file(dl_url)
-            return dl.file_path if dl.success else None
-        except Exception as e:
-            LOGGER(__name__).error(f"Direct download failed: {e}")
-            return None
+            try:
+                msg = await app.get_messages(message_ids=dl_url)
+                if not msg:
+                    LOGGER(__name__).error("Message not found in pyrogram channel")
+                    return None
+                path = await msg.download()
+                return path
+            except errors.FloodWait as e:
+                await asyncio.sleep(e.value+1)
+                return await YouTubeUtils.download_with_api(video_id)
+            except Exception as e:
+                LOGGER(__name__).error(f"Error getting message from pyrogram channel: {e}")
+                return None
+        return None
 
 
 async def shell_cmd(cmd):
