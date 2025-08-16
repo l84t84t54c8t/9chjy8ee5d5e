@@ -40,11 +40,11 @@ class YouTubeUtils:
         Download audio or video using external API only.
         No Telegram file fallback (avoids FloodWait).
         """
-        if API_URL is None or API_KEY is None:
+        if not API_URL or not API_KEY:
             LOGGER(__name__).warning("API URL or Key is missing.")
             return None
 
-        if video_id is None:
+        if not video_id:
             LOGGER(__name__).warning("Video ID is None.")
             return None
 
