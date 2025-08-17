@@ -12,7 +12,8 @@ import re
 
 import aiohttp
 from bs4 import BeautifulSoup
-from py_yt import VideosSearch
+from youtubesearchpython.__future__ import VideosSearch
+# from py_yt import VideosSearch
 
 
 class Apple:
