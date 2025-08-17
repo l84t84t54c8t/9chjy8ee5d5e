@@ -4,7 +4,8 @@ import wget
 from AlinaMusic import app
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from youtubesearchpython import SearchVideos, VideosSearch
+from youtubesearchpython import SearchVideos
+from youtubesearchpython.__future__ import VideosSearch
 from yt_dlp import YoutubeDL
 from config import cookies
 from AlinaMusic.platforms.youtube import YouTubeUtils  # <-- API downloader
