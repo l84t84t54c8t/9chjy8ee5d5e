@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import Union, Optional
 
 from async_lru import alru_cache
-from py_yt import VideosSearch
+# from py_yt import VideosSearch
+from youtubesearchpython.__future__ import VideosSearch
 from pyrogram.errors import FloodWait
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
