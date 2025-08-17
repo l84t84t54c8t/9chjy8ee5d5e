@@ -239,7 +239,7 @@ requires-dist = [
     { name = "pyfiglet", specifier = "==1.0.4" },
     { name = "pykeyboard2", specifier = "==0.1.6" },
     { name = "pymongo", specifier = "==4.14.0" },
-    { name = "pyromod", specifier = "==3.1.6" },
+    { name = "pyromod", specifier = "~=1.5" },
     { name = "pytgcrypto", specifier = "==1.2.11" },
     { name = "python-arq" },
     { name = "python-dotenv", specifier = "==1.1.1" },
@@ -2916,12 +2916,14 @@ wheels = [
 
 [[package]]
 name = "pyromod"
-version = "3.1.6"
+version = "1.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyrogram" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c4/11/b099d4b62c8295fe5f723b4549dad073980f440e6a13475ee96528c7e4d0/pyromod-3.1.6.tar.gz", hash = "sha256:e49bb65c1f77c1505b20aa463caa82546f6b3a01e6194a1b2d6f74de2005b197", size = 38394, upload-time = "2023-11-09T15:54:47.061Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/21/4d/c87ddc66971f80c257752990d2402ac8367737250e111fe20ef7094aea45/pyromod-1.5-py3-none-any.whl", hash = "sha256:a3ced84a777a244d104fcc326e6dc59ec68fc0a28b65154abc1fc16dd33f4f91", size = 28067, upload-time = "2020-12-03T20:02:42.993Z" },
+]
 
 [[package]]
 name = "pysocks"
