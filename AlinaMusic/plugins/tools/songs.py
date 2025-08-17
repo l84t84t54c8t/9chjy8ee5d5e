@@ -32,7 +32,6 @@ from config import (
 from strings import command
 from AlinaMusic import app
 from AlinaMusic.platforms import youtube
-from AlinaMusic.platforms.youtube import YouTubeUtils
 from AlinaMusic.utils.decorators.language import language, languageCB
 from AlinaMusic.utils.formatters import convert_bytes
 from AlinaMusic.utils.inline.song import song_markup
@@ -264,47 +263,55 @@ async def song_helper_cb(client, query, _):
 
 # Downloading Songs Here
 
+
 @app.on_callback_query(filters.regex(pattern=r"song_download") & ~BANNED_USERS)
 @languageCB
 async def song_download_cb(client, query, _):
     try:
         await query.answer("ᴅᴏᴡɴʟᴏᴀᴅɪɴɢ...")
+
     except Exception:
         pass
 
     callback_data = query.data.strip()
+
     callback_request = callback_data.split(None, 1)[1]
+
     stype, format_id, vidid = callback_request.split("|")
 
     mystic = await query.edit_message_text(_["song_8"])
+
     yturl = f"https://www.youtube.com/watch?v={vidid}"
 
     with yt_dlp.YoutubeDL({"quiet": True, "cookiefile": f"{cookies()}"}) as ytdl:
         x = ytdl.extract_info(yturl, download=False)
 
-    title = re.sub(r"\W+", " ", x["title"].title())
-    duration = x["duration"]
+    title = (x["title"]).title()
+
+    title = re.sub(r"\W+", " ", title)
+
     thumb_image_path = await query.message.download()
 
+    duration = x["duration"]
+
     if stype == "video":
+        thumb_image_path = await query.message.download()
+
         width = query.message.photo.width
+
         height = query.message.photo.height
 
-        # ✅ First try download_with_api
-        file_path = await YouTubeUtils.download_with_api(vidid, is_video=True)
+        try:
+            file_path = await youtube.download(
+                yturl,
+                mystic,
+                songvideo=True,
+                format_id=format_id,
+                title=title,
+            )
 
-        # 🔁 Fallback to yt-dlp if API fails
-        if file_path is None:
-            try:
-                file_path, _ = await youtube.download(
-                    yturl,
-                    mystic,
-                    songvideo=True,
-                    format_id=format_id,
-                    title=title,
-                )
-            except Exception as e:
-                return await mystic.edit_text(_["song_9"].format(e))
+        except Exception as e:
+            return await mystic.edit_text(_["song_9"].format(e))
 
         med = InputMediaVideo(
             media=file_path,
@@ -317,6 +324,7 @@ async def song_download_cb(client, query, _):
         )
 
         await mystic.edit_text(_["song_11"])
+
         await app.send_chat_action(
             chat_id=query.message.chat.id,
             action=enums.ChatAction.UPLOAD_VIDEO,
@@ -324,38 +332,37 @@ async def song_download_cb(client, query, _):
 
         try:
             await query.edit_message_media(media=med)
+
         except Exception:
             traceback.print_exc()
+
             return await mystic.edit_text(_["song_10"])
 
         os.remove(file_path)
 
     elif stype == "audio":
-        # ✅ First try download_with_api
-        filename = await YouTubeUtils.download_with_api(vidid, is_video=False)
+        try:
+            filename = await youtube.download(
+                yturl,
+                mystic,
+                songaudio=True,
+                format_id=format_id,
+                title=title,
+            )
 
-        # 🔁 Fallback to yt-dlp if API fails
-        if filename is None:
-            try:
-                filename, _ = await youtube.download(
-                    yturl,
-                    mystic,
-                    songaudio=True,
-                    format_id=format_id,
-                    title=title,
-                )
-            except Exception as e:
-                return await mystic.edit_text(_["song_9"].format(e))
+        except Exception as e:
+            return await mystic.edit_text(_["song_9"].format(e))
 
         med = InputMediaAudio(
             media=filename,
             caption=title,
             thumb=thumb_image_path,
             title=title,
-            performer=x.get("uploader", "Unknown Artist"),
+            performer=x["uploader"],
         )
 
         await mystic.edit_text(_["song_11"])
+
         await app.send_chat_action(
             chat_id=query.message.chat.id,
             action=enums.ChatAction.UPLOAD_AUDIO,
@@ -363,8 +370,10 @@ async def song_download_cb(client, query, _):
 
         try:
             await query.edit_message_media(media=med)
+
         except Exception:
             traceback.print_exc()
+
             return await mystic.edit_text(_["song_10"])
 
         os.remove(filename)
