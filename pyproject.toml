@@ -43,7 +43,7 @@ dependencies = [
     "gTTS==2.5.4",
     "g4f[all]==0.5.7.1",
     "heroku3==5.2.1",
-    "Kurigram==2.2.7",
+    "Kurigram==2.2.6",
     "lyricsgenius==3.7.0",
     "MukeshAPI==0.7.4",
     "nekos.py==1.1.0",
@@ -72,7 +72,7 @@ dependencies = [
     "wget==3.2",
     "yt-dlp==2025.8.11",
     "youtube_search==2.1.2",
-    "youtube-search-python @ https://github.com/KSKOP69/youtube-search-python/archive/refs/heads/ksk.zip"
+    "youtube-search-python==1.6.6"
 ]
 
 [tool.setuptools.packages.find]
