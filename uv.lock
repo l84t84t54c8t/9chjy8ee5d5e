@@ -239,8 +239,7 @@ requires-dist = [
     { name = "pyfiglet", specifier = "==1.0.4" },
     { name = "pykeyboard2", specifier = "==0.1.6" },
     { name = "pymongo", specifier = "==4.14.0" },
-    { name = "pyromod", specifier = "~=1.5
-" },
+    { name = "pyromod", specifier = "~=1.5" },
     { name = "pytgcrypto", specifier = "==1.2.11" },
     { name = "python-arq" },
     { name = "python-dotenv", specifier = "==1.1.1" },
