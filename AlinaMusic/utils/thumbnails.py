@@ -18,8 +18,7 @@ import httpx
 from aiofiles.os import path as aiopath
 from googletrans import Translator
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
-# from py_yt import VideosSearch
-from youtubesearchpython.__future__ import VideosSearch
+from py_yt import VideosSearch
 
 from AlinaMusic import LOGGER
 
