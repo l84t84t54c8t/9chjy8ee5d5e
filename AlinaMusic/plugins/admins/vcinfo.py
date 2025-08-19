@@ -9,7 +9,7 @@ from AlinaMusic.utils.database import group_assistant
 
 
 
-@app.on_message(filters.command("volume") & filters.group & admin_filter & ~BANNED_USERS)
+@app.on_message(filters.command("volume") & filters.group & ~BANNED_USERS)
 async def set_volume(client, message: Message):
     chat_id = message.chat.id
 
