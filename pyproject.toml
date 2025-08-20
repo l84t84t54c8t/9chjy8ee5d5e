@@ -70,7 +70,7 @@ dependencies = [
     "uuid==1.30",
     "uvloop==0.21.0",
     "wget==3.2",
-    "yt-dlp==2025.8.11",
+    "yt-dlp==2025.08.20",
     "youtube_search==2.1.2",
     "youtube-search-python==1.6.6"
 ]
