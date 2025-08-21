@@ -106,17 +106,17 @@ LYRICS_COMMAND:
 
 AUTH_COMMAND:
   ar: ["رفع ادمن"]
-  ku: ["زیادکردنی ئەدمین"]
+  ku: ["زیادکردنی ڕێگەپێدەر"]
   en: ["auth"]
 
 UNAUTH_COMMAND:
   ar: ["تنزيل ادمن"]
-  ku: ["لادانی ئەدمین"]
+  ku: ["لادانی ڕێگەپێدەر"]
   en: ["unauth"]
 
 AUTHUSERS_COMMAND:
   ar: ["الادمنيه"]
-  ku: ["ئەدمینەکان"]
+  ku: ["ڕێگەپێدراوەکان"]
   en: ["authusers"]
 
 PAUSE_COMMAND:
