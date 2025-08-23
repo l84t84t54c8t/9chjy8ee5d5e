@@ -41,7 +41,7 @@ dependencies = [
     "gpytranslate==2.0.0",
     "gunicorn==23.0.0",
     "gTTS==2.5.4",
-    "g4f==0.6.0.3",
+    "g4f==0.6.1.4",
     "heroku3==5.2.1",
     "kurigram==2.2.7",
     "lyricsgenius==3.7.1",
@@ -70,7 +70,7 @@ dependencies = [
     "uuid==1.30",
     "uvloop==0.21.0",
     "wget==3.2",
-    "yt-dlp==2025.08.20",
+    "yt-dlp==2025.8.22",
     "youtube_search==2.1.2",
     "youtube-search-python==1.6.6"
 ]
