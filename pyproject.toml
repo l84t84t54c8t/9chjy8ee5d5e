@@ -29,7 +29,7 @@ dependencies = [
     "aiohttp==3.12.15",
     "APScheduler==3.11.0",
     "async-lru==2.0.5",
-    "beautifulsoup4==4.13.4",
+    "beautifulsoup4==4.13.5",
     "cachetools==6.1.0",
     "deep_translator==1.11.4",
     "filetype==1.2.0",
