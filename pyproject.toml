@@ -44,7 +44,7 @@ dependencies = [
     "g4f==0.6.1.4",
     "heroku3==5.2.1",
     "kurigram==2.2.9",
-    "lyricsgenius==3.7.1",
+    "lyricsgenius==3.7.2",
     "MukeshAPI==0.7.4",
     "nekos.py==1.1.0",
     "ntgcalls==2.0.6",
