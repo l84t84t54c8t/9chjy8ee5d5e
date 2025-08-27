@@ -33,7 +33,9 @@ NOTHING = {"cookies_dead": None}
 
 class YouTubeUtils:
     @staticmethod
-    async def download_with_api(video_id: str, is_video: bool = False) -> Optional[Path]:
+    async def download_with_api(
+        video_id: str, is_video: bool = False
+    ) -> Optional[Path]:
         """
         Download audio using the API.
         """
@@ -44,8 +46,11 @@ class YouTubeUtils:
             return None
 
         from AlinaMusic import app
+
         video_url = f"https://www.youtube.com/watch?v={video_id}"
-        get_track = await HttpxClient().make_request(f"{API_URL}/track?url={video_url}&video={is_video}")
+        get_track = await HttpxClient().make_request(
+            f"{API_URL}/track?url={video_url}&video={is_video}"
+        )
         if not get_track:
             LOGGER(__name__).error(f"Response from API is empty")
             return None
@@ -66,7 +71,7 @@ class YouTubeUtils:
                 return None
             path = await msg.download()
             return path
-        except errors.FloodWait as e:
+        except FloodWait as e:
             await asyncio.sleep(e.value + 1)
             return await YouTubeUtils.download_with_api(video_id)
         except Exception as e:
