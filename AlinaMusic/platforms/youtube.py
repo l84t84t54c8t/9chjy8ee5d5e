@@ -48,6 +48,10 @@ class YouTubeUtils:
         from AlinaMusic import app
 
         video_url = f"https://www.youtube.com/watch?v={video_id}"
+
+        if re.match("^https?://", video_id):
+            video_url = video_id
+            
         get_track = await HttpxClient().make_request(
             f"{API_URL}/track?url={video_url}&video={is_video}"
         )
