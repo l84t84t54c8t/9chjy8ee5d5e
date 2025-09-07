@@ -16,6 +16,7 @@ from AlinaMusic import app
 from AlinaMusic.core.call import Alina
 from AlinaMusic.misc import SUDOERS
 from AlinaMusic.platforms import youtube
+from AlinaMusic.utils.database import add_served_chat
 from AlinaMusic.utils.database import (
     get_assistant,
     get_cmode,
@@ -43,6 +44,7 @@ from strings import get_string
 
 # Function proceeding (globally)
 async def joinch(message):
+    await add_served_chat(message.chat.id)
     user_id = (
         message.from_user.id
         if message.from_user
