@@ -99,7 +99,7 @@ GROUP_BOT = int(getenv("GROUP_BOT", "-1001962701094"))
 
 # join
 MUST_JOIN = getenv("MUST_JOIN", "EHS4SS")
-MUST_JOIN2 = getenv("MUST_JOIN2", "gardy_girl")
+MUST_JOIN2 = getenv("MUST_JOIN2", "gardi_girl")
 
 CHANNEL = "https://t.me/EHS4SS"
 GROUP = "https://t.me/GroupAlina"
