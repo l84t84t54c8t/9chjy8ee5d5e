@@ -41,7 +41,7 @@ dependencies = [
     "gpytranslate==2.0.0",
     "gunicorn==23.0.0",
     "gTTS==2.5.4",
-    "g4f==0.6.2.4",
+    "g4f==0.6.2.8",
     "heroku3==5.2.1",
     "kurigram==2.2.10",
     "lyricsgenius==3.7.2",
