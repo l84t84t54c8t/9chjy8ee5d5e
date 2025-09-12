@@ -1,13 +1,14 @@
 from sys import exit as exiter
 from pymongo.errors import PyMongoError
 from pymongo.errors import DuplicateKeyError
-from pymongo import ASCENDING, AsyncMongoClient
+from pymongo import ASCENDING
+from motor.motor_asyncio import AsyncIOMotorClient
 
 from AlinaMusic.logging import LOGGERR
 from config import DB_NAME, MONGO_DB_URI
 
 try:
-    alinachat_db_client = AsyncMongoClient(MONGO_DB_URI)
+    alinachat_db_client = AsyncIOMotorClient(MONGO_DB_URI)
 except PyMongoError as e:
     LOGGERR.error(f"MongoDB connection failed: {e}")
     exiter(1)
