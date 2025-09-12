@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2024 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
+# Copyright (C) 2024-2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
 #
 # This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
 # and is released under the MIT License.
@@ -10,7 +10,7 @@
 import logging
 import sys
 
-from pymongo import AsyncMongoClient
+from pymongo import MongoClient
 
 import config
 
@@ -22,5 +22,13 @@ if config.MONGO_DB_URI is None:
     )
     sys.exit(1)
 
-mongo_client = AsyncMongoClient(config.MONGO_DB_URI)
+mongo_client = MongoClient(
+    config.MONGO_DB_URI,
+    serverSelectionTimeoutMS=10000,
+    connectTimeoutMS=10000,
+    socketTimeoutMS=10000,
+    maxPoolSize=10,
+    retryWrites=True,
+    retryReads=True
+)
 mongodb = mongo_client[DB_NAME]
