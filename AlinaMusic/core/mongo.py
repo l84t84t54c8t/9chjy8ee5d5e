@@ -9,8 +9,7 @@
 #
 import logging
 import sys
-
-from pymongo import AsyncMongoClient
+from motor.motor_asyncio import AsyncIOMotorClient  # ✅ correct import
 
 import config
 
@@ -22,13 +21,5 @@ if config.MONGO_DB_URI is None:
     )
     sys.exit(1)
 
-mongo_client = AsyncMongoClient(
-    config.MONGO_DB_URI,
-    serverSelectionTimeoutMS=10000,
-    connectTimeoutMS=10000,
-    socketTimeoutMS=10000,
-    maxPoolSize=10,
-    retryWrites=True,
-    retryReads=True
-)
+mongo_client = AsyncIOMotorClient(config.MONGO_DB_URI)  # ✅ use Motor
 mongodb = mongo_client[DB_NAME]
