@@ -10,7 +10,7 @@
 import logging
 import sys
 
-from pymongo import MongoClient
+from pymongo import AsyncMongoClient
 
 import config
 
@@ -22,7 +22,7 @@ if config.MONGO_DB_URI is None:
     )
     sys.exit(1)
 
-mongo_client = MongoClient(
+mongo_client = AsyncMongoClient(
     config.MONGO_DB_URI,
     serverSelectionTimeoutMS=10000,
     connectTimeoutMS=10000,
