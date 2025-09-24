@@ -192,7 +192,7 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.2" },
-    { name = "g4f", specifier = "==0.6.2.9" },
+    { name = "g4f", specifier = "==0.6.3.0" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.45" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -231,7 +231,7 @@ requires-dist = [
     { name = "wget", specifier = "==3.2" },
     { name = "youtube-search", specifier = "==2.1.2" },
     { name = "youtube-search-python", specifier = "==1.6.6" },
-    { name = "yt-dlp", specifier = "==2025.9.5" },
+    { name = "yt-dlp", specifier = "==2025.9.23" },
 ]
 
 [[package]]
@@ -713,7 +713,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "0.6.2.9"
+version = "0.6.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -722,9 +722,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e6/0d/1ce0cceaffcc818bb457618c347812ef99ec55603dfb9742b9aeca3bcb92/g4f-0.6.2.9.tar.gz", hash = "sha256:175866104b39b2ac835fb611421723ecaa6f6e915f67e760ba6a798efd29d456", size = 375897, upload-time = "2025-09-12T10:04:16.201Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/0e/4b22f726dfcca9f3c6e421da8d3e7eb9340ca03deb23fd31f732692ac560/g4f-0.6.3.0.tar.gz", hash = "sha256:e49ee97d67d086c7d3adba2a66bb6216f0b53ad910aa4fe88210321f3a999b8e", size = 377221, upload-time = "2025-09-21T13:25:43.998Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f5/f3/c59cf711242192dec6bbf427cc5321e89ea5b307321ef88d60bdf74de153/g4f-0.6.2.9-py3-none-any.whl", hash = "sha256:f0a8141d8cb581b1560009bedc57a901866a9202c7af00ff84ffe750f77d512a", size = 487535, upload-time = "2025-09-12T10:04:14.186Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/65/0539183e04f9c667407ebe571ade4f497ac2f1585ca3bc94de18d910e130/g4f-0.6.3.0-py3-none-any.whl", hash = "sha256:7d7b679ee3a86c1a51549acd510117fe967930bd05fff718c77ffd4428ad993a", size = 489017, upload-time = "2025-09-21T13:25:41.471Z" },
 ]
 
 [[package]]
@@ -2382,9 +2382,9 @@ wheels = [
 
 [[package]]
 name = "yt-dlp"
-version = "2025.9.5"
+version = "2025.9.23"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/50/b2/fb255d991857a6a8b2539487ed6063e7bf318f19310d81f039dedb3c2ad6/yt_dlp-2025.9.5.tar.gz", hash = "sha256:9ce080f80b2258e872fe8a75f4707ea2c644e697477186e20b9a04d9a9ea37cf", size = 3045982, upload-time = "2025-09-05T23:07:53.962Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/90/77/24a13bbd3190849e7e37e6093aa9648f3b26a836d37ba67e3429ee89ad1d/yt_dlp-2025.9.23.tar.gz", hash = "sha256:9282ad1deadb4c90b2e6d3bcf9f360abf88c5f2e4ba836dad7b51387b086d757", size = 3036855, upload-time = "2025-09-23T06:54:46.174Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/06/64/b3cc116e4f209c493f23d6af033c60ba32df74e086190fbed2bdc0073d12/yt_dlp-2025.9.5-py3-none-any.whl", hash = "sha256:68a03b5c50e3d0f6af7244bd4bf491c1b12e4e2112b051cde05cdfd2647eb9a8", size = 3272317, upload-time = "2025-09-05T23:07:51.396Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/b7/723a4061d7efac4bbb86eddef9ceec0fc1e85415c7d665c2e5e1879759bb/yt_dlp-2025.9.23-py3-none-any.whl", hash = "sha256:84e36acf2dfbadb307d734a590dd937923173b13c57cf45a662f40c93e746302", size = 3241497, upload-time = "2025-09-23T06:54:43.485Z" },
 ]
