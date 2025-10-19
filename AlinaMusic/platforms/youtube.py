@@ -34,7 +34,7 @@ NOTHING = {"cookies_dead": None}
 class YouTubeUtils:
     @staticmethod
     async def download_with_api(
-            video_id: str, is_video: bool = False
+        video_id: str, is_video: bool = False
     ) -> Optional[Path]:
         """
         Download audio using the API.
@@ -51,7 +51,7 @@ class YouTubeUtils:
 
         if re.match("^https?://", video_id):
             video_url = video_id
-
+            
         get_track = await HttpxClient().make_request(
             f"{API_URL}/track?url={video_url}&video={is_video}"
         )
@@ -146,7 +146,7 @@ class YouTube:
                         return entity.url
         if offset in (None,):
             return None
-        return text[offset: offset + length]
+        return text[offset : offset + length]
 
     @alru_cache(maxsize=None)
     async def details(self, link: str, videoid: bool | str = None):
@@ -254,35 +254,25 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-
-        # Initialize variables with default values
-        title = None
-        duration_min = None
-        vidid = None
-        yturl = None
-        thumbnail = None
-
+        # if link.startswith("http://") or link.startswith("https://"):
+        #     return await self._track(link)
         try:
             results = VideosSearch(link, limit=1)
-            search_results = await results.next()
-            if search_results["result"]:
-                result = search_results["result"][0]
-                title = result.get("title", "Unknown Title")
-                duration_min = result.get("duration", "0:00")
-                vidid = result.get("id", "")
-                yturl = result.get("link", link)
-                thumbnail = result.get("thumbnails", [{}])[0].get("url", "").split("?")[0]
-
+            for result in (await results.next())["result"]:
+                title = result["title"]
+                duration_min = result["duration"]
+                vidid = result["id"]
+                yturl = result["link"]
+                thumbnail = result["thumbnails"][0]["url"].split("?")[0]
             track_details = {
-                "title": title or "Unknown Title",
-                "link": yturl or link,
-                "vidid": vidid or "",
-                "duration_min": duration_min or "0:00",
-                "thumb": thumbnail or "",
+                "title": title,
+                "link": yturl,
+                "vidid": vidid,
+                "duration_min": duration_min,
+                "thumb": thumbnail,
             }
-            return track_details, vidid or ""
-        except Exception as e:
-            LOGGER(__name__).warning(f"VideosSearch failed for {link}, falling back to yt-dlp: {e}")
+            return track_details, vidid
+        except Exception:
             return await self._track(link)
 
     @asyncify
@@ -294,47 +284,21 @@ class YouTube:
             "extract_flat": "in_playlist",
             "cookiefile": f"{cookies()}",
         }
-        try:
-            with YoutubeDL(options) as ydl:
-                info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
-
-                # Check if we have entries and they're not empty
-                entries = info_dict.get("entries", [])
-                if not entries:
-                    LOGGER(__name__).warning(f"No entries found for: {q}")
-                    # Return default track details
-                    return {
-                        "title": "Unknown Title",
-                        "link": f"https://www.youtube.com/results?search_query={q.replace(' ', '+')}",
-                        "vidid": "",
-                        "duration_min": "0:00",
-                        "thumb": "",
-                    }, ""
-
-                details = entries[0]
-                info = {
-                    "title": details.get("title", "Unknown Title"),
-                    "link": details.get("url", f"https://www.youtube.com/results?search_query={q.replace(' ', '+')}"),
-                    "vidid": details.get("id", ""),
-                    "duration_min": (
-                        seconds_to_min(details["duration"])
-                        if details.get("duration") and details["duration"] != 0
-                        else "0:00"
-                    ),
-                    "thumb": details.get("thumbnails", [{}])[0].get("url", "") if details.get("thumbnails") else "",
-                }
-                return info, details.get("id", "")
-        except Exception as e:
-            LOGGER(__name__).error(f"Error in _track for {q}: {e}")
-            # Return default values to prevent complete failure
-            return {
-                "title": "Unknown Title",
-                "link": f"https://www.youtube.com/results?search_query={q.replace(' ', '+')}",
-                "vidid": "",
-                "duration_min": "0:00",
-                "thumb": "",
-            }, ""
-        
+        with YoutubeDL(options) as ydl:
+            info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
+            details = info_dict.get("entries")[0]
+            info = {
+                "title": details["title"],
+                "link": details["url"],
+                "vidid": details["id"],
+                "duration_min": (
+                    seconds_to_min(details["duration"])
+                    if details["duration"] != 0
+                    else None
+                ),
+                "thumb": details["thumbnails"][0]["url"],
+            }
+            return info, details["id"]
 
     @alru_cache(maxsize=None)
     @asyncify
@@ -381,10 +345,10 @@ class YouTube:
 
     @alru_cache(maxsize=None)
     async def slider(
-            self,
-            link: str,
-            query_type: int,
-            videoid: bool | str = None,
+        self,
+        link: str,
+        query_type: int,
+        videoid: bool | str = None,
     ):
         if videoid:
             link = self.base + link
@@ -399,15 +363,15 @@ class YouTube:
         return title, duration_min, thumbnail, vidid
 
     async def download(
-            self,
-            link: str,
-            mystic,
-            video: bool | str = None,
-            videoid: bool | str = None,
-            songaudio: bool | str = None,
-            songvideo: bool | str = None,
-            format_id: bool | str = None,
-            title: bool | str = None,
+        self,
+        link: str,
+        mystic,
+        video: bool | str = None,
+        videoid: bool | str = None,
+        songaudio: bool | str = None,
+        songvideo: bool | str = None,
+        format_id: bool | str = None,
+        title: bool | str = None,
     ) -> str:
         if videoid:
             link = self.base + link
