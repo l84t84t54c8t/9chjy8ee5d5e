@@ -254,16 +254,20 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-        # if link.startswith("http://") or link.startswith("https://"):
-        #     return await self._track(link)
+
         try:
             results = VideosSearch(link, limit=1)
-            for result in (await results.next())["result"]:
-                title = result["title"]
-                duration_min = result["duration"]
-                vidid = result["id"]
-                yturl = result["link"]
-                thumbnail = result["thumbnails"][0]["url"].split("?")[0]
+            result_list = (await results.next()).get("result")
+            if not result_list:
+                raise ValueError("No results found in VideosSearch")
+
+            result = result_list[0]
+            title = result.get("title", "Unknown Title")
+            duration_min = result.get("duration")
+            vidid = result.get("id")
+            yturl = result.get("link")
+            thumbnail = result["thumbnails"][0]["url"].split("?")[0]
+
             track_details = {
                 "title": title,
                 "link": yturl,
@@ -272,7 +276,9 @@ class YouTube:
                 "thumb": thumbnail,
             }
             return track_details, vidid
-        except Exception:
+
+        except Exception as e:
+            LOGGER(__name__).warning(f"VideosSearch failed, falling back to yt_dlp: {e}")
             return await self._track(link)
 
     @asyncify
@@ -284,22 +290,40 @@ class YouTube:
             "extract_flat": "in_playlist",
             "cookiefile": f"{cookies()}",
         }
+
         with YoutubeDL(options) as ydl:
-            info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
-            details = info_dict.get("entries")[0]
+            info_dict = ydl.extract_info(f"ytsearch:{q}", download=False)
+            entries = info_dict.get("entries")
+
+            # Handle empty or missing results
+            if not entries or len(entries) == 0:
+                LOGGER(__name__).error(f"No YouTube results found for query: {q}")
+                return {
+                    "title": "Unknown Title",
+                    "link": None,
+                    "vidid": None,
+                    "duration_min": None,
+                    "thumb": None,
+                }, None
+
+            details = entries[0]
+
             info = {
-                "title": details["title"],
-                "link": details["url"],
-                "vidid": details["id"],
+                "title": details.get("title", "Unknown Title"),
+                "link": details.get("url"),
+                "vidid": details.get("id"),
                 "duration_min": (
                     seconds_to_min(details["duration"])
-                    if details["duration"] != 0
-                    else None
+                    if details.get("duration") else None
                 ),
-                "thumb": details["thumbnails"][0]["url"],
+                "thumb": (
+                    details["thumbnails"][0]["url"]
+                    if details.get("thumbnails") else None
+                ),
             }
-            return info, details["id"]
 
+            return info, details.get("id")
+            
     @alru_cache(maxsize=None)
     @asyncify
     def formats(self, link: str, videoid: bool | str = None):
