@@ -8,6 +8,13 @@
 # All rights reserved.
 
 
+import asyncio as _asyncio
+import uvloop as _uvloop
+
+# Create and set a new event loop BEFORE setting the policy
+_asyncio.set_event_loop(_asyncio.new_event_loop())
+_asyncio.set_event_loop_policy(_uvloop.EventLoopPolicy())
+
 from aiohttp import ClientSession
 from Python_ARQ import ARQ
 
