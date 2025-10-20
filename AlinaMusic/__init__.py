@@ -6,29 +6,10 @@
 # Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
 #
 # All rights reserved.
-
-# ──────────────────────────────────────────────────────────────
-# ✅ FIX for Python 3.12 + uvloop event-loop initialization issue
-# ──────────────────────────────────────────────────────────────
 import asyncio as _asyncio
-try:
-    import uvloop as _uvloop
-except Exception:
-    _uvloop = None
 
-# Use uvloop if available
-if _uvloop:
-    _asyncio.set_event_loop_policy(_uvloop.EventLoopPolicy())
-else:
-    _asyncio.set_event_loop_policy(_asyncio.DefaultEventLoopPolicy())
+import uvloop as _uvloop
 
-# Ensure there is always an event loop for the main thread
-try:
-    _asyncio.get_running_loop()
-except RuntimeError:
-    loop = _asyncio.new_event_loop()
-    _asyncio.set_event_loop(loop)
-# ──────────────────────────────────────────────────────────────
 
 from aiohttp import ClientSession
 from Python_ARQ import ARQ
@@ -61,7 +42,6 @@ HELPABLE = {}
 
 aiohttpsession = None
 arq = None
-
 
 async def initialize_clients():
     global aiohttpsession, arq
