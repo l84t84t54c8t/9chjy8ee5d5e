@@ -9,6 +9,13 @@
 import asyncio
 import os
 
+# Set uvloop policy BEFORE any other imports that might create event loops
+try:
+    import uvloop
+    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+except ImportError:
+    pass  # uvloop not available, use default policy
+
 from pyrogram import idle, utils
 from pytgcalls.exceptions import NoActiveGroupCall
 
@@ -20,7 +27,6 @@ from AlinaMusic.utils.database import get_banned_users, get_gbanned
 from config import BANNED_USERS
 
 logger = LOGGER("AlinaMusic")
-loop = asyncio.get_event_loop()
 
 def get_peer_type_new(peer_id: int) -> str:
     peer_id_str = str(peer_id)
@@ -119,7 +125,8 @@ async def init():
 
 
 def main():
-    loop.run_until_complete(init())
+    # Use asyncio.run() instead of get_event_loop().run_until_complete()
+    asyncio.run(init())
     LOGGER("AlinaMusic").info("Stopping AlinaMusic! GoodBye")
 
 
