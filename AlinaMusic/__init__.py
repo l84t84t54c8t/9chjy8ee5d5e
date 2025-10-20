@@ -6,9 +6,6 @@
 # Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
 #
 # All rights reserved.
-import asyncio as _asyncio
-
-import uvloop as _uvloop
 
 
 from aiohttp import ClientSession
