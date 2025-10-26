@@ -58,7 +58,7 @@ dependencies = [
     "pyromod==3.1.6",
     "pytube==15.0.0",
     "pytz==2025.2",
-    "psutil==7.1.1",
+    "psutil==7.1.2",
     "pydub==0.25.1",
     "python-dotenv==1.1.1",
     "python-arq",
