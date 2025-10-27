@@ -193,7 +193,7 @@ requires-dist = [
     { name = "gunicorn", specifier = "==23.0.0" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.13" },
-    { name = "lyricsgenius", specifier = "==3.7.2" },
+    { name = "lyricsgenius", specifier = "==3.7.5" },
     { name = "motor", specifier = "==3.7.1" },
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "nekos-py", specifier = "==1.1.0" },
@@ -210,7 +210,7 @@ requires-dist = [
     { name = "pyromod", specifier = "==3.1.6" },
     { name = "pytgcrypto", specifier = "==1.2.11" },
     { name = "python-arq" },
-    { name = "python-dotenv", specifier = "==1.1.1" },
+    { name = "python-dotenv", specifier = "==1.2.1" },
     { name = "pytube", specifier = "==15.0.0" },
     { name = "pytz", specifier = "==2025.2" },
     { name = "pyyaml", specifier = "==6.0.3" },
@@ -881,15 +881,15 @@ wheels = [
 
 [[package]]
 name = "lyricsgenius"
-version = "3.7.2"
+version = "3.7.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/03/fa/c0fc14d8449bdf82d987e1e481174584bf445bf8c11ca2571d4229dca6e8/lyricsgenius-3.7.2.tar.gz", hash = "sha256:01ad51fdca6f7f5a7bc1e24d2a1dc513e664ceaa9abb59f7da9362b16a0a173a", size = 519033, upload-time = "2025-08-25T13:20:44.378Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/ab/376c50e3e8f31501c5067e71f79dfbd0f6e4883265c4473b39bf654550dc/lyricsgenius-3.7.5.tar.gz", hash = "sha256:c4f10c14f7980455c65c87d0cfd1086be0966daecaf99693032d36b65a38aa16", size = 511198, upload-time = "2025-10-26T06:35:16.109Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/2d/67de320f52c3a7710cd5d4e4db8741e4af2e560dda0bd3d321842923ee66/lyricsgenius-3.7.2-py3-none-any.whl", hash = "sha256:edd0769ac64e7276695d7d7e2018a51fa1c23598a0f38fcb15a0c659fdb6bc33", size = 48428, upload-time = "2025-08-25T13:20:42.809Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/db/039ba03085212d7597b3b41da622e5a3ed931a8ea335f31d930aa968eba3/lyricsgenius-3.7.5-py3-none-any.whl", hash = "sha256:0c11f864cbd735c46171b5d5bc970edcc3815d9f1aa5caf5e546bddb51bc531b", size = 48691, upload-time = "2025-10-26T06:35:14.548Z" },
 ]
 
 [[package]]
@@ -1514,11 +1514,11 @@ wheels = [
 
 [[package]]
 name = "python-dotenv"
-version = "1.1.1"
+version = "1.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f6/b0/4bc07ccd3572a2f9df7e6782f52b0c6c90dcbb803ac4a167702d7d0dfe1e/python_dotenv-1.1.1.tar.gz", hash = "sha256:a8a6399716257f45be6a007360200409fce5cda2661e3dec71d23dc15f6189ab", size = 41978, upload-time = "2025-06-24T04:21:07.341Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/26/19cadc79a718c5edbec86fd4919a6b6d3f681039a2f6d66d14be94e75fb9/python_dotenv-1.2.1.tar.gz", hash = "sha256:42667e897e16ab0d66954af0e60a9caa94f0fd4ecf3aaf6d2d260eec1aa36ad6", size = 44221, upload-time = "2025-10-26T15:12:10.434Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5f/ed/539768cf28c661b5b068d66d96a2f155c4971a5d55684a514c1a0e0dec2f/python_dotenv-1.1.1-py3-none-any.whl", hash = "sha256:31f23644fe2602f88ff55e1f5c79ba497e01224ee7737937930c448e4d0e24dc", size = 20556, upload-time = "2025-06-24T04:21:06.073Z" },
+    { url = "https://files.pythonhosted.org/packages/14/1b/a298b06749107c305e1fe0f814c6c74aea7b2f1e10989cb30f544a1b3253/python_dotenv-1.2.1-py3-none-any.whl", hash = "sha256:b81ee9561e9ca4004139c6cbba3a238c32b03e4894671e181b671e8cb8425d61", size = 21230, upload-time = "2025-10-26T15:12:09.109Z" },
 ]
 
 [[package]]
