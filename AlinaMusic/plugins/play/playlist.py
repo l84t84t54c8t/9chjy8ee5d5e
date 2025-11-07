@@ -179,7 +179,7 @@ async def play_playlist_command(client, message, _):
                 _["playlist_3"],
                 quote=True,
             )
-        except:
+        except Exception:
             return
 
     chat_id = message.chat.id
@@ -187,7 +187,7 @@ async def play_playlist_command(client, message, _):
 
     try:
         await message.delete()
-    except:
+    except Exception:
         pass
 
     result = []
