@@ -211,7 +211,7 @@ async def play_playlist_command(client, message, _):
     return await mystic.delete()
 
 
-@app.on_message(filters.command(ADD_PLAYLIST_COMMAND) & ~BANNED_USERS)
+@app.on_message(filters.command("ADD_PLAYLIST_COMMAND") & ~BANNED_USERS)
 @language
 async def add_playlist(client, message: Message, _):
     if len(message.command) < 2:
