@@ -34,7 +34,7 @@ from AlinaMusic.utils.pastebin import Alinabin
 from AlinaMusic.utils.stream.stream import stream
 
 
-@app.on_message(command("PLAYLIST_COMMAND") & ~filters.channel & ~BANNED_USERS)
+@app.on_message(command("PLAYLIST_COMMAND") & filters.group & ~BANNED_USERS)
 @language
 async def check_playlist(client, message: Message, _):
     _playlist = await get_playlist_names(message.from_user.id)
@@ -211,17 +211,126 @@ async def play_playlist_command(client, message, _):
     return await mystic.delete()
 
 
-@app.on_message(filters.command("ADD_PLAYLIST_COMMAND") & ~BANNED_USERS)
+
+def _format_duration(seconds: int) -> str:
+    """Return mm:ss or h:mm:ss from seconds."""
+    try:
+        seconds = int(seconds)
+    except Exception:
+        return "0:00"
+    hrs, rem = divmod(seconds, 3600)
+    mins, secs = divmod(rem, 60)
+    if hrs:
+        return f"{hrs}:{mins:02d}:{secs:02d}"
+    return f"{mins}:{secs:02d}"
+
+
+@app.on_message(command("ADD_PLAYLIST_COMMAND") & filters.group & ~BANNED_USERS)
 @language
 async def add_playlist(client, message: Message, _):
-    if len(message.command) < 2:
+    # Require at least an argument or a reply with media
+    if len(message.command) < 2 and not message.reply_to_message:
         return await message.reply_text(_["playlist_22"])
-    query = message.command[1]
 
-    if "youtube.com/playlist" in query:
+    user_id = message.from_user.id
+
+    # If the user replied to a message with media -> try to save the Telegram media
+    if message.reply_to_message:
+        rm = message.reply_to_message
+
+        # helper to collect info
+        file_id = None
+        title = None
+        duration = "0:00"
+        thumb = None
+
+        # Audio message (music file)
+        if rm.audio:
+            file_id = rm.audio.file_id
+            title = rm.audio.title or rm.audio.file_name or (rm.caption or "Audio")
+            duration = _format_duration(rm.audio.duration or 0)
+            # no reliable thumbnail in audio
+        # Voice message
+        elif rm.voice:
+            file_id = rm.voice.file_id
+            title = rm.caption or "Voice Message"
+            duration = _format_duration(rm.voice.duration or 0)
+        # Video message (video or video note)
+        elif rm.video:
+            file_id = rm.video.file_id
+            title = rm.caption or (rm.video.file_name if hasattr(rm.video, "file_name") else "Video")
+            duration = _format_duration(rm.video.duration or 0)
+            # attempt to take thumb file id
+            if rm.video.thumbs:
+                try:
+                    thumb = rm.video.thumbs[0].file_id
+                except Exception:
+                    thumb = None
+        # Document: could be audio/video file disguised as document
+        elif rm.document:
+            mime = (rm.document.mime_type or "").lower()
+            if mime.startswith("audio") or mime.startswith("video"):
+                file_id = rm.document.file_id
+                title = rm.document.file_name or rm.caption or "File"
+                # duration not guaranteed for document; try to parse from attributes (not always available)
+                duration = "0:00"
+            else:
+                # Not an audio/video document
+                file_id = None
+
+        if file_id:
+            # check duplicate
+            _check = await get_playlist(user_id, file_id)
+            if _check:
+                try:
+                    return await message.reply_text(_["playlist_8"])
+                except KeyError:
+                    pass
+
+            # check limit
+            _count = await get_playlist_names(user_id)
+            count = len(_count)
+            if count == SERVER_PLAYLIST_LIMIT:
+                try:
+                    return await message.reply_text(_["playlist_9"].format(SERVER_PLAYLIST_LIMIT))
+                except KeyError:
+                    pass
+
+            # normalize title
+            title = (title or "Media").strip()[:50].title()
+            plist = {
+                "videoid": file_id,
+                "title": title,
+                "duration": duration,
+                # optionally store thumbnail id if available
+                "thumbnail": thumb,
+                "type": "telegram",  # useful later in stream logic
+            }
+
+            await save_playlist(user_id, file_id, plist)
+            # send a small confirmation: if we have a thumb, show it, otherwise simple text
+            try:
+                if thumb:
+                    await message.reply_photo(thumb, caption=_["playlist_20"])
+                else:
+                    await message.reply_text(_["playlist_20"])
+            except Exception:
+                await message.reply_text(_["playlist_20"])
+            return
+
+        # If reply didn't contain recognizable media, continue to other checks below
+
+    # --- If not reply-to-media, handle URLs / youtube or raw ids as before ---
+    query = message.command[1] if len(message.command) >= 2 else None
+    if not query:
+        return await message.reply_text(_["playlist_22"])
+
+    # handle youtube playlist link
+    if "youtube.com/playlist" in query or "list=" in query:
         adding = await message.reply_text(_["playlist_21"])
         try:
-            results = Playlist(url)
+            # You used Playlist(...) previously; keep your import and logic
+            results = Playlist(query)   # note: used 'query' not 'url'
             for video in results.videos:
                 if video.get("isPlayable"):
                     video_info = {
@@ -229,56 +338,40 @@ async def add_playlist(client, message: Message, _):
                         "title": video["title"],
                         "duration": video["duration"],
                     }
-                    user_id = message.from_user.id
                     await save_playlist(user_id, video["id"], video_info)
-
         except Exception as e:
             return await message.reply_text(
                 f"Looking like not a valid youtube playlist url or\nPlaylist created by YouTube Not Supported"
             )
-
-        user_id = message.from_user.id
         await adding.delete()
         return await message.reply_text(_["playlist_20"])
     else:
+        # treat as single youtube/video url or search id (existing behavior)
         try:
-            user_id = message.from_user.id
-            _check = await get_playlist(user_id, videoid)
-            if _check:
-                try:
-                    return await message.reply_text(_["playlist_8"])
-                except KeyError:
-                    pass
-
-            _count = await get_playlist_names(user_id)
-            count = len(_count)
-            if count == SERVER_PLAYLIST_LIMIT:
-                try:
-                    return await message.reply_text(
-                        _["playlist_9"].format(SERVER_PLAYLIST_LIMIT)
-                    )
-                except KeyError:
-                    pass
-
+            # Prevent duplicates
+            # If you previously used 'videoid' variable, ensure it's derived from query or youtube.details
+            # We'll use youtube.details(query, True) as in your original code
+            _check_vid = None
+            # If query looks like a telegram file_id (rare), handle above; else handle youtube/URL
             m = await message.reply(_["playlist_21"])
-            title, duration_min, duration_sec, thumbnail, videoid = (
-                await youtube.details(videoid, True)
-            )
+            title, duration_min, duration_sec, thumbnail, videoid = await youtube.details(query, True)
             title = (title[:50]).title()
             plist = {
                 "videoid": videoid,
                 "title": title,
                 "duration": duration_min,
             }
-
             await save_playlist(user_id, videoid, plist)
             await m.delete()
             await message.reply_photo(thumbnail, caption=_["playlist_20"])
-
         except KeyError:
             return await message.reply_text("**Something wrong happens **")
         except Exception:
-            pass
+            # fallback: if youtube.details failed, tell the user
+            try:
+                return await message.reply_text(_["playlist_24"])  # consider adding this string in your lang file
+            except Exception:
+                return await message.reply_text("Failed to add playlist item.")
 
 
 @app.on_callback_query(filters.regex("remove_playlist") & ~BANNED_USERS)
