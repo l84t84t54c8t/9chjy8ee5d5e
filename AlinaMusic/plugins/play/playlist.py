@@ -169,16 +169,17 @@ async def play_playlist(client, query, _):
 @app.on_message(command("PLAY_PLAYLIST_COMMAND") & ~BANNED_USERS & filters.group)
 @languageCB
 async def play_playlist_command(client, message, _):
-    mode = message.command[0][0]
+    mode = message.command[1] if len(message.command) > 1 else None
     user_id = message.from_user.id
     _playlist = await get_playlist_names(user_id)
+
     if not _playlist:
         try:
             return await message.reply(
                 _["playlist_3"],
                 quote=True,
             )
-        except Exception:
+        except:
             return
 
     chat_id = message.chat.id
@@ -186,7 +187,7 @@ async def play_playlist_command(client, message, _):
 
     try:
         await message.delete()
-    except Exception:
+    except:
         pass
 
     result = []
@@ -214,7 +215,6 @@ async def play_playlist_command(client, message, _):
         return await mystic.edit_text(err)
 
     return await mystic.delete()
-
 
 """
 @app.on_message(filters.command(ADD_PLAYLIST_COMMAND) & ~BANNED_USERS)
