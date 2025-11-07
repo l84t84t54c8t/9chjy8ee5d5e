@@ -323,15 +323,18 @@ class Call:
                     config=call_config,
                 )
             except Exception:
+                await self.stop_stream(chat_id)
                 raise AssistantErr(
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
 
-        except (NoActiveGroupCall, ConnectionNotFound):
+        except NoActiveGroupCall:
+            await self.stop_stream(chat_id)
             raise AssistantErr(
                 "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
             )
-        except TelegramServerError:
+        except (ConnectionNotFound, TelegramServerError):
+            await self.stop_stream(chat_id)
             raise AssistantErr(
                 "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
             )
