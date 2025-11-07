@@ -8,20 +8,15 @@
 # All rights reserved.
 #
 import os
-import re
-
 from random import randint
-
 
 from pykeyboard import InlineKeyboard
 from pyrogram import filters
-from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from config import BANNED_USERS, SERVER_PLAYLIST_LIMIT
 from strings import command
 from AlinaMusic import app
-from AlinaMusic.misc import SUDOERS
 from AlinaMusic.platforms import carbon, youtube
 from AlinaMusic.utils.database import (
     delete_playlist,
@@ -169,10 +164,9 @@ async def play_playlist(client, query, _):
 @app.on_message(command("PLAY_PLAYLIST_COMMAND") & ~BANNED_USERS & filters.group)
 @languageCB
 async def play_playlist_command(client, message, _):
-    mode = message.command[1] if len(message.command) > 1 else None
+    mode = message.command[0][0]
     user_id = message.from_user.id
     _playlist = await get_playlist_names(user_id)
-
     if not _playlist:
         try:
             return await message.reply(
@@ -216,7 +210,7 @@ async def play_playlist_command(client, message, _):
 
     return await mystic.delete()
 
-"""
+
 @app.on_message(filters.command(ADD_PLAYLIST_COMMAND) & ~BANNED_USERS)
 @language
 async def add_playlist(client, message: Message, _):
@@ -285,7 +279,6 @@ async def add_playlist(client, message: Message, _):
             return await message.reply_text("**Something wrong happens **")
         except Exception:
             pass
-"""
 
 
 @app.on_callback_query(filters.regex("remove_playlist") & ~BANNED_USERS)
@@ -307,69 +300,6 @@ async def del_plist(client, query, _):
 
     return await query.edit_message_text(text=_["playlist_23"])
 
-
-@app.on_message(command("ADD_PLAYLIST_COMMAND") & ~filters.channel & ~BANNED_USERS)
-async def add_to_playlist_by_admin(client, message: Message):
-    user_id = message.from_user.id
-    chat_id = message.chat.id
-
-    # بررسی سطح دسترسی
-    if user_id not in SUDOERS:
-        admins = adminlist.get(chat_id, [])
-        if user_id not in admins:
-            try:
-                member = await client.get_chat_member(chat_id, user_id)
-                if member.status not in [ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER]:
-                    return
-            except:
-                return
-
-    # بررسی ریپلای
-    if not message.reply_to_message:
-        return await message.reply("**» ڕیپلەی ئەو گۆرانییە یان ڤیدیۆ یان بەستەر بکە.**")
-
-    rep = message.reply_to_message
-    videoid = None
-    title = None
-    duration_min = "Unknown"
-    thumbnail = None
-
-    yt_text = rep.text or rep.caption or ""
-    yt_match = re.search(r"(?:v=|youtu\.be/)([a-zA-Z0-9_-]{11})", yt_text)
-
-    if yt_match:
-        videoid = yt_match.group(1)
-        try:
-            title, duration_min, duration_sec, thumbnail, vidid = await YouTube.details(videoid, True)
-            videoid = vidid
-        except Exception:
-            return await message.reply("**❌ هەڵە لە وەرگرتنی زانیاری یوتیوب.**")
-    elif rep.audio or rep.voice or rep.video:
-        # پیام صوتی/ویدیویی → استفاده از فایل تلگرام
-        media = rep.audio or rep.voice or rep.video
-        videoid = str(media.file_unique_id)
-        title = rep.caption or media.title or media.file_name or "Music"
-        duration_min = str(int(media.duration // 60)) if hasattr(media, "duration") else "Unknown"
-    else:
-        return await message.reply("**❌ نەمتوانی ناسنامەی گۆرانییەکە یان بەستەرەکە بەدەست بهێنم.**")
-
-    if await get_playlist(user_id, videoid):
-        return await message.reply("**✅ ئەم گۆرانییە پێشتر زیادکراوە لە لیستەکەدایە.**")
-
-    _count = await get_playlist_names(user_id)
-    if len(_count) >= SERVER_PLAYLIST_LIMIT:
-        return await message.reply(f"**⚠️ تەنیا دەتوانم لەم ڕێژەیە {SERVER_PLAYLIST_LIMIT} زیادکراوە بۆ لیستەکە.**")
-
-    title = (title[:50]).title()
-    plist = {
-        "videoid": videoid,
-        "title": title,
-        "duration": duration_min,
-    }
-    await save_playlist(user_id, videoid, plist)
-
-    await message.reply(f"**🎶 گۆرانی «{title[:18]}»\n بەسەرکەوتوویی زیادکرا بۆلیستەکە.**")
-    
 
 @app.on_callback_query(filters.regex("add_playlist") & ~BANNED_USERS)
 @languageCB
