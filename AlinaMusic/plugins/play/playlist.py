@@ -304,7 +304,7 @@ async def del_plist(client, query, _):
     return await query.edit_message_text(text=_["playlist_23"])
 
 
-@app.on_message(filters.command(ADD_PLAYLIST_COMMAND) & ~BANNED_USERS)
+@app.on_message(command("ADD_PLAYLIST_COMMAND") & ~filters.channel & ~BANNED_USERS)
 async def add_to_playlist_by_admin(client, message: Message):
     user_id = message.from_user.id
     chat_id = message.chat.id
