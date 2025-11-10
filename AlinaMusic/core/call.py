@@ -314,6 +314,19 @@ class Call:
                 stream=stream,
                 config=call_config,
             )
+        except Exception:
+            await self.join_chat(chat_id)
+            try:
+                await assistant.play(
+                    chat_id,
+                    stream=stream,
+                    config=call_config,
+                )
+            except Exception:
+                await self.stop_stream(chat_id)
+                raise AssistantErr(
+                    "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
+                )
 
         except NoActiveGroupCall:
             await self.stop_stream(chat_id)
