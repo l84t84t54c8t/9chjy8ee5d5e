@@ -179,12 +179,12 @@ requires-dist = [
     { name = "aiohttp", specifier = "==3.13.2" },
     { name = "apscheduler", specifier = "==3.11.1" },
     { name = "async-lru", specifier = "==2.0.5" },
-    { name = "beautifulsoup4", specifier = "==4.14.2" },
+    { name = "beautifulsoup4", specifier = "==4.14.3" },
     { name = "cachetools", specifier = "==6.2.2" },
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.2" },
-    { name = "g4f", specifier = "==6.6.6" },
+    { name = "g4f", specifier = "==6.6.7" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.45" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -280,15 +280,15 @@ wheels = [
 
 [[package]]
 name = "beautifulsoup4"
-version = "4.14.2"
+version = "4.14.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "soupsieve" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/77/e9/df2358efd7659577435e2177bfa69cba6c33216681af51a707193dec162a/beautifulsoup4-4.14.2.tar.gz", hash = "sha256:2a98ab9f944a11acee9cc848508ec28d9228abfd522ef0fad6a02a72e0ded69e", size = 625822, upload-time = "2025-09-29T10:05:42.613Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/b0/1c6a16426d389813b48d95e26898aff79abbde42ad353958ad95cc8c9b21/beautifulsoup4-4.14.3.tar.gz", hash = "sha256:6292b1c5186d356bba669ef9f7f051757099565ad9ada5dd630bd9de5fa7fb86", size = 627737, upload-time = "2025-11-30T15:08:26.084Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/94/fe/3aed5d0be4d404d12d36ab97e2f1791424d9ca39c2f754a6285d59a3b01d/beautifulsoup4-4.14.2-py3-none-any.whl", hash = "sha256:5ef6fa3a8cbece8488d66985560f97ed091e22bbc4e9c2338508a9d5de6d4515", size = 106392, upload-time = "2025-09-29T10:05:43.771Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/39/47f9197bdd44df24d67ac8893641e16f386c984a0619ef2ee4c51fbbc019/beautifulsoup4-4.14.3-py3-none-any.whl", hash = "sha256:0918bfe44902e6ad8d57732ba310582e98da931428d231a5ecb9e7c703a735bb", size = 107721, upload-time = "2025-11-30T15:08:24.087Z" },
 ]
 
 [[package]]
@@ -587,7 +587,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "6.6.6"
+version = "6.6.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -596,9 +596,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9a/91/b7343b6de6020d5c3a0a9916154a429d2f59139260a08aea78cb350ad9f2/g4f-6.6.6.tar.gz", hash = "sha256:8ec9171385ac532e75b6920d6a0f671b1b3a7678fb6cac3f95d9eaf0d2efea5b", size = 450703, upload-time = "2025-11-14T18:54:31.441Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/1c/84fd6905f3254e62e1e3e85da312f4af5fc471523364795c6ac30163c3c1/g4f-6.6.7.tar.gz", hash = "sha256:3db9a82aa894e79a1a671964912318c4f0150af2df4f073d1fd6b878b818e524", size = 457243, upload-time = "2025-11-30T10:25:09.959Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2a/d8/1decae47cf4e505f86f9739a3e47fa5b6c1d045855066787666657f1575b/g4f-6.6.6-py3-none-any.whl", hash = "sha256:d8f1e35fa5b1d03d518fb12bdd34f639f47208014124b68f3ea332591654ceec", size = 568115, upload-time = "2025-11-14T18:54:28.638Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/a7/e3dacca3d14dd11162b32a668c1bd088e90763be5f202e84e41b3e2afabc/g4f-6.6.7-py3-none-any.whl", hash = "sha256:8db2e36fc549db68bf286b20ce38755c35651a042940415201ff629875e25672", size = 576524, upload-time = "2025-11-30T10:25:07.932Z" },
 ]
 
 [[package]]
