@@ -71,7 +71,6 @@ dependencies = [
     "uvloop==0.22.1",
     "wget==3.2",
     "yt-dlp==2025.11.12",
-    "youtube_search==2.1.2",
     "youtube-search-python==1.6.6"
 ]
 
