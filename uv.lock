@@ -201,7 +201,7 @@ requires-dist = [
     { name = "pillow", specifier = "==12.1.0" },
     { name = "psutil", specifier = "==7.2.1" },
     { name = "py-tgcalls", specifier = "==2.2.8" },
-    { name = "py-yt-search", specifier = "==0.5.5" },
+    { name = "py-yt-search", specifier = "==0.5.6" },
     { name = "pydub", specifier = "==0.25.1" },
     { name = "pyfiglet", specifier = "==1.0.4" },
     { name = "pykeyboard2", specifier = "==0.1.6" },
@@ -1244,12 +1244,12 @@ wheels = [
 
 [[package]]
 name = "py-yt-search"
-version = "0.5.5"
+version = "0.5.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/58/317fdf82e02d2a121f264a7aae1ea31d34f358f23c110aa09121b36d4cc8/py_yt_search-0.5.5.tar.gz", hash = "sha256:b36b33eaae15c88c7a86522bd09df136ac50e3cdf45912d6da10d7c31983e237", size = 36309, upload-time = "2025-12-16T07:42:26.373Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/68/3f/49681559b4a5b145793dd2b41800630ef15d08dde392def0f0dd64aa4617/py_yt_search-0.5.6.tar.gz", hash = "sha256:c8a9d7a75e1a1044f0753ee08396e71c7d87ad193e544c9e7038049350720e2f", size = 36551, upload-time = "2026-01-05T14:46:51.264Z" }
 
 [[package]]
 name = "pyaes"
