@@ -51,7 +51,7 @@ dependencies = [
     "phonenumbers==9.0.21",
     "pillow==12.1.0",
     "py-yt-search==0.5.7",
-    "py-tgcalls==2.2.8",
+    "py-tgcalls @ git+https://github.com/AshokShau/pytgcalls.git",
     "pyfiglet==1.0.4",
     "pykeyboard2==0.1.6",
     "pymongo==4.16.0",
