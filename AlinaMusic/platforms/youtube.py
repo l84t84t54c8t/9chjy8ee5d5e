@@ -10,77 +10,20 @@
 import asyncio
 import os
 import re
-from pathlib import Path
-from typing import Union, Optional
 
 from async_lru import alru_cache
 from py_yt import VideosSearch
-from pyrogram.errors import FloodWait
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
 from yt_dlp import YoutubeDL
 
 import config
-from AlinaMusic.logging import LOGGER
-from AlinaMusic.platforms._httpx import HttpxClient
-from AlinaMusic.utils.database import is_on_off
-from AlinaMusic.utils.decorators import asyncify
-from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
-from config import API_URL, API_KEY, cookies
+from config import cookies
+from YukkiMusic.utils.database import is_on_off
+from YukkiMusic.utils.decorators import asyncify
+from YukkiMusic.utils.formatters import seconds_to_min, time_to_seconds
 
 NOTHING = {"cookies_dead": None}
-
-
-class YouTubeUtils:
-    @staticmethod
-    async def download_with_api(
-        video_id: str, is_video: bool = False
-    ) -> Optional[Path]:
-        """
-        Download audio using the API.
-        """
-        if API_URL is None or API_KEY is None:
-            return None
-        if video_id is None:
-            LOGGER(__name__).warning("Video ID is None")
-            return None
-
-        from AlinaMusic import app
-
-        video_url = f"https://www.youtube.com/watch?v={video_id}"
-
-        if re.match("^https?://", video_id):
-            video_url = video_id
-            
-        get_track = await HttpxClient().make_request(
-            f"{API_URL}/track?url={video_url}&video={is_video}"
-        )
-        if not get_track:
-            LOGGER(__name__).error(f"Response from API is empty")
-            return None
-
-        cdn_url = get_track.get("cdnurl")
-        if not cdn_url:
-            LOGGER(__name__).error("CDN URL not found in response")
-            return None
-
-        if not re.match(r"https:\/\/t\.me\/([a-zA-Z0-9_]{5,})\/(\d+)", cdn_url):
-            dl = await HttpxClient().download_file(cdn_url)
-            return dl.file_path if dl.success else None
-
-        try:
-            msg = await app.get_messages(message_ids=cdn_url)
-            if not msg:
-                LOGGER(__name__).error("Message not found in pyrogram channel")
-                return None
-            path = await msg.download()
-            return path
-        except FloodWait as e:
-            await asyncio.sleep(e.value + 1)
-            return await YouTubeUtils.download_with_api(video_id)
-        except Exception as e:
-            LOGGER(__name__).error(f"Error getting message from pyrogram channel: {e}")
-            return None
 
 
 async def shell_cmd(cmd):
@@ -200,9 +143,6 @@ class YouTube:
         return thumbnail
 
     async def video(self, link: str, videoid: bool | str = None):
-        if dl := await YouTubeUtils.download_with_api(link, True):
-            return True, str(dl)
-
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -379,7 +319,7 @@ class YouTube:
         @asyncify
         def audio_dl():
             ydl_optssx = {
-                "format": "bestaudio[ext=m4a]/bestaudio[ext=mp4]/bestaudio[ext=webm]/bestaudio/best",
+                "format": "bestaudio[ext=m4a]/bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "geo_bypass": True,
                 "noplaylist": True,
@@ -401,7 +341,7 @@ class YouTube:
         @asyncify
         def video_dl():
             ydl_optssx = {
-                "format": "bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/best[ext=mp4][height<=1080]",
+                "format": "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "geo_bypass": True,
                 "noplaylist": True,
@@ -469,24 +409,16 @@ class YouTube:
                 return file_path
 
         if songvideo:
-            if dl := await YouTubeUtils.download_with_api(link, True):
-                return str(dl), True
             return await song_video_dl()
 
         elif songaudio:
-            if dl := await YouTubeUtils.download_with_api(link):
-                return str(dl), True
             return await song_audio_dl()
 
         elif video:
-
             if await is_on_off(config.YTDOWNLOADER):
                 direct = True
                 downloaded_file = await video_dl()
             else:
-                if dl := await YouTubeUtils.download_with_api(link, True):
-                    return str(dl), direct
-
                 command = [
                     "yt-dlp",
                     f"--cookies",
@@ -511,11 +443,7 @@ class YouTube:
                     downloaded_file = await video_dl()
                     direct = True
         else:
-
             direct = True
-            if dl := await YouTubeUtils.download_with_api(link):
-                return str(dl), direct
-
             downloaded_file = await audio_dl()
 
         return downloaded_file, direct
