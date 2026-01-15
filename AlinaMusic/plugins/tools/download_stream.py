@@ -8,7 +8,7 @@ from youtubesearchpython import SearchVideos
 from youtubesearchpython.__future__ import VideosSearch
 from yt_dlp import YoutubeDL
 from config import cookies
-from AlinaMusic.platforms.youtube import YouTubeUtils  # <-- API downloader
+# from AlinaMusic.platforms.youtube import YouTubeUtils  # <-- API downloader
 
 user_last_CallbackQuery_time = {}
 SPAM_WINDOW_SECONDS = 30
@@ -56,7 +56,7 @@ async def download_video(client, CallbackQuery):
     thumb_path = wget.download(thumb_url)
 
     # 1️⃣ Try API downloader
-    file_path = await YouTubeUtils.download_with_api(info["id"], is_video=True)
+    # file_path = await YouTubeUtils.download_with_api(info["id"], is_video=True)
 
     # 2️⃣ Fallback to yt-dlp
     if not file_path:
@@ -148,7 +148,7 @@ async def download_audio(client, CallbackQuery):
     thumb_path = wget.download(thumb_url)
 
     # 1️⃣ Try API download
-    file_path = await YouTubeUtils.download_with_api(vid_id, is_video=False)
+    # file_path = await YouTubeUtils.download_with_api(vid_id, is_video=False)
 
     # 2️⃣ Fallback yt-dlp
     if not file_path:
