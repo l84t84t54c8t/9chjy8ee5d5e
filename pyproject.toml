@@ -60,6 +60,7 @@ dependencies = [
     "pytz==2025.2",
     "psutil==7.2.1",
     "pydub==0.25.1",
+    "pydantic==2.12.5",
     "python-dotenv==1.2.1",
     "python-arq",
     "pyyaml==6.0.3",
