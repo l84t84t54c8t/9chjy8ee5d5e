@@ -21,6 +21,7 @@ import config
 
 from .fallen_api import FallenApi
 
+from AlinaMusic.logging import LOGGER
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.decorators import asyncify
 from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
