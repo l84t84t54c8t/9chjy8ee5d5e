@@ -18,10 +18,14 @@ from pyrogram.types import Message
 from yt_dlp import YoutubeDL
 
 import config
+
+from .fallen_api import FallenApi
+
+from AlinaMusic.utils.database import is_on_off
+from AlinaMusic.utils.decorators import asyncify
+from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
+
 from config import cookies
-from YukkiMusic.utils.database import is_on_off
-from YukkiMusic.utils.decorators import asyncify
-from YukkiMusic.utils.formatters import seconds_to_min, time_to_seconds
 
 NOTHING = {"cookies_dead": None}
 
@@ -44,6 +48,7 @@ async def shell_cmd(cmd):
 class YouTube:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
+        self.fallen = FallenApi()
         self.regex = r"(?:youtube\.com|youtu\.be)"
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
@@ -316,6 +321,15 @@ class YouTube:
         if videoid:
             link = self.base + link
 
+        # 🔹 Try Fallen API first for audio-only (non-video) requests
+        if not video and config.API_KEY and config.API_URL:
+            LOGGER(__name__).info(f"[API] Attempting download via Fallen API for: {link}")
+            if file_path := await self.fallen.download_track(link):
+                LOGGER(__name__).info(f"[API] Successfully downloaded via API: {file_path}")
+                return file_path, True  # direct = True since it's a local file
+
+        # 🔸 Fall back to yt-dlp if API not used or failed
+
         @asyncify
         def audio_dl():
             ydl_optssx = {
@@ -329,9 +343,8 @@ class YouTube:
                 "cookiefile": f"{cookies()}",
                 "prefer_ffmpeg": True,
             }
-
             with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, False)
+                info = x.extract_info(link, download=False)
                 xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
                 if os.path.exists(xyz):
                     return xyz
@@ -351,9 +364,8 @@ class YouTube:
                 "prefer_ffmpeg": True,
                 "cookiefile": f"{cookies()}",
             }
-
             with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, False)
+                info = x.extract_info(link, download=False)
                 xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
                 if os.path.exists(xyz):
                     return xyz
@@ -374,12 +386,11 @@ class YouTube:
                 "merge_output_format": "mp4",
                 "cookiefile": f"{cookies()}",
             }
-
             with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link)
+                x.download([link])
+                info = x.extract_info(link, download=False)
                 filename = f"{info['id']}_{format_id}.mp4"
-                file_path = os.path.join("downloads", filename)
-                return file_path
+                return os.path.join("downloads", filename)
 
         @asyncify
         def song_audio_dl():
@@ -401,49 +412,42 @@ class YouTube:
                 ],
                 "cookiefile": f"{cookies()}",
             }
-
             with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link)
+                x.download([link])
+                info = x.extract_info(link, download=False)
                 filename = f"{info['id']}_{format_id}.mp3"
-                file_path = os.path.join("downloads", filename)
-                return file_path
+                return os.path.join("downloads", filename)
 
         if songvideo:
-            return await song_video_dl()
+            return await song_video_dl(), True
 
         elif songaudio:
-            return await song_audio_dl()
+            return await song_audio_dl(), True
 
         elif video:
             if await is_on_off(config.YTDOWNLOADER):
-                direct = True
                 downloaded_file = await video_dl()
+                direct = True
             else:
                 command = [
                     "yt-dlp",
-                    f"--cookies",
-                    cookies(),
-                    "-g",
-                    "-f",
-                    "best",
-                    link,
+                    "--cookies", cookies(),
+                    "-g", "-f", "best", link,
                 ]
-
                 proc = await asyncio.create_subprocess_exec(
                     *command,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
                 )
                 stdout, stderr = await proc.communicate()
-
                 if stdout:
                     downloaded_file = stdout.decode().split("\n")[0]
-                    direct = None
+                    direct = False  # streaming URL
                 else:
                     downloaded_file = await video_dl()
                     direct = True
         else:
-            direct = True
             downloaded_file = await audio_dl()
+            direct = True
 
         return downloaded_file, direct
