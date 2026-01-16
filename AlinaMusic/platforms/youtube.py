@@ -336,7 +336,6 @@ class YouTube:
             ydl_opts = {
                 "format": "bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
-
                 "geo_bypass": True,
                 "noplaylist": True,
                 "nocheckcertificate": True,
@@ -344,16 +343,14 @@ class YouTube:
                 "no_warnings": True,
                 "cookiefile": f"{cookies()}",
                 "prefer_ffmpeg": True,
-
                 "postprocessors": [
                     {
-                         "key": "FFmpegExtractAudio",
-                         "preferredcodec": "mp3",
-                         "preferredquality": "320",
+                        "key": "FFmpegExtractAudio",
+                        "preferredcodec": "mp3",
+                        "preferredquality": "320",
                     }
-               ],
+                ],
            }
-
            with YoutubeDL(ydl_opts) as ydl:
                info = ydl.extract_info(link, download=True)
 
