@@ -376,13 +376,6 @@ class YouTube:
                 "quiet": True,
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
-                "postprocessors": [
-                    {
-                         "key": "FFmpegExtractAudio",
-                         "preferredcodec": "mp3",
-                         "preferredquality": "320",
-                    }
-                ],
                 "cookiefile": f"{cookies()}",
             }
             with YoutubeDL(ydl_optssx) as x:
