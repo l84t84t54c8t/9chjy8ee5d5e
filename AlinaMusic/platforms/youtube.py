@@ -350,17 +350,17 @@ class YouTube:
                         "preferredquality": "320",
                     }
                 ],
-           }
-           with YoutubeDL(ydl_opts) as ydl:
-               info = ydl.extract_info(link, download=True)
+            }
+            with YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(link, download=True)
 
-               filename = ydl.prepare_filename(info)
-               filename = os.path.splitext(filename)[0] + ".mp3"
+                filename = ydl.prepare_filename(info)
+                filename = os.path.splitext(filename)[0] + ".mp3"
 
-               if not os.path.exists(filename):
-                   raise FileNotFoundError("Audio download failed")
+                if not os.path.exists(filename):
+                    raise FileNotFoundError("Audio download failed")
 
-               return filename
+                return filename
 
         @asyncify
         def video_dl():
