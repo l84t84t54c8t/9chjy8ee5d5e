@@ -349,7 +349,7 @@ class YouTube:
                     {
                          "key": "FFmpegExtractAudio",
                          "preferredcodec": "mp3",
-                         "preferredquality": "360",
+                         "preferredquality": "320",
                     }
                ],
            }
