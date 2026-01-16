@@ -333,9 +333,10 @@ class YouTube:
 
         @asyncify
         def audio_dl():
-            ydl_optssx = {
-                "format": "bestaudio[ext=webm][acodec=opus]",
+            ydl_opts = {
+                "format": "bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
+
                 "geo_bypass": True,
                 "noplaylist": True,
                 "nocheckcertificate": True,
@@ -343,14 +344,26 @@ class YouTube:
                 "no_warnings": True,
                 "cookiefile": f"{cookies()}",
                 "prefer_ffmpeg": True,
-            }
-            with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, download=False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-                if os.path.exists(xyz):
-                    return xyz
-                x.download([link])
-                return xyz
+
+                "postprocessors": [
+                    {
+                         "key": "FFmpegExtractAudio",
+                         "preferredcodec": "mp3",
+                         "preferredquality": "360",
+                    }
+               ],
+           }
+
+           with YoutubeDL(ydl_opts) as ydl:
+               info = ydl.extract_info(link, download=True)
+
+               filename = ydl.prepare_filename(info)
+               filename = os.path.splitext(filename)[0] + ".mp3"
+
+               if not os.path.exists(filename):
+                   raise FileNotFoundError("Audio download failed")
+
+               return filename
 
         @asyncify
         def video_dl():
@@ -363,6 +376,13 @@ class YouTube:
                 "quiet": True,
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
+                "postprocessors": [
+                    {
+                         "key": "FFmpegExtractAudio",
+                         "preferredcodec": "mp3",
+                         "preferredquality": "320",
+                    }
+                ],
                 "cookiefile": f"{cookies()}",
             }
             with YoutubeDL(ydl_optssx) as x:
@@ -408,7 +428,7 @@ class YouTube:
                     {
                         "key": "FFmpegExtractAudio",
                         "preferredcodec": "mp3",
-                        "preferredquality": "192",
+                        "preferredquality": "320",
                     }
                 ],
                 "cookiefile": f"{cookies()}",
