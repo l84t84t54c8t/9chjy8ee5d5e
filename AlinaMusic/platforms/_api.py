@@ -2,12 +2,11 @@ import asyncio
 import os
 import re
 import uuid
-
 import aiohttp
 import urllib.parse
-from pydantic import BaseModel
 from typing import Dict, Optional
 from pathlib import Path
+from dataclasses import dataclass
 
 from pyrogram import errors
 
@@ -17,11 +16,22 @@ from AlinaMusic import app
 from AlinaMusic.logging import LOGGER
 
 
-class MusicTrack(BaseModel):
+@dataclass
+class MusicTrack:
     cdnurl: str
     url: str
     id: str
     key: Optional[str] = None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "MusicTrack":
+        return cls(
+            cdnurl=data.get("cdnurl", ""),
+            url=data.get("url", ""),
+            id=data.get("id", ""),
+            key=data.get("key"),
+        )
+
 
 class FallenApi:
     def __init__(self, retries: int = 3, timeout: int = 15):
@@ -46,11 +56,12 @@ class FallenApi:
                 async with aiohttp.ClientSession(timeout=self.timeout) as session:
                     async with session.get(endpoint, headers=self._get_headers()) as resp:
                         data = await resp.json(content_type=None)
-                        if resp.status == 200:
-                            return MusicTrack(**data)
 
-                        error_msg = data.get("error") or data.get("message")
-                        status = data.get("status", resp.status)
+                        if resp.status == 200 and isinstance(data, dict):
+                            return MusicTrack.from_dict(data)
+
+                        error_msg = data.get("message") if isinstance(data, dict) else None
+                        status = data.get("status", resp.status) if isinstance(data, dict) else resp.status
                         LOGGER(__name__).warning(f"[API ERROR] {error_msg or 'Unexpected error'} (status {status})")
                         return None
 
@@ -77,13 +88,13 @@ class FallenApi:
 
                         cd = resp.headers.get("Content-Disposition")
                         if cd:
-                            match = re.findall('filename="?([^";]+)"?', cd)
+                            match = re.findall(r'filename="?([^";]+)"?', cd)
                             filename = match[0] if match else None
                         else:
                             filename = None
 
                         if not filename:
-                            filename = os.path.basename(cdn_url.split("?")[0]) or f"{uuid.uuid4()[:8]}.mp3"
+                            filename = os.path.basename(cdn_url.split("?")[0]) or f"{uuid.uuid4().hex[:8]}.mp3"
 
                         save_path = self.download_dir / filename
 
