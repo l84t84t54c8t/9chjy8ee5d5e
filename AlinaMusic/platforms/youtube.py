@@ -19,7 +19,7 @@ from yt_dlp import YoutubeDL
 
 import config
 
-from .fallen_api import FallenApi
+from ._api import FallenApi
 
 from AlinaMusic.logging import LOGGER
 from AlinaMusic.utils.database import is_on_off
