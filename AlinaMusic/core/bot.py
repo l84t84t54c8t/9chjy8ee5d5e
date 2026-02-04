@@ -274,11 +274,15 @@ class AlinaBot(Client):
                     mod = self.load_plugin(file_path, base_dir, utils)
                     yield mod
 
-    async def run_shell_command(self, command: list):
+    async def run_shell_command(self, command: list, env: dict | None = None):
+        command_env = os.environ.copy()
+        if env:
+            command_env.update(env)
         process = await asyncio.create_subprocess_exec(
             *command,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            env=command_env,
         )
 
         stdout, stderr = await process.communicate()
