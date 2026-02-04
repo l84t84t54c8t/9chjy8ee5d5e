@@ -49,22 +49,30 @@ async def init():
                 HELPABLE[mod.__MODULE__.lower()] = mod
 
     if config.EXTRA_PLUGINS:
-        if os.path.exists("xtraplugins"):
-            result = await app.run_shell_command(["git", "-C", "xtraplugins", "pull"])
-            if result["returncode"] != 0:
-                logger.error(
-                    f"Error pulling updates for extra plugins: {result['stderr']}"
+        extra_plugins_dir = "xtraplugins"
+        if os.path.exists(extra_plugins_dir):
+            git_dir = os.path.join(extra_plugins_dir, ".git")
+            if os.path.exists(git_dir):
+                result = await app.run_shell_command(
+                    ["git", "-C", extra_plugins_dir, "pull"]
                 )
-                exit()
+                if result["returncode"] != 0:
+                    logger.warning(
+                        "Unable to pull extra plugins updates. "
+                        "Continuing with local xtraplugins folder."
+                    )
         else:
             result = await app.run_shell_command(
-                ["git", "clone", config.EXTRA_PLUGINS_REPO, "xtraplugins"]
+                ["git", "clone", config.EXTRA_PLUGINS_REPO, extra_plugins_dir]
             )
             if result["returncode"] != 0:
-                logger.error(f"Error cloning extra plugins: {result['stderr']}")
-                exit()
+                logger.warning(
+                    "Unable to clone extra plugins repo. "
+                    "Continuing with local xtraplugins folder."
+                )
+                os.makedirs(extra_plugins_dir, exist_ok=True)
 
-        req = os.path.join("xtraplugins", "requirements.txt")
+        req = os.path.join(extra_plugins_dir, "requirements.txt")
         if os.path.exists(req):
             result = await app.run_shell_command(
                 ["uv", "pip", "install", "--system", "-r", req]
@@ -72,7 +80,7 @@ async def init():
             if result["returncode"] != 0:
                 logger.error(f"Error installing requirements: {result['stderr']}")
 
-        for mod in app.load_plugins_from("xtraplugins"):
+        for mod in app.load_plugins_from(extra_plugins_dir):
             if mod and hasattr(mod, "__MODULE__") and mod.__MODULE__:
                 if hasattr(mod, "__HELP__") and mod.__HELP__:
                     HELPABLE[mod.__MODULE__.lower()] = mod
