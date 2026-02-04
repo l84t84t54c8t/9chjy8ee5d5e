@@ -54,7 +54,8 @@ async def init():
             git_dir = os.path.join(extra_plugins_dir, ".git")
             if os.path.exists(git_dir):
                 result = await app.run_shell_command(
-                    ["git", "-C", extra_plugins_dir, "pull"]
+                    ["git", "-C", extra_plugins_dir, "pull"],
+                    env={"GIT_TERMINAL_PROMPT": "0"},
                 )
                 if result["returncode"] != 0:
                     logger.warning(
@@ -63,7 +64,8 @@ async def init():
                     )
         else:
             result = await app.run_shell_command(
-                ["git", "clone", config.EXTRA_PLUGINS_REPO, extra_plugins_dir]
+                ["git", "clone", config.EXTRA_PLUGINS_REPO, extra_plugins_dir],
+                env={"GIT_TERMINAL_PROMPT": "0"},
             )
             if result["returncode"] != 0:
                 logger.warning(
