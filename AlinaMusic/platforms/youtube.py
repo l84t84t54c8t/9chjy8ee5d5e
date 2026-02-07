@@ -75,12 +75,12 @@ class YouTube:
         if not self.cookies:
             if not self.warned:
                 self.warned = True
-                logger.warning("Cookies are missing; downloads might fail.")
+                LOGGER(__name__).warning("Cookies are missing; downloads might fail.")
             return None
         return random.choice(self.cookies)
 
     async def save_cookies(self, urls: list[str]) -> None:
-        logger.info("Saving cookies from urls...")
+        LOGGER(__name__).info("Saving cookies from urls...")
         async with aiohttp.ClientSession() as session:
             for url in urls:
                 name = url.split("/")[-1]
@@ -89,7 +89,7 @@ class YouTube:
                     resp.raise_for_status()
                     with open(f"{self.cookie_dir}/{name}.txt", "wb") as fw:
                         fw.write(await resp.read())
-        logger.info(f"Cookies saved in {self.cookie_dir}.")
+        LOGGER(__name__).info(f"Cookies saved in {self.cookie_dir}.")
 
     @asyncify
     def url(self, message_1: Message) -> str | None:
