@@ -15,6 +15,7 @@ from pytgcalls.exceptions import NoActiveGroupCall
 import config
 from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients, aiohttpsession
 from AlinaMusic.core.call import Alina
+from AlinaMusic.platforms import youtube
 from AlinaMusic.misc import sudo
 from AlinaMusic.utils.database import get_banned_users, get_gbanned
 from config import BANNED_USERS
@@ -107,7 +108,10 @@ async def init():
     await app.stop()
     await userbot.stop()
     await Alina.stop()
-    
+
+    if config.COOKIES_URL:
+        await youtube.save_cookies(config.COOKIES_URL)
+        
     # ✅ Properly close aiohttp session to prevent memory leaks
     if aiohttpsession and not aiohttpsession.closed:
         try:
