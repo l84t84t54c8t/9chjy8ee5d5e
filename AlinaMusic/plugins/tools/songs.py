@@ -27,7 +27,6 @@ from config import (
     BANNED_USERS,
     SONG_DOWNLOAD_DURATION,
     SONG_DOWNLOAD_DURATION_LIMIT,
-    cookies,
 )
 from strings import command
 from AlinaMusic import app
@@ -283,7 +282,7 @@ async def song_download_cb(client, query, _):
 
     yturl = f"https://www.youtube.com/watch?v={vidid}"
 
-    with yt_dlp.YoutubeDL({"quiet": True, "cookiefile": f"{cookies()}"}) as ytdl:
+    with yt_dlp.YoutubeDL({"quiet": True) as ytdl:
         x = ytdl.extract_info(yturl, download=False)
 
     title = (x["title"]).title()
