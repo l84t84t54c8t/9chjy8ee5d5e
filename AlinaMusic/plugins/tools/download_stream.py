@@ -7,7 +7,6 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from youtubesearchpython import SearchVideos
 from youtubesearchpython.__future__ import VideosSearch
 from yt_dlp import YoutubeDL
-from config import cookies
 # from AlinaMusic.platforms.youtube import YouTubeUtils  # <-- API downloader
 
 user_last_CallbackQuery_time = {}
@@ -65,7 +64,7 @@ async def download_video(client, CallbackQuery):
             "addmetadata": True,
             "key": "FFmpegMetadata",
             "prefer_ffmpeg": True,
-            "cookiefile": cookies(),
+            # "cookiefile": cookies(),
             "geo_bypass": True,
             "nocheckcertificate": True,
             "postprocessors": [{"key": "FFmpegVideoConvertor", "preferedformat": "mp4"}],
@@ -157,7 +156,7 @@ async def download_audio(client, CallbackQuery):
             "addmetadata": True,
             "key": "FFmpegMetadata",
             "prefer_ffmpeg": True,
-            "cookiefile": cookies(),
+            # "cookiefile": cookies(),
             "geo_bypass": True,
             "nocheckcertificate": True,
             "outtmpl": f"downloads/{vid_id}.mp3",
