@@ -184,13 +184,13 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.2" },
-    { name = "g4f", specifier = "==7.0.1" },
+    { name = "g4f", specifier = "==7.0.7" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.46" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
     { name = "googletrans", specifier = "==4.0.2" },
     { name = "gtts", specifier = "==2.5.4" },
-    { name = "gunicorn", specifier = "==25.0.2" },
+    { name = "gunicorn", specifier = "==25.0.3" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.18" },
     { name = "lyricsgenius", specifier = "==3.7.5" },
@@ -646,7 +646,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "7.0.1"
+version = "7.0.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -655,9 +655,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/04/74/b9f38b2a12b28e0377a017dd74180b76d60389b4e97a486ea957aa2f7646/g4f-7.0.1.tar.gz", hash = "sha256:7bda00581bf69b9e8534520949506c4351c4516fe177602376f51697a5079d41", size = 454550, upload-time = "2026-02-06T11:28:48.951Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7c/10/47a78f5dd5e1993c56889633a0272ba442130cc44687b08961412eecaf0c/g4f-7.0.7.tar.gz", hash = "sha256:4ef84e5690c3f4a405062da7248a3ffc646797e0c26b86cf51980259cd12a99a", size = 454567, upload-time = "2026-02-08T02:19:23.205Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f1/0e/76f2368e82ace6e1807cb7a7b2a6d18a2f1ebcd924dc2c64dc8a12e275de/g4f-7.0.1-py3-none-any.whl", hash = "sha256:f557bcf7380959b7f8ff08ecaaefcbe93a358b32fdd1b9654a71bf6d704ae26f", size = 544690, upload-time = "2026-02-06T11:28:46.684Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/4c/b4f7b7c2585cdb00dda190ed4a16d1dc43d1310c17b529c83430143a7059/g4f-7.0.7-py3-none-any.whl", hash = "sha256:bd3e29186e4c02a8f74029b1ccf28bf51bcb4386c3852a34fdfe1aaccb976422", size = 544800, upload-time = "2026-02-08T02:19:21.209Z" },
 ]
 
 [[package]]
@@ -745,14 +745,14 @@ wheels = [
 
 [[package]]
 name = "gunicorn"
-version = "25.0.2"
+version = "25.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b7/1d/c8e2efc43a720af04832c88f26d10ee58397269769d646bbe0d5ed93174f/gunicorn-25.0.2.tar.gz", hash = "sha256:8e44f2f7cf791de60c84ce119221c26121fd2ffcb27badfbced5a1c919d35d67", size = 9701969, upload-time = "2026-02-06T13:21:40.436Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/e5/e1d2225d2b75fe4988821715d2c526fdf7b39f4a7260aa7e2bb4b25ec65c/gunicorn-25.0.3.tar.gz", hash = "sha256:b53a7fff1a07b825b962af320554de44ae77a26abfa373711ff3f83d57d3506d", size = 9702357, upload-time = "2026-02-07T16:53:52.72Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/59/90/37e392c44be75fb674f7e0161eef42dd890eb9e6883430d9468e061570b9/gunicorn-25.0.2-py3-none-any.whl", hash = "sha256:288c002141d73ec8d05fdbb7c8453e3d01d3209d8ff6ad425df0ae1430153ca2", size = 171712, upload-time = "2026-02-06T13:21:34.543Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/84/117f39896ded517149be72d16c02252885690e9b0d1b84281944928f61aa/gunicorn-25.0.3-py3-none-any.whl", hash = "sha256:aca364c096c81ca11acd4cede0aaeea91ba76ca74e2c0d7f879154db9d890f35", size = 171728, upload-time = "2026-02-07T16:53:49.546Z" },
 ]
 
 [[package]]
