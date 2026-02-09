@@ -242,12 +242,13 @@ class YouTube:
 
     @asyncify
     def _track(self, q):
+        cookie = self.get_cookies()
         options = {
             "format": "best",
             "noplaylist": True,
             "quiet": True,
             "extract_flat": "in_playlist",
-            "cookiefile": f"{cookies()}",
+            "cookiefile": cookie,
         }
         with YoutubeDL(options) as ydl:
             info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
