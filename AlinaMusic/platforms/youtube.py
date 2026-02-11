@@ -84,7 +84,7 @@ class YouTube:
         opts = {
             "quiet": True,
             "no_warnings": True,
-            "ignore_no_formats_error": True,
+        "ignore_no_formats_error": True,
             "noplaylist": True,
             "geo_bypass": True,
             "nocheckcertificate": True,
@@ -411,10 +411,43 @@ class YouTube:
             })
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link, download=False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+
+                # yt-dlp may not set info['ext'] when download=False depending on
+                # extractor responses / format selection. Build a safe filepath.
+                def _pick_ext(i: dict) -> str:
+                    return (
+                        i.get("ext")
+                        or (i.get("requested_downloads") or [{}])[0].get("ext")
+                        or (i.get("requested_formats") or [{}])[0].get("ext")
+                        or (i.get("formats") or [{}])[0].get("ext")
+                        or "mp4"
+                    )
+
+                vid = info.get("id", "unknown")
+                ext = _pick_ext(info)
+
+                # Try yt-dlp's own filename resolver first
+                try:
+                    xyz = x.prepare_filename(info)
+                except Exception:
+                    xyz = os.path.join("downloads", f"{vid}.{ext}")
+
                 if os.path.exists(xyz):
                     return xyz
+
+                # Download now
                 x.download([link])
+
+                # After download, confirm file exists; otherwise try to locate it by ID
+                if os.path.exists(xyz):
+                    return xyz
+
+                candidates = glob.glob(os.path.join("downloads", f"{vid}.*"))
+                if candidates:
+                    # Return the newest match
+                    candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+                    return candidates[0]
+
                 return xyz
 
         @asyncify
