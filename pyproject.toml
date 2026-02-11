@@ -78,6 +78,7 @@ dependencies = [
     "telegraph==2.2.0",
     "pytgcrypto==1.2.12",
     "uuid==1.30",
+    "urllib3==2.6.3",
     "uvloop==0.22.1",
     "wget==3.2",
     "yt-dlp==2026.2.4",
