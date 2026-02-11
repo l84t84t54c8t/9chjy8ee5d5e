@@ -377,7 +377,7 @@ class YouTube:
             cookie = self.get_cookies()
             ydl_opts = self._ytdlp_common_opts(cookie)
             ydl_opts.update({
-                "format": "bestaudio/best",
+                "format": "bestaudio[acodec=opus]/bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "prefer_ffmpeg": True,
                 "postprocessors": [
