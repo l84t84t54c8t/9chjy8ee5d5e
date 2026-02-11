@@ -84,7 +84,7 @@ class YouTube:
         opts = {
             "quiet": True,
             "no_warnings": True,
-        "ignore_no_formats_error": True,
+            "ignore_no_formats_error": True,
             "noplaylist": True,
             "geo_bypass": True,
             "nocheckcertificate": True,
