@@ -84,6 +84,7 @@ class YouTube:
         opts = {
             "quiet": True,
             "no_warnings": True,
+        "ignore_no_formats_error": True,
             "noplaylist": True,
             "geo_bypass": True,
             "nocheckcertificate": True,
@@ -377,7 +378,7 @@ class YouTube:
             cookie = self.get_cookies()
             ydl_opts = self._ytdlp_common_opts(cookie)
             ydl_opts.update({
-                "format": "bestaudio[acodec=opus]/bestaudio/best",
+                "format": "bestaudio[acodec=opus]/bestaudio[ext=webm]/bestaudio[ext=m4a]/bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "prefer_ffmpeg": True,
                 "postprocessors": [
