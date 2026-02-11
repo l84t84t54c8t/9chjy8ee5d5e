@@ -79,6 +79,25 @@ class YouTube:
             return None
         return random.choice(self.cookies)
 
+    def _ytdlp_common_opts(self, cookie: str | None):
+        """Common yt-dlp/YoutubeDL options (optimized for VPS/datacenter IPs)."""
+        opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "geo_bypass": True,
+            "nocheckcertificate": True,
+            # IMPORTANT for datacenter VPS IPs: use android client
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["android"],
+                }
+            },
+        }
+        if cookie:
+            opts["cookiefile"] = cookie
+        return opts
+
     async def save_cookies(self, urls: list[str]) -> None:
         LOGGER(__name__).info("Saving cookies from urls...")
         async with aiohttp.ClientSession() as session:
@@ -172,15 +191,21 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
+
+        cookie = self.get_cookies()
+
         cmd = [
             "yt-dlp",
-            f"--cookies",
-            cookies(),
             "-g",
             "-f",
             "best[height<=?720][width<=?1280]",
-            f"{link}",
+            "--extractor-args",
+            "youtube:player_client=android",
         ]
+        if cookie:
+            cmd += ["--cookies", cookie]
+        cmd.append(f"{link}")
+
         proc = await asyncio.create_subprocess_exec(
             *cmd,
             stdout=asyncio.subprocess.PIPE,
@@ -189,8 +214,8 @@ class YouTube:
         stdout, stderr = await proc.communicate()
         if stdout:
             return 1, stdout.decode().split("\n")[0]
-        else:
-            return 0, stderr.decode()
+        return 0, stderr.decode()
+
 
     @alru_cache(maxsize=None)
     async def playlist(self, link, limit, videoid: bool | str = None):
@@ -243,13 +268,11 @@ class YouTube:
     @asyncify
     def _track(self, q):
         cookie = self.get_cookies()
-        options = {
+        options = self._ytdlp_common_opts(cookie)
+        options.update({
             "format": "best",
-            "noplaylist": True,
-            "quiet": True,
             "extract_flat": "in_playlist",
-            "cookiefile": cookie,
-        }
+        })
         with YoutubeDL(options) as ydl:
             info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
             details = info_dict.get("entries")[0]
@@ -274,11 +297,9 @@ class YouTube:
         if "&" in link:
             link = link.split("&")[0]
 
-        ytdl_opts = {
-            "quiet": True,
-            "cookiefile": f"{cookies()}",
-        }
+        cookie = self.get_cookies()
 
+        ytdl_opts = self._ytdlp_common_opts(cookie)
         ydl = YoutubeDL(ytdl_opts)
         with ydl:
             formats_available = []
@@ -354,15 +375,10 @@ class YouTube:
         @asyncify
         def audio_dl():
             cookie = self.get_cookies()
-            ydl_opts = {
+            ydl_opts = self._ytdlp_common_opts(cookie)
+            ydl_opts.update({
                 "format": "bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
-                "geo_bypass": True,
-                "noplaylist": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
-                "cookiefile": cookie,
                 "prefer_ffmpeg": True,
                 "postprocessors": [
                     {
@@ -371,7 +387,7 @@ class YouTube:
                         "preferredquality": "320",
                     }
                 ],
-            }
+            })
             with YoutubeDL(ydl_opts) as ydl:
                 info = ydl.extract_info(link, download=True)
 
@@ -386,17 +402,12 @@ class YouTube:
         @asyncify
         def video_dl():
             cookie = self.get_cookies()
-            ydl_optssx = {
+            ydl_optssx = self._ytdlp_common_opts(cookie)
+            ydl_optssx.update({
                 "format": "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio)",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
-                "geo_bypass": True,
-                "noplaylist": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
                 "prefer_ffmpeg": True,
-                "cookiefile": cookie,
-            }
+            })
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link, download=False)
                 xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
@@ -408,18 +419,13 @@ class YouTube:
         @asyncify
         def song_video_dl():
             cookie = self.get_cookies()
-            ydl_optssx = {
+            ydl_optssx = self._ytdlp_common_opts(cookie)
+            ydl_optssx.update({
                 "format": f"{format_id}+140",
                 "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
-                "geo_bypass": True,
-                "noplaylist": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "merge_output_format": "mp4",
-                "cookiefile": cookie,
-            }
+            })
             with YoutubeDL(ydl_optssx) as x:
                 x.download([link])
                 info = x.extract_info(link, download=False)
@@ -429,14 +435,10 @@ class YouTube:
         @asyncify
         def song_audio_dl():
             cookie = self.get_cookies()
-            ydl_optssx = {
+            ydl_optssx = self._ytdlp_common_opts(cookie)
+            ydl_optssx.update({
                 "format": format_id,
                 "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
-                "geo_bypass": True,
-                "noplaylist": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "postprocessors": [
                     {
@@ -445,8 +447,7 @@ class YouTube:
                         "preferredquality": "320",
                     }
                 ],
-                "cookiefile": cookie,
-            }
+            })
             with YoutubeDL(ydl_optssx) as x:
                 x.download([link])
                 info = x.extract_info(link, download=False)
@@ -464,11 +465,18 @@ class YouTube:
                 downloaded_file = await video_dl()
                 direct = True
             else:
+                cookie = self.get_cookies()
                 command = [
                     "yt-dlp",
-                    "--cookies", cookie,
-                    "-g", "-f", "best", link,
+                    "-g",
+                    "-f",
+                    "best",
+                    "--extractor-args",
+                    "youtube:player_client=android",
                 ]
+                if cookie:
+                    command += ["--cookies", cookie]
+                command.append(link)
                 proc = await asyncio.create_subprocess_exec(
                     *command,
                     stdout=asyncio.subprocess.PIPE,
