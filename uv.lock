@@ -185,13 +185,13 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.2" },
-    { name = "g4f", specifier = "==7.0.7" },
+    { name = "g4f", specifier = "==7.1.2" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.46" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
     { name = "googletrans", specifier = "==4.0.2" },
     { name = "gtts", specifier = "==2.5.4" },
-    { name = "gunicorn", specifier = "==25.0.3" },
+    { name = "gunicorn", specifier = "==25.1.0" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.18" },
     { name = "lyricsgenius", specifier = "==3.7.5" },
@@ -199,7 +199,7 @@ requires-dist = [
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "nekos-py", specifier = "==1.1.0" },
     { name = "ntgcalls", specifier = "==2.1.0" },
-    { name = "phonenumbers", specifier = "==9.0.23" },
+    { name = "phonenumbers", specifier = "==9.0.24" },
     { name = "pillow", specifier = "==12.1.1" },
     { name = "psutil", specifier = "==7.2.2" },
     { name = "py-tgcalls", specifier = "==2.2.11" },
@@ -648,7 +648,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "7.0.7"
+version = "7.1.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -657,9 +657,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/10/47a78f5dd5e1993c56889633a0272ba442130cc44687b08961412eecaf0c/g4f-7.0.7.tar.gz", hash = "sha256:4ef84e5690c3f4a405062da7248a3ffc646797e0c26b86cf51980259cd12a99a", size = 454567, upload-time = "2026-02-08T02:19:23.205Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/ae/f38bdfaa5fc3ea28cfecf8e1fed0b7bf8133be880ef6ed5c49e49542d8c9/g4f-7.1.2.tar.gz", hash = "sha256:9bc297a5a987b0eeedc931f8cd6331a5412aa38acca16943303240d3e51e7a46", size = 464334, upload-time = "2026-02-12T17:44:43.91Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fa/4c/b4f7b7c2585cdb00dda190ed4a16d1dc43d1310c17b529c83430143a7059/g4f-7.0.7-py3-none-any.whl", hash = "sha256:bd3e29186e4c02a8f74029b1ccf28bf51bcb4386c3852a34fdfe1aaccb976422", size = 544800, upload-time = "2026-02-08T02:19:21.209Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/aa/557765043a8510902cbcd740def9cd669d2a894472821552349fe5c22cb3/g4f-7.1.2-py3-none-any.whl", hash = "sha256:39aee026b1c9d158c3b1cc1fff65a0156eb4e6ac2fa78d09510885ba69bcdc3c", size = 557144, upload-time = "2026-02-12T17:44:41.737Z" },
 ]
 
 [[package]]
@@ -747,14 +747,14 @@ wheels = [
 
 [[package]]
 name = "gunicorn"
-version = "25.0.3"
+version = "25.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f3/e5/e1d2225d2b75fe4988821715d2c526fdf7b39f4a7260aa7e2bb4b25ec65c/gunicorn-25.0.3.tar.gz", hash = "sha256:b53a7fff1a07b825b962af320554de44ae77a26abfa373711ff3f83d57d3506d", size = 9702357, upload-time = "2026-02-07T16:53:52.72Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/13/ef67f59f6a7896fdc2c1d62b5665c5219d6b0a9a1784938eb9a28e55e128/gunicorn-25.1.0.tar.gz", hash = "sha256:1426611d959fa77e7de89f8c0f32eed6aa03ee735f98c01efba3e281b1c47616", size = 594377, upload-time = "2026-02-13T11:09:58.989Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/84/117f39896ded517149be72d16c02252885690e9b0d1b84281944928f61aa/gunicorn-25.0.3-py3-none-any.whl", hash = "sha256:aca364c096c81ca11acd4cede0aaeea91ba76ca74e2c0d7f879154db9d890f35", size = 171728, upload-time = "2026-02-07T16:53:49.546Z" },
+    { url = "https://files.pythonhosted.org/packages/da/73/4ad5b1f6a2e21cf1e85afdaad2b7b1a933985e2f5d679147a1953aaa192c/gunicorn-25.1.0-py3-none-any.whl", hash = "sha256:d0b1236ccf27f72cfe14bce7caadf467186f19e865094ca84221424e839b8b8b", size = 197067, upload-time = "2026-02-13T11:09:57.146Z" },
 ]
 
 [[package]]
@@ -1189,11 +1189,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/f6/3d/c939db3a93ba8fa7f
 
 [[package]]
 name = "nest-asyncio2"
-version = "1.7.1"
+version = "1.7.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2d/eb/ecf8bbf9d22a4e8f7be1628336fe0202da7660790053aa28abeb6c15eb14/nest_asyncio2-1.7.1.tar.gz", hash = "sha256:a1fe5bbbd20894dcceb1842322d74992c5834d5ab692af2c4f59a9a4fcf75fe8", size = 13797, upload-time = "2025-11-20T20:46:07.085Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/73/731debf26e27e0a0323d7bda270dc2f634b398e38f040a09da1f4351d0aa/nest_asyncio2-1.7.2.tar.gz", hash = "sha256:1921d70b92cc4612c374928d081552efb59b83d91b2b789d935c665fa01729a8", size = 14743, upload-time = "2026-02-13T00:34:04.386Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8c/48/c1f1ddcfd04bba60470235c2f83733ecff43ebe068dc7715aab60bc92ad8/nest_asyncio2-1.7.1-py3-none-any.whl", hash = "sha256:f83bc1744c3cfa7d47fd29431e5e168db6cb76eda1bb20108955c32f60d7eddf", size = 7504, upload-time = "2025-11-20T20:46:05.704Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/3c/3179b85b0e1c3659f0369940200cd6d0fa900e6cefcc7ea0bc6dd0e29ffb/nest_asyncio2-1.7.2-py3-none-any.whl", hash = "sha256:f5dfa702f3f81f6a03857e9a19e2ba578c0946a4ad417b4c50a24d7ba641fe01", size = 7843, upload-time = "2026-02-13T00:34:02.691Z" },
 ]
 
 [[package]]
@@ -1236,11 +1236,11 @@ wheels = [
 
 [[package]]
 name = "phonenumbers"
-version = "9.0.23"
+version = "9.0.24"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e5/1a/d1a90630b5f5e6ff3918f1ab6958430c051c3f311610780bcd9bc7200a5d/phonenumbers-9.0.23.tar.gz", hash = "sha256:e5aa44844684ffb4928f25a7b8c31dbf6e3763138cb13edd2ab03bf6d4803d98", size = 2298342, upload-time = "2026-02-04T15:58:16.916Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/bf/277ae37edb6f5189937223cc3b2a21b8de9d70ac2d0eb684cf33ba055fdd/phonenumbers-9.0.24.tar.gz", hash = "sha256:97c38e4b5b8af992c75de01bd9c0f84e61701a9c900fd84f49744714910a4dc3", size = 2298138, upload-time = "2026-02-13T11:28:57.724Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/06/91/17099726260627a23109abf9590b02f08ff3798e3722d760a1f142d9932d/phonenumbers-9.0.23-py2.py3-none-any.whl", hash = "sha256:f29651fb72ba4d22d2691bb0b432f1d2c93fd49cc7b89aa6c11bd6b0e4167412", size = 2584396, upload-time = "2026-02-04T15:58:13.529Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/c7/b01beac6077df7261d92c6b52408617690147144d8946f6f6ecb7d9766ab/phonenumbers-9.0.24-py2.py3-none-any.whl", hash = "sha256:fa86ab7112ef8b286a811392311bd76bbbae7d1d271c2ed26cf73f2e9fa4d3c6", size = 2584198, upload-time = "2026-02-13T11:28:55.334Z" },
 ]
 
 [[package]]
