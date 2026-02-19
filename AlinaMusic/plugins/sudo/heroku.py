@@ -35,6 +35,7 @@ import config
 from AlinaMusic import app
 from AlinaMusic.platforms import carbon
 from AlinaMusic.core.call import Alina
+from AlinaMusic.core.git import get_upstream_repo
 from AlinaMusic.misc import HAPP, SUDOERS, XCB, db
 from AlinaMusic.utils import pastebin
 from AlinaMusic.utils.database import (
@@ -311,7 +312,11 @@ async def update_(client, message, _):
         return await response.edit(_["heroku_14"])
     except InvalidGitRepositoryError:
         return await response.edit(_["heroku_15"])
-    to_exc = f"git fetch origin {config.UPSTREAM_BRANCH} &> /dev/null"
+    fetch_repo = get_upstream_repo()
+    to_exc = (
+        f"git remote set-url origin {fetch_repo} && "
+        f"git fetch origin {config.UPSTREAM_BRANCH} &> /dev/null"
+    )
     os.system(to_exc)
     await asyncio.sleep(7)
     verification = ""
