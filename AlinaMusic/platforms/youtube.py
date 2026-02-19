@@ -7,203 +7,28 @@
 #
 # All rights reserved.
 #
-
-
+import asyncio
 import os
 import re
-import json
-import yt_dlp
 import random
-import logging
 import aiohttp
-import asyncio
-from typing import Union
+
+from async_lru import alru_cache
+from py_yt import VideosSearch
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
-from py_yt import VideosSearch, Playlist
+from yt_dlp import YoutubeDL
 
+import config
+
+from ._api import FallenApi
+
+from AlinaMusic.logging import LOGGER
 from AlinaMusic.utils.database import is_on_off
-from AlinaMusic.utils.formatters import time_to_seconds
-
-API_URL = "https://api.nexgenbots.xyz"
-VIDEO_API_URL = "https://api.video.nexgenbots.xyz"
-API_KEY = "30DxNexGenBots3a3e08" # youtube song api key, generate free key or buy paid plan from https://console.nexgenbots.xyz
+from AlinaMusic.utils.decorators import asyncify
+from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
 
 
-def cookie_txt_file():
-    cookie_dir = f"{os.getcwd()}/cookies"
-    if not os.path.exists(cookie_dir):
-        return None
-    cookies_files = [f for f in os.listdir(cookie_dir) if f.endswith(".txt")]
-    if not cookies_files:
-        return None
-    cookie_file = os.path.join(cookie_dir, random.choice(cookies_files))
-    return cookie_file
-
-
-async def download_song(link: str):
-    video_id = link.split('v=')[-1].split('&')[0]
-
-    download_folder = "downloads"
-    for ext in ["mp3", "m4a", "webm"]:
-        file_path = f"{download_folder}/{video_id}.{ext}"
-        if os.path.exists(file_path):
-            return file_path
-        
-    song_url = f"{API_URL}/song/{video_id}?api={API_KEY}"
-    async with aiohttp.ClientSession() as session:
-        for attempt in range(10):
-            try:
-                async with session.get(song_url) as response:
-                    if response.status != 200:
-                        raise Exception(f"API request failed with status code {response.status}")
-                
-                    data = await response.json()
-                    status = data.get("status", "").lower()
-
-                    if status == "done":
-                        download_url = data.get("link")
-                        if not download_url:
-                            raise Exception("API response did not provide a download URL.")
-                        break
-                    elif status == "downloading":
-                        await asyncio.sleep(4)
-                    else:
-                        error_msg = data.get("error") or data.get("message") or f"Unexpected status '{status}'"
-                        raise Exception(f"API error: {error_msg}")
-            except Exception as e:
-                print(f"[FAIL] {e}")
-                return None
-        else:
-            print("⏱️ Max retries reached. Still downloading...")
-            return None
-    
-
-        try:
-            file_format = data.get("format", "mp3")
-            file_extension = file_format.lower()
-            file_name = f"{video_id}.{file_extension}"
-            download_folder = "downloads"
-            os.makedirs(download_folder, exist_ok=True)
-            file_path = os.path.join(download_folder, file_name)
-
-            async with session.get(download_url) as file_response:
-                with open(file_path, 'wb') as f:
-                    while True:
-                        chunk = await file_response.content.read(8192)
-                        if not chunk:
-                            break
-                        f.write(chunk)
-                return file_path
-        except aiohttp.ClientError as e:
-            print(f"Network or client error occurred while downloading: {e}")
-            return None
-        except Exception as e:
-            print(f"Error occurred while downloading song: {e}")
-            return None
-    return None
-
-async def download_video(link: str):
-    video_id = link.split('v=')[-1].split('&')[0]
-
-    download_folder = "downloads"
-    for ext in ["mp4", "webm", "mkv"]:
-        file_path = f"{download_folder}/{video_id}.{ext}"
-        if os.path.exists(file_path):
-            return file_path
-        
-    video_url = f"{VIDEO_API_URL}/video/{video_id}?api={API_KEY}"
-    async with aiohttp.ClientSession() as session:
-        for attempt in range(10):
-            try:
-                async with session.get(video_url) as response:
-                    if response.status != 200:
-                        raise Exception(f"API request failed with status code {response.status}")
-                
-                    data = await response.json()
-                    status = data.get("status", "").lower()
-
-                    if status == "done":
-                        download_url = data.get("link")
-                        if not download_url:
-                            raise Exception("API response did not provide a download URL.")
-                        break
-                    elif status == "downloading":
-                        await asyncio.sleep(8)
-                    else:
-                        error_msg = data.get("error") or data.get("message") or f"Unexpected status '{status}'"
-                        raise Exception(f"API error: {error_msg}")
-            except Exception as e:
-                print(f"[FAIL] {e}")
-                return None
-        else:
-            print("⏱️ Max retries reached. Still downloading...")
-            return None
-    
-
-        try:
-            file_format = data.get("format", "mp4")
-            file_extension = file_format.lower()
-            file_name = f"{video_id}.{file_extension}"
-            download_folder = "downloads"
-            os.makedirs(download_folder, exist_ok=True)
-            file_path = os.path.join(download_folder, file_name)
-
-            async with session.get(download_url) as file_response:
-                with open(file_path, 'wb') as f:
-                    while True:
-                        chunk = await file_response.content.read(8192)
-                        if not chunk:
-                            break
-                        f.write(chunk)
-                return file_path
-        except aiohttp.ClientError as e:
-            print(f"Network or client error occurred while downloading: {e}")
-            return None
-        except Exception as e:
-            print(f"Error occurred while downloading video: {e}")
-            return None
-    return None
-
-async def check_file_size(link):
-    async def get_format_info(link):
-        cookie_file = cookie_txt_file()
-        if not cookie_file:
-            print("No cookies found. Cannot check file size.")
-            return None
-            
-        proc = await asyncio.create_subprocess_exec(
-            "yt-dlp",
-            "--cookies", cookie_file,
-            "-J",
-            link,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
-        )
-        stdout, stderr = await proc.communicate()
-        if proc.returncode != 0:
-            print(f'Error:\n{stderr.decode()}')
-            return None
-        return json.loads(stdout.decode())
-
-    def parse_size(formats):
-        total_size = 0
-        for format in formats:
-            if 'filesize' in format:
-                total_size += format['filesize']
-        return total_size
-
-    info = await get_format_info(link)
-    if info is None:
-        return None
-    
-    formats = info.get('formats', [])
-    if not formats:
-        print("No formats found.")
-        return None
-    
-    total_size = parse_size(formats)
-    return total_size
 
 async def shell_cmd(cmd):
     proc = await asyncio.create_subprocess_shell(
@@ -223,12 +48,17 @@ async def shell_cmd(cmd):
 class YouTube:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
+        self.cookies = []
+        self.checked = False
+        self.cookie_dir = "AlinaMusic/cookies"
+        self.warned = False
+        self.fallen = FallenApi()
         self.regex = r"(?:youtube\.com|youtu\.be)"
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
 
-    async def exists(self, link: str, videoid: Union[bool, str] = None):
+    async def exists(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if re.search(self.regex, link):
@@ -236,7 +66,53 @@ class YouTube:
         else:
             return False
 
-    async def url(self, message_1: Message) -> Union[str, None]:
+    def get_cookies(self):
+        if not self.checked:
+            for file in os.listdir(self.cookie_dir):
+                if file.endswith(".txt"):
+                    self.cookies.append(f"{self.cookie_dir}/{file}")
+            self.checked = True
+        if not self.cookies:
+            if not self.warned:
+                self.warned = True
+                LOGGER(__name__).warning("Cookies are missing; downloads might fail.")
+            return None
+        return random.choice(self.cookies)
+
+    def _ytdlp_common_opts(self, cookie: str | None):
+        """Common yt-dlp/YoutubeDL options (optimized for VPS/datacenter IPs)."""
+        opts = {
+            "quiet": True,
+            "no_warnings": True,
+        "ignore_no_formats_error": True,
+            "noplaylist": True,
+            "geo_bypass": True,
+            "nocheckcertificate": True,
+            # IMPORTANT for datacenter VPS IPs: use android client
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["android"],
+                }
+            },
+        }
+        if cookie:
+            opts["cookiefile"] = cookie
+        return opts
+
+    async def save_cookies(self, urls: list[str]) -> None:
+        LOGGER(__name__).info("Saving cookies from urls...")
+        async with aiohttp.ClientSession() as session:
+            for url in urls:
+                name = url.split("/")[-1]
+                link = "https://batbin.me/raw/" + name
+                async with session.get(link) as resp:
+                    resp.raise_for_status()
+                    with open(f"{self.cookie_dir}/{name}.txt", "wb") as fw:
+                        fw.write(await resp.read())
+        LOGGER(__name__).info(f"Cookies saved in {self.cookie_dir}.")
+
+    @asyncify
+    def url(self, message_1: Message) -> str | None:
         messages = [message_1]
         if message_1.reply_to_message:
             messages.append(message_1.reply_to_message)
@@ -258,12 +134,10 @@ class YouTube:
                         return entity.url
         if offset in (None,):
             return None
-        umm = text[offset : offset + length]
-        if "?si=" in umm:
-            umm = umm.split("?si=")[0]
-        return umm
+        return text[offset : offset + length]
 
-    async def details(self, link: str, videoid: Union[bool, str] = None):
+    @alru_cache(maxsize=None)
+    async def details(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -280,7 +154,8 @@ class YouTube:
                 duration_sec = int(time_to_seconds(duration_min))
         return title, duration_min, duration_sec, thumbnail, vidid
 
-    async def title(self, link: str, videoid: Union[bool, str] = None):
+    @alru_cache(maxsize=None)
+    async def title(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -290,7 +165,8 @@ class YouTube:
             title = result["title"]
         return title
 
-    async def duration(self, link: str, videoid: Union[bool, str] = None):
+    @alru_cache(maxsize=None)
+    async def duration(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -300,7 +176,8 @@ class YouTube:
             duration = result["duration"]
         return duration
 
-    async def thumbnail(self, link: str, videoid: Union[bool, str] = None):
+    @alru_cache(maxsize=None)
+    async def thumbnail(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -310,109 +187,137 @@ class YouTube:
             thumbnail = result["thumbnails"][0]["url"].split("?")[0]
         return thumbnail
 
-    async def video(self, link: str, videoid: Union[bool, str] = None):
+    async def video(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-        
-        # Try video API first
-        try:
-            downloaded_file = await download_video(link)
-            if downloaded_file:
-                return 1, downloaded_file
-        except Exception as e:
-            print(f"Video API failed: {e}")
-        
-        # Fallback to cookies
-        cookie_file = cookie_txt_file()
-        if not cookie_file:
-            return 0, "No cookies found. Cannot download video."
-            
-        proc = await asyncio.create_subprocess_exec(
+
+        cookie = self.get_cookies()
+
+        cmd = [
             "yt-dlp",
-            "--cookies", cookie_file,
             "-g",
             "-f",
             "best[height<=?720][width<=?1280]",
-            f"{link}",
+            "--extractor-args",
+            "youtube:player_client=android",
+        ]
+        if cookie:
+            cmd += ["--cookies", cookie]
+        cmd.append(f"{link}")
+
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
         stdout, stderr = await proc.communicate()
         if stdout:
             return 1, stdout.decode().split("\n")[0]
-        else:
-            return 0, stderr.decode()
+        return 0, stderr.decode()
 
-    async def playlist(self, link, limit, user_id, videoid: Union[bool, str] = None):
+
+    @alru_cache(maxsize=None)
+    async def playlist(self, link, limit, videoid: bool | str = None):
         if videoid:
             link = self.listbase + link
+        if "&" in link:
+            link = link.split("&")[0]
+
+        cmd = (
+            f"yt-dlp -i --compat-options no-youtube-unavailable-videos "
+            f'--get-id --flat-playlist --playlist-end {limit} --skip-download "{link}" '
+            f"2>/dev/null"
+        )
+
+        playlist = await shell_cmd(cmd)
+
         try:
-            plist = await Playlist.get(link)
-        except:
-            return []
+            result = [key for key in playlist.split("\n") if key]
+        except Exception:
+            result = []
+        return result
 
-        videos = plist.get("videos") or []
-        ids: list[str] = []
-        for data in videos[:limit]:
-            if not data:
-                continue
-            vid = data.get("id")
-            if not vid:
-                continue
-            ids.append(vid)
-        return ids
-
-    async def track(self, link: str, videoid: Union[bool, str] = None):
+    @alru_cache(maxsize=None)
+    async def track(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-        results = VideosSearch(link, limit=1)
-        for result in (await results.next())["result"]:
-            title = result["title"]
-            duration_min = result["duration"]
-            vidid = result["id"]
-            yturl = result["link"]
-            thumbnail = result["thumbnails"][0]["url"].split("?")[0]
-        track_details = {
-            "title": title,
-            "link": yturl,
-            "vidid": vidid,
-            "duration_min": duration_min,
-            "thumb": thumbnail,
-        }
-        return track_details, vidid
+        # if link.startswith("http://") or link.startswith("https://"):
+        #     return await self._track(link)
+        try:
+            results = VideosSearch(link, limit=1)
+            for result in (await results.next())["result"]:
+                title = result["title"]
+                duration_min = result["duration"]
+                vidid = result["id"]
+                yturl = result["link"]
+                thumbnail = result["thumbnails"][0]["url"].split("?")[0]
+            track_details = {
+                "title": title,
+                "link": yturl,
+                "vidid": vidid,
+                "duration_min": duration_min,
+                "thumb": thumbnail,
+            }
+            return track_details, vidid
+        except Exception:
+            return await self._track(link)
 
-    async def formats(self, link: str, videoid: Union[bool, str] = None):
+    @asyncify
+    def _track(self, q):
+        cookie = self.get_cookies()
+        options = self._ytdlp_common_opts(cookie)
+        options.update({
+            "format": "best",
+            "extract_flat": "in_playlist",
+        })
+        with YoutubeDL(options) as ydl:
+            info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
+            details = info_dict.get("entries")[0]
+            info = {
+                "title": details["title"],
+                "link": details["url"],
+                "vidid": details["id"],
+                "duration_min": (
+                    seconds_to_min(details["duration"])
+                    if details["duration"] != 0
+                    else None
+                ),
+                "thumb": details["thumbnails"][0]["url"],
+            }
+            return info, details["id"]
+
+    @alru_cache(maxsize=None)
+    @asyncify
+    def formats(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-        
-        cookie_file = cookie_txt_file()
-        if not cookie_file:
-            return [], link
-            
-        ytdl_opts = {"quiet": True, "cookiefile" : cookie_file}
-        ydl = yt_dlp.YoutubeDL(ytdl_opts)
+
+        cookie = self.get_cookies()
+
+        ytdl_opts = self._ytdlp_common_opts(cookie)
+        ydl = YoutubeDL(ytdl_opts)
         with ydl:
             formats_available = []
             r = ydl.extract_info(link, download=False)
             for format in r["formats"]:
                 try:
                     str(format["format"])
-                except:
+                except Exception:
                     continue
-                if not "dash" in str(format["format"]).lower():
+                if "dash" not in str(format["format"]).lower():
                     try:
                         format["format"]
                         format["filesize"]
                         format["format_id"]
                         format["ext"]
                         format["format_note"]
-                    except:
+                    except KeyError:
                         continue
                     formats_available.append(
                         {
@@ -426,11 +331,12 @@ class YouTube:
                     )
         return formats_available, link
 
+    @alru_cache(maxsize=None)
     async def slider(
         self,
         link: str,
         query_type: int,
-        videoid: Union[bool, str] = None,
+        videoid: bool | str = None,
     ):
         if videoid:
             link = self.base + link
@@ -448,161 +354,177 @@ class YouTube:
         self,
         link: str,
         mystic,
-        video: Union[bool, str] = None,
-        videoid: Union[bool, str] = None,
-        songaudio: Union[bool, str] = None,
-        songvideo: Union[bool, str] = None,
-        format_id: Union[bool, str] = None,
-        title: Union[bool, str] = None,
+        video: bool | str = None,
+        videoid: bool | str = None,
+        songaudio: bool | str = None,
+        songvideo: bool | str = None,
+        format_id: bool | str = None,
+        title: bool | str = None,
     ) -> str:
         if videoid:
             link = self.base + link
-        loop = asyncio.get_running_loop()
+
+        # 🔹 Try Fallen API first for audio-only (non-video) requests
+        if not video and config.API_KEY and config.API_URL:
+            LOGGER(__name__).info(f"[API] Attempting download via Fallen API for: {link}")
+            if file_path := await self.fallen.download_track(link):
+                LOGGER(__name__).info(f"[API] Successfully downloaded via API: {file_path}")
+                return file_path, True  # direct = True since it's a local file
+
+        # 🔸 Fall back to yt-dlp if API not used or failed
+
+        @asyncify
         def audio_dl():
-            cookie_file = cookie_txt_file()
-            if not cookie_file:
-                raise Exception("No cookies found. Cannot download audio.")
-                
-            ydl_optssx = {
-                "format": "bestaudio/best",
+            cookie = self.get_cookies()
+            ydl_opts = self._ytdlp_common_opts(cookie)
+            ydl_opts.update({
+                "format": "bestaudio[acodec=opus]/bestaudio[ext=webm]/bestaudio[ext=m4a]/bestaudio/best",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
-                "geo_bypass": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "cookiefile" : cookie_file,
-                "no_warnings": True,
-            }
-            x = yt_dlp.YoutubeDL(ydl_optssx)
-            info = x.extract_info(link, False)
-            xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-            if os.path.exists(xyz):
-                return xyz
-            x.download([link])
-            return xyz
-
-        def video_dl():
-            cookie_file = cookie_txt_file()
-            if not cookie_file:
-                raise Exception("No cookies found. Cannot download video.")
-                
-            ydl_optssx = {
-                "format": "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
-                "outtmpl": "downloads/%(id)s.%(ext)s",
-                "geo_bypass": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "cookiefile" : cookie_file,
-                "no_warnings": True,
-            }
-            x = yt_dlp.YoutubeDL(ydl_optssx)
-            info = x.extract_info(link, False)
-            xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-            if os.path.exists(xyz):
-                return xyz
-            x.download([link])
-            return xyz
-
-        def song_video_dl():
-            cookie_file = cookie_txt_file()
-            if not cookie_file:
-                raise Exception("No cookies found. Cannot download song video.")
-                
-            formats = f"{format_id}+140"
-            fpath = f"downloads/{title}"
-            ydl_optssx = {
-                "format": formats,
-                "outtmpl": fpath,
-                "geo_bypass": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
-                "cookiefile" : cookie_file,
-                "prefer_ffmpeg": True,
-                "merge_output_format": "mp4",
-            }
-            x = yt_dlp.YoutubeDL(ydl_optssx)
-            x.download([link])
-
-        def song_audio_dl():
-            cookie_file = cookie_txt_file()
-            if not cookie_file:
-                raise Exception("No cookies found. Cannot download song audio.")
-                
-            fpath = f"downloads/{title}.%(ext)s"
-            ydl_optssx = {
-                "format": format_id,
-                "outtmpl": fpath,
-                "geo_bypass": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
-                "cookiefile" : cookie_file,
                 "prefer_ffmpeg": True,
                 "postprocessors": [
                     {
                         "key": "FFmpegExtractAudio",
                         "preferredcodec": "mp3",
-                        "preferredquality": "192",
+                        "preferredquality": "320",
                     }
                 ],
-            }
-            x = yt_dlp.YoutubeDL(ydl_optssx)
-            x.download([link])
+            })
+            with YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(link, download=True)
+
+                filename = ydl.prepare_filename(info)
+                filename = os.path.splitext(filename)[0] + ".mp3"
+
+                if not os.path.exists(filename):
+                    raise FileNotFoundError("Audio download failed")
+
+                return filename
+
+        @asyncify
+        def video_dl():
+            cookie = self.get_cookies()
+            ydl_optssx = self._ytdlp_common_opts(cookie)
+            ydl_optssx.update({
+                "format": "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio)",
+                "outtmpl": "downloads/%(id)s.%(ext)s",
+                "prefer_ffmpeg": True,
+            })
+            with YoutubeDL(ydl_optssx) as x:
+                info = x.extract_info(link, download=False)
+
+                # yt-dlp may not set info['ext'] when download=False depending on
+                # extractor responses / format selection. Build a safe filepath.
+                def _pick_ext(i: dict) -> str:
+                    return (
+                        i.get("ext")
+                        or (i.get("requested_downloads") or [{}])[0].get("ext")
+                        or (i.get("requested_formats") or [{}])[0].get("ext")
+                        or (i.get("formats") or [{}])[0].get("ext")
+                        or "mp4"
+                    )
+
+                vid = info.get("id", "unknown")
+                ext = _pick_ext(info)
+
+                # Try yt-dlp's own filename resolver first
+                try:
+                    xyz = x.prepare_filename(info)
+                except Exception:
+                    xyz = os.path.join("downloads", f"{vid}.{ext}")
+
+                if os.path.exists(xyz):
+                    return xyz
+
+                # Download now
+                x.download([link])
+
+                # After download, confirm file exists; otherwise try to locate it by ID
+                if os.path.exists(xyz):
+                    return xyz
+
+                candidates = glob.glob(os.path.join("downloads", f"{vid}.*"))
+                if candidates:
+                    # Return the newest match
+                    candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+                    return candidates[0]
+
+                return xyz
+
+        @asyncify
+        def song_video_dl():
+            cookie = self.get_cookies()
+            ydl_optssx = self._ytdlp_common_opts(cookie)
+            ydl_optssx.update({
+                "format": f"{format_id}+140",
+                "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
+                "prefer_ffmpeg": True,
+                "merge_output_format": "mp4",
+            })
+            with YoutubeDL(ydl_optssx) as x:
+                x.download([link])
+                info = x.extract_info(link, download=False)
+                filename = f"{info['id']}_{format_id}.mp4"
+                return os.path.join("downloads", filename)
+
+        @asyncify
+        def song_audio_dl():
+            cookie = self.get_cookies()
+            ydl_optssx = self._ytdlp_common_opts(cookie)
+            ydl_optssx.update({
+                "format": format_id,
+                "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
+                "prefer_ffmpeg": True,
+                "postprocessors": [
+                    {
+                        "key": "FFmpegExtractAudio",
+                        "preferredcodec": "mp3",
+                        "preferredquality": "320",
+                    }
+                ],
+            })
+            with YoutubeDL(ydl_optssx) as x:
+                x.download([link])
+                info = x.extract_info(link, download=False)
+                filename = f"{info['id']}_{format_id}.mp3"
+                return os.path.join("downloads", filename)
 
         if songvideo:
-            await download_song(link)
-            fpath = f"downloads/{link}.mp3"
-            return fpath
+            return await song_video_dl(), True
+
         elif songaudio:
-            await download_song(link)
-            fpath = f"downloads/{link}.mp3"
-            return fpath
+            return await song_audio_dl(), True
+
         elif video:
-            # Try video API first
-            try:
-                downloaded_file = await download_video(link)
-                if downloaded_file:
-                    direct = True
-                    return downloaded_file, direct
-            except Exception as e:
-                print(f"Video API failed: {e}")
-            
-            # Fallback to cookies
-            cookie_file = cookie_txt_file()
-            if not cookie_file:
-                print("No cookies found. Cannot download video.")
-                return None, None
-                
-            if await is_on_off(1):
+            if await is_on_off(config.YTDOWNLOADER):
+                downloaded_file = await video_dl()
                 direct = True
-                downloaded_file = await download_song(link)
             else:
-                proc = await asyncio.create_subprocess_exec(
+                cookie = self.get_cookies()
+                command = [
                     "yt-dlp",
-                    "--cookies", cookie_file,
                     "-g",
                     "-f",
-                    "best[height<=?720][width<=?1280]",
-                    f"{link}",
+                    "best",
+                    "--extractor-args",
+                    "youtube:player_client=android",
+                ]
+                if cookie:
+                    command += ["--cookies", cookie]
+                command.append(link)
+                proc = await asyncio.create_subprocess_exec(
+                    *command,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
                 )
                 stdout, stderr = await proc.communicate()
                 if stdout:
                     downloaded_file = stdout.decode().split("\n")[0]
-                    direct = False
+                    direct = False  # streaming URL
                 else:
-                   file_size = await check_file_size(link)
-                   if not file_size:
-                     print("None file Size")
-                     return None, None
-                   total_size_mb = file_size / (1024 * 1024)
-                   if total_size_mb > 250:
-                     print(f"File size {total_size_mb:.2f} MB exceeds the 100MB limit.")
-                     return None, None
-                   direct = True
-                   downloaded_file = await loop.run_in_executor(None, video_dl)
+                    downloaded_file = await video_dl()
+                    direct = True
         else:
+            downloaded_file = await audio_dl()
             direct = True
-            downloaded_file = await download_song(link)
+
         return downloaded_file, direct
