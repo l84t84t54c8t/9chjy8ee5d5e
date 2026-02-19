@@ -77,7 +77,7 @@ def command_filter(commands: Union[str, List[str]], prefixes: str = "/!") -> fil
             return False
 
         if mentioned_bot:
-            bot_username = client.me.username
+            bot_username = app.username
             return bot_username and mentioned_bot.lower() == bot_username.lower()
 
         return True
