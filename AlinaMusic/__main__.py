@@ -102,8 +102,8 @@ async def init():
         )
         exit()
 
-    ### if config.COOKIES_URL:
-        ### await youtube.save_cookies(config.COOKIES_URL)
+    if config.COOKIES_URL:
+        await youtube.save_cookies(config.COOKIES_URL)
         
     await Alina.decorators()
     LOGGER("AlinaMusic").info("AlinaMusic Started Successfully")
