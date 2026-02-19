@@ -98,6 +98,8 @@ async def stream(
                     )
                 except Exception:
                     raise AssistantErr(_["play_16"])
+                if not file_path:
+                    raise AssistantErr(_["play_16"])
                 await Alina.join_call(
                     chat_id, original_chat_id, file_path, video=status, image=thumbnail
                 )
@@ -166,6 +168,8 @@ async def stream(
             )
         except Exception:
             traceback.print_exc()
+            raise AssistantErr(_["play_16"])
+        if not file_path:
             raise AssistantErr(_["play_16"])
         if await is_active_chat(chat_id):
             await put_queue(
