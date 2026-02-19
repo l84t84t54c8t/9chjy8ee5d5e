@@ -25,9 +25,9 @@ from py_yt import VideosSearch, Playlist
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.formatters import time_to_seconds
 
-API_URL = getenv("API_URL", 'https://api.nexgenbots.xyz') #youtube song url
-VIDEO_API_URL = getenv("VIDEO_API_URL", 'https://api.video.nexgenbots.xyz')
-API_KEY = getenv("API_KEY", "30DxNexGenBots3a3e08") # youtube song api key, generate free key or buy paid plan from https://console.nexgenbots.xyz
+API_URL = "https://api.nexgenbots.xyz"
+VIDEO_API_URL = "https://api.video.nexgenbots.xyz"
+API_KEY = "30DxNexGenBots3a3e08" # youtube song api key, generate free key or buy paid plan from https://console.nexgenbots.xyz
 
 
 def cookie_txt_file():
