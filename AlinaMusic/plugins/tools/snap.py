@@ -6,6 +6,10 @@ import asyncio
 
 from pyrogram import Client, filters
 from pyrogram.types import (
+    InputMediaAnimation,
+    InputMediaAudio,
+    InputMediaPhoto,
+    InputMediaVideo,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
@@ -73,7 +77,7 @@ def command_filter(commands: Union[str, List[str]], prefixes: str = "/!") -> fil
             return False
 
         if mentioned_bot:
-            bot_username = client.me.username
+            bot_username = app.username
             return bot_username and mentioned_bot.lower() == bot_username.lower()
 
         return True
@@ -110,7 +114,7 @@ def save_snap_filter() -> filters.Filter:
 def sp_tube_filter() -> filters.Filter:
     command_pattern = re.compile(r"^[!/]\w+(?:@\w+)?", re.IGNORECASE)
 
-    async def func(client: Client, _, message: Message) -> bool:
+    async def func(_, client: Client, message: Message) -> bool:
         text = (message.text or message.caption)
         if not text or command_pattern.match(text.strip()):
             return False
@@ -121,7 +125,7 @@ def sp_tube_filter() -> filters.Filter:
 
         chat_id = message.chat.id
 
-        if ApiDataSnap(text).is_valid():
+        if ApiData(text).is_valid():
             return True
 
         # If it's a plain URL, allow only in private chats (chat_id > 0)
@@ -188,35 +192,18 @@ async def _send_media_album(
 ) -> Optional[str]:
     try:
         media_list = []
-        for url in media_urls:
+        for i, url in enumerate(media_urls):
+            item_caption = caption if i == 0 else None
             if media_type == "photo":
-                media_list.append(message.photo(url))
+                media_list.append(InputMediaPhoto(url, caption=item_caption))
             elif media_type == "video":
-                media_list.append(message.video(url))
+                media_list.append(InputMediaVideo(url, caption=item_caption))
             elif media_type == "animation":
-                media_list.append(message.animation(url))
+                media_list.append(InputMediaAnimation(url, caption=item_caption))
             elif media_type == "audio":
-                media_list.append(message.audio(url))
+                media_list.append(InputMediaAudio(url, caption=item_caption))
             else:
                 return "جۆری میدیا پشتگیری نەکراوە"
-
-        # Only first item gets caption
-        if media_list:
-            if caption:
-                if hasattr(media_list[0], 'caption'):
-                    media_list[0].caption = caption
-                else:
-                    # For InputMedia, use InputMediaPhoto/Video
-                    from pyrogram.types import InputMediaPhoto, InputMediaVideo
-                    new_list = []
-                    for i, url in enumerate(media_urls):
-                        if media_type == "photo":
-                            new_list.append(InputMediaPhoto(url, caption=caption if i == 0 else None))
-                        elif media_type == "video":
-                            new_list.append(InputMediaVideo(url, caption=caption if i == 0 else None))
-                        elif media_type == "animation":
-                            new_list.append(InputMediaVideo(url, caption=caption if i == 0 else None))  # Animation = video
-                    media_list = new_list
 
         await message.reply_media_group(media_list)
         return None
