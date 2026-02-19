@@ -1,6 +1,6 @@
 import re
 import urllib.parse
-from typing import Dict, Optional, Union, Type, TypeVar
+from typing import Dict, List, Optional, Union, Type, TypeVar
 import httpx
 from pydantic import BaseModel
 
