@@ -20,7 +20,7 @@ from AlinaMusic.utils._apisnap import ApiData, SnapResponse
 from AlinaMusic.utils._downloadersnap import Download
 from AlinaMusic.utils._errors import Error
 
-from ..logging import LOGGER
+from AlinaMusic.logging import LOGGER
 
 
 
