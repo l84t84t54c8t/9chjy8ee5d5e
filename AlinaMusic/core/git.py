@@ -8,6 +8,7 @@
 # All rights reserved.
 
 import asyncio
+from urllib.parse import urlparse
 
 from git import Repo
 from git.exc import GitCommandError, InvalidGitRepositoryError
@@ -17,6 +18,21 @@ import config
 from ..logging import LOGGER
 
 loop = asyncio.get_event_loop_policy().get_event_loop()
+
+
+def get_upstream_repo() -> str:
+    if not config.GIT_TOKEN:
+        return config.UPSTREAM_REPO
+
+    parsed = urlparse(config.UPSTREAM_REPO)
+    path_parts = parsed.path.strip("/").split("/")
+    if len(path_parts) < 2:
+        return config.UPSTREAM_REPO
+
+    git_username = path_parts[0]
+    host = parsed.netloc
+    repo_path = parsed.path.lstrip("/")
+    return f"https://{git_username}:{config.GIT_TOKEN}@{host}/{repo_path}"
 
 
 def install_req() -> tuple[str, str, int, int]:
@@ -39,12 +55,7 @@ def install_req() -> tuple[str, str, int, int]:
 
 def git():
     REPO_LINK = config.UPSTREAM_REPO
-    if config.GIT_TOKEN:
-        git_username = REPO_LINK.split("com/")[1].split("/")[0]
-        temp_repo = REPO_LINK.split("https://")[1]
-        upstream_repo = f"https://{git_username}:{config.GIT_TOKEN}@{temp_repo}"
-    else:
-        upstream_repo = config.UPSTREAM_REPO
+    upstream_repo = get_upstream_repo()
 
     try:
         repo = Repo()
