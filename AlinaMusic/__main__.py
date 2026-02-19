@@ -8,6 +8,7 @@
 # All rights reserved.
 import asyncio
 import os
+from contextlib import suppress
 
 from pyrogram import idle
 from pytgcalls.exceptions import NoActiveGroupCall
@@ -25,6 +26,35 @@ loop = asyncio.get_event_loop()
 
 
 async def init():
+    started_services = {
+        "app": False,
+        "userbot": False,
+        "call": False,
+    }
+
+    async def shutdown():
+        stop_tasks = []
+        if started_services["call"]:
+            stop_tasks.append(Alina.stop())
+        if started_services["userbot"]:
+            stop_tasks.append(userbot.stop())
+        if started_services["app"]:
+            stop_tasks.append(app.stop())
+
+        if stop_tasks:
+            results = await asyncio.gather(*stop_tasks, return_exceptions=True)
+            for result in results:
+                if isinstance(result, asyncio.CancelledError):
+                    logger.info("Shutdown task cancelled during Ctrl+C, continuing...")
+                elif isinstance(result, Exception):
+                    logger.warning(f"Error during shutdown: {result}")
+
+        if aiohttpsession and not aiohttpsession.closed:
+            with suppress(asyncio.CancelledError):
+                logger.info("Closing aiohttp session...")
+                await aiohttpsession.close()
+                logger.info("aiohttp session closed.")
+
     if len(config.STRING_SESSIONS) == 0:
         logger.error("No Assistant Clients Vars Defined!.. Exiting Process.")
         return
@@ -44,6 +74,7 @@ async def init():
     await sudo()
     await initialize_clients()
     await app.start()
+    started_services["app"] = True
     for mod in app.load_plugins_from("AlinaMusic/plugins"):
         if mod and hasattr(mod, "__MODULE__") and mod.__MODULE__:
             if hasattr(mod, "__HELP__") and mod.__HELP__:
@@ -90,7 +121,9 @@ async def init():
 
     LOGGER("AlinaMusic.plugins").info("Successfully Imported All Modules ")
     await userbot.start()
+    started_services["userbot"] = True
     await Alina.start()
+    started_services["call"] = True
     LOGGER("AlinaMusic").info("Assistant Started Sucessfully")
     try:
         await Alina.stream_call(
@@ -107,23 +140,19 @@ async def init():
         
     await Alina.decorators()
     LOGGER("AlinaMusic").info("AlinaMusic Started Successfully")
-    await idle()
-    await app.stop()
-    await userbot.stop()
-    await Alina.stop()
-        
-    # ✅ Properly close aiohttp session to prevent memory leaks
-    if aiohttpsession and not aiohttpsession.closed:
-        try:
-            logger.info("Closing aiohttp session...")
-            await aiohttpsession.close()
-            logger.info("aiohttp session closed.")
-        except Exception as e:
-            logger.warning(f"Failed to close aiohttp session: {e}")
+    try:
+        await idle()
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        logger.info("Received Ctrl+C. Shutting down AlinaMusic...")
+    finally:
+        await shutdown()
 
 
 def main():
-    loop.run_until_complete(init())
+    try:
+        loop.run_until_complete(init())
+    except KeyboardInterrupt:
+        LOGGER("AlinaMusic").info("Interrupted by Ctrl+C")
     LOGGER("AlinaMusic").info("Stopping AlinaMusic! GoodBye")
 
 
