@@ -1,70 +1,14 @@
 import re
 import urllib.parse
-from typing import Dict, List, Optional, Union, Type, TypeVar
+from typing import Dict, Optional, Union, Type, TypeVar
+
 import httpx
-from pydantic import BaseModel
 
 import config
 
-from ._errors import Error
-from ._regex import URL_PATTERNS, SAVE_SNAP_PATTERNS
-
-
-
-
-class TrackResponse(BaseModel):
-    id: str
-    url: str
-    cdnurl: str
-    key: Optional[str] = None
-    platform: str
-
-
-class Track(BaseModel):
-    title: str
-    id: str
-    url: str
-    thumbnail: Optional[str] = None
-    duration: int
-    channel: Optional[str] = None
-    views: Optional[str] = None
-    platform: str
-
-
-class SearchResponse(BaseModel):
-    results: List[Track]
-
-
-class SnapVideo(BaseModel):
-    url: Optional[str] = None
-    thumbnail: Optional[str] = None
-
-
-class SnapAudio(BaseModel):
-    url: Optional[str] = None
-
-
-class SnapResponse(BaseModel):
-    videos: Optional[List[SnapVideo]] = None
-    audios: Optional[List[SnapAudio]] = None
-    images: Optional[List[str]] = None
-    title: Optional[str] = None
-
-
-class Spotify(BaseModel):
-    cdnurl: str
-    key: str
-    name: str
-    artist: str
-    tc: str
-    cover: str
-    lyrics: str
-    album: str
-    year: int
-    duration: int
-    platform: str
-
-####################
+from AlinaMusic.utils._dataclass import SearchResponse, Spotify, TrackResponse, SnapResponse, Track
+from AlinaMusic.utils._errors import Error
+from AlinaMusic.utils.regex import URL_PATTERNS, SAVE_SNAP_PATTERNS
 
 DOWNLOAD_TIMEOUT = 300.0
 CONNECT_TIMEOUT = 30.0
@@ -85,6 +29,7 @@ _client: Optional[httpx.AsyncClient] = None
 
 class HttpClient:
     """Singleton Async HTTP client."""
+
     @staticmethod
     async def get_client() -> httpx.AsyncClient:
         global _client
@@ -124,7 +69,6 @@ class ApiData:
             return False
         if not re.match("^https?://", self.query.strip()):
             return False
-
         try:
             parsed = urllib.parse.urlparse(self.query)
             if not (parsed.scheme and parsed.netloc):
@@ -194,7 +138,7 @@ class ApiData:
         self, endpoint: str, model: Type[T],
         list_key: Optional[str] = None, item_model: Optional[Type] = None
     ) -> Union[Error, T]:
-        """Generic API request -> model parser"""
+        """Generic API request -> model parser."""
         client = await HttpClient.get_client()
         try:
             response = await client.get(endpoint, headers=self._get_headers())
