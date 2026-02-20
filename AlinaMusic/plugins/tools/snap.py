@@ -192,18 +192,35 @@ async def _send_media_album(
 ) -> Optional[str]:
     try:
         media_list = []
-        for i, url in enumerate(media_urls):
-            item_caption = caption if i == 0 else None
+        for url in media_urls:
             if media_type == "photo":
-                media_list.append(InputMediaPhoto(url, caption=item_caption))
+                media_list.append(message.photo(url))
             elif media_type == "video":
-                media_list.append(InputMediaVideo(url, caption=item_caption))
+                media_list.append(message.video(url))
             elif media_type == "animation":
-                media_list.append(InputMediaAnimation(url, caption=item_caption))
+                media_list.append(message.animation(url))
             elif media_type == "audio":
-                media_list.append(InputMediaAudio(url, caption=item_caption))
+                media_list.append(message.audio(url))
             else:
                 return "جۆری میدیا پشتگیری نەکراوە"
+
+        # Only first item gets caption
+        if media_list:
+            if caption:
+                if hasattr(media_list[0], 'caption'):
+                    media_list[0].caption = caption
+                else:
+                    # For InputMedia, use InputMediaPhoto/Video
+                    from pyrogram.types import InputMediaPhoto, InputMediaVideo
+                    new_list = []
+                    for i, url in enumerate(media_urls):
+                        if media_type == "photo":
+                            new_list.append(InputMediaPhoto(url, caption=caption if i == 0 else None))
+                        elif media_type == "video":
+                            new_list.append(InputMediaVideo(url, caption=caption if i == 0 else None))
+                        elif media_type == "animation":
+                            new_list.append(InputMediaVideo(url, caption=caption if i == 0 else None))  # Animation = video
+                    media_list = new_list
 
         await message.reply_media_group(media_list)
         return None
