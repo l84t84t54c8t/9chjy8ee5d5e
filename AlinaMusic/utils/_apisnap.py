@@ -8,7 +8,7 @@ import config
 
 from AlinaMusic.utils._dataclass import SearchResponse, Spotify, TrackResponse, SnapResponse, Track
 from AlinaMusic.utils._errors import Error
-from AlinaMusic.utils.regex import URL_PATTERNS, SAVE_SNAP_PATTERNS
+from AlinaMusic.utils._regex import URL_PATTERNS, SAVE_SNAP_PATTERNS
 
 DOWNLOAD_TIMEOUT = 300.0
 CONNECT_TIMEOUT = 30.0
