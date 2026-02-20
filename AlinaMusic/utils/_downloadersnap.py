@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import binascii
+import logging
 import mimetypes
 import re
 import time
@@ -13,16 +14,16 @@ from Crypto.Cipher import AES
 from mutagen.flac import Picture
 from mutagen.oggvorbis import OggVorbis
 
-from ._apisnap import HttpClient, Spotify, TrackResponse
-from ._errors import Error
-
 import config
 
-from ..logging import LOGGER
+from AlinaMusic.utils._apisnap import HttpClient
+from AlinaMusic.utils._dataclass import Spotify, TrackResponse
+from AlinaMusic.utils._errors import Error
+
+from AlinaMusic.logging import LOGGER
 
 CHUNK_SIZE = 1024 * 1024  # 1 MB
 DEFAULT_FILE_PERM = 0o644
-
 
 
 class MissingKeyError(Exception):
@@ -36,7 +37,7 @@ class InvalidHexKeyError(Exception):
 class Download:
     def __init__(self, track: Optional[Union[Spotify, TrackResponse]] = None):
         self.track = track
-        self.downloads_dir = config.DOWNLOADS_DIR
+        self.downloads_dir = config.DOWNLOAD_PATH
         self.downloads_dir.mkdir(parents=True, exist_ok=True, mode=0o755)
         if isinstance(track, TrackResponse):
             filename = str(uuid.uuid4())
@@ -49,7 +50,7 @@ class Download:
         """Process the track download with optimized flow."""
         try:
             if not self.track.cdnurl:
-                LOGGER.warning(f"Missing CDN URL for track {self.track}")
+                LOGGER(__name__).warning(f"Missing CDN URL for track {self.track}")
                 return Error(message="Missing CDN URL")
 
             if self.track.platform.lower() == "spotify":
@@ -79,7 +80,6 @@ class Download:
             raise MissingKeyError("Missing CDN key")
 
         try:
-            # Use temporary files in the same directory for atomic writes
             encrypted_file = self.downloads_dir / f"{uuid.uuid4()}.enc"
             decrypted_file = self.downloads_dir / f"{uuid.uuid4()}.tmp"
 
@@ -143,7 +143,6 @@ class Download:
             62: b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',
         }
 
-        # Read-modify-write in one operation
         with filename.open('r+b') as file:
             for offset, data in patches.items():
                 file.seek(offset)
@@ -172,10 +171,11 @@ class Download:
         ]
 
         try:
-            proc = await asyncio.create_subprocess_exec(*cmd,
-                                                        stdout=asyncio.subprocess.PIPE,
-                                                        stderr=asyncio.subprocess.PIPE,
-                                                        )
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
             _, stderr = await proc.communicate()
 
             if proc.returncode != 0:
@@ -203,7 +203,6 @@ class Download:
                 except Exception as e:
                     LOGGER(__name__).warning(f"Failed to embed cover: {e}")
 
-            # --- Text Metadata ---
             audio["ALBUM"] = [self.track.album]
             audio["ARTIST"] = [self.track.artist]
             audio["TITLE"] = [self.track.name]
@@ -213,14 +212,14 @@ class Download:
             audio["YEAR"] = [str(self.track.year)]
             audio["LYRICS"] = [self.track.lyrics]
             audio["TRACKNUMBER"] = [str(self.track.tc)]
-            audio["COMMENT"] = ["Via IQ7amo | MGIMT"]
+            audio["COMMENT"] = ["Via IQMCBOT | MGIMT"]
             audio["PUBLISHER"] = [self.track.artist]
             audio["DURATION"] = [str(self.track.duration)]
             audio.save()
         except Exception as e:
-            LOGGER.error(f"Failed to add comments: {e}", exc_info=True)
+            logger.error(f"Failed to add comments: {e}", exc_info=True)
 
-    async def download_file(self, url: str, file_name: str = "") -> str | Error:
+    async def download_file(self, url: str, file_name: str = "") -> Union[str, Error]:
         if not url:
             return Error(code=400, message="No URL provided")
 
@@ -240,7 +239,6 @@ class Download:
                 cd = response.headers.get("content-disposition", "")
                 if "filename=" in cd:
                     file_name = cd.split("filename=")[-1].strip('"')
-
                 elif not file_name:
                     parsed_url = urlparse(url)
                     if url_name := Path(parsed_url.path).name:
