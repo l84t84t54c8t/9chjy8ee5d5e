@@ -37,7 +37,7 @@ class InvalidHexKeyError(Exception):
 class Download:
     def __init__(self, track: Optional[Union[Spotify, TrackResponse]] = None):
         self.track = track
-        self.downloads_dir = config.DOWNLOAD_PATH
+        self.downloads_dir = config.DOWNLOADS_DIR
         self.downloads_dir.mkdir(parents=True, exist_ok=True, mode=0o755)
         if isinstance(track, TrackResponse):
             filename = str(uuid.uuid4())
