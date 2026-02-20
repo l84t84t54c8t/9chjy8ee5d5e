@@ -3,10 +3,9 @@ import html
 import uuid
 from typing import Union, List, Optional
 
-from pyrogram import Client, filters
+from pyrogram import Client, StopPropagation, filters
 from pyrogram.types import Message, InputMediaPhoto, InputMediaVideo, InputMediaAnimation, InputMediaAudio
 from pyrogram.errors import RPCError
-from pyrogram.handlers import StopPropagation
 
 from AlinaMusic import app
 from AlinaMusic.utils._apisnap import ApiData
