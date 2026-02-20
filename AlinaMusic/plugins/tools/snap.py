@@ -162,7 +162,7 @@ async def _handle_media_upload(
 
             local_file = await Download(None).download_file(media_url, file_name)
             if isinstance(local_file, Error):  # Assuming you kept the Error class
-                LOGGER.warning(f"❌ Media download failed: {local_file.message}")
+                LOGGER(__name__).warning(f"❌ Media download failed: {local_file.message}")
                 return local_file.message
 
             try:
@@ -179,7 +179,7 @@ async def _handle_media_upload(
                 LOGGER.warning(f"❌ Local upload failed: {ex}")
                 return str(ex)
         else:
-            LOGGER.warning(f"❌ Media upload failed: {e}")
+            LOGGER(__name__).warning(f"❌ Media upload failed: {e}")
             return str(e)
 
 
@@ -208,7 +208,7 @@ async def _send_media_album(
         await message.reply_media_group(media_list)
         return None
     except Exception as e:
-        LOGGER.warning(f"❌ Media album upload failed: {e} (type: {media_type})")
+        LOGGER(__name__).warning(f"❌ Media album upload failed: {e} (type: {media_type})")
         return str(e)
 
 
@@ -250,7 +250,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
             else:
                 error = await _send_media_album(client, message, batch, "audio", caption)
             if error:
-                LOGGER.warning(f"❌ Failed to send audio(s): {error}")
+                LOGGER(__name__).warning(f"❌ Failed to send audio(s): {error}")
 
     # --- Videos ---
     if api_data.videos:
@@ -272,7 +272,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
         videos_with_audio, videos_without_audio = [], []
         for url, result in zip(video_urls, results):
             if isinstance(result, Exception):
-                LOGGER.warning(f"❌ Failed to check audio for {url}: {result}")
+                LOGGER(__name__).warning(f"❌ Failed to check audio for {url}: {result}")
                 continue
             (videos_with_audio if result else videos_without_audio).append(url)
 
@@ -298,7 +298,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
                 current_caption = caption if i == 0 else None
                 error = await _handle_media_upload(client, message, url, "animation", reply, current_caption)
                 if error:
-                    LOGGER.warning(f"❌ Failed to send animation: {error}")
+                    LOGGER(__name__).warning(f"❌ Failed to send animation: {error}")
 
     await reply.delete()
 
