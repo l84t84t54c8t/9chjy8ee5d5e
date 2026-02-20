@@ -60,6 +60,14 @@ SAVE_SNAP_PATTERNS = [
         r"(?i)https?://(?:www\.)?(?:instagram\.com|instagr\.am)/(?:p|reel|reels|tv|stories/(?:highlights/)?[\w._-]+)?/?[\w._-]*"
     ),
 
+    # TikTok
+    re.compile(
+        r"(?i)https?://(?:www\.|m\.)?(?:"
+        r"tiktok\.com/@[\w.-]+/(?:video|photo)/\d+|"
+        r"tiktok\.com/(?:t|v)/\d+|"
+        r"vm\.tiktok\.com/[\w-]+|"
+        r"vt\.tiktok\.com/[\w-]+)"
+    ),
 
     # Pinterest
     re.compile(
