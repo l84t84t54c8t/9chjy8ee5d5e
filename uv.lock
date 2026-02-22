@@ -181,13 +181,13 @@ requires-dist = [
     { name = "aiofiles", specifier = "==25.1.0" },
     { name = "aiohttp", specifier = "==3.13.3" },
     { name = "apscheduler", specifier = "==3.11.2" },
-    { name = "async-lru", specifier = "==2.1.0" },
+    { name = "async-lru", specifier = "==2.2.0" },
     { name = "beautifulsoup4", specifier = "==4.14.3" },
     { name = "cachetools", specifier = "==7.0.1" },
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==7.1.2" },
+    { name = "g4f", specifier = "==7.1.5" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.46" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -195,7 +195,7 @@ requires-dist = [
     { name = "gtts", specifier = "==2.5.4" },
     { name = "gunicorn", specifier = "==25.1.0" },
     { name = "heroku3", specifier = "==5.2.1" },
-    { name = "kurigram", specifier = "==2.2.18" },
+    { name = "kurigram", specifier = "==2.2.19" },
     { name = "lyricsgenius", specifier = "==3.7.6" },
     { name = "motor", specifier = "==3.7.1" },
     { name = "mukeshapi", specifier = "==0.7.4" },
@@ -228,7 +228,7 @@ requires-dist = [
     { name = "uvloop", specifier = "==0.22.1" },
     { name = "wget", specifier = "==3.2" },
     { name = "youtube-search-python", specifier = "==1.6.6" },
-    { name = "yt-dlp", specifier = "==2026.2.4" },
+    { name = "yt-dlp", specifier = "==2026.2.21" },
 ]
 
 [[package]]
@@ -276,11 +276,11 @@ wheels = [
 
 [[package]]
 name = "async-lru"
-version = "2.1.0"
+version = "2.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ef/c3/bbf34f15ea88dfb649ab2c40f9d75081784a50573a9ea431563cab64adb8/async_lru-2.1.0.tar.gz", hash = "sha256:9eeb2fecd3fe42cc8a787fc32ead53a3a7158cc43d039c3c55ab3e4e5b2a80ed", size = 12041, upload-time = "2026-01-17T22:52:18.931Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/8a/ca724066c32a53fa75f59e0f21aa822fdaa8a0dffa112d223634e3caabf9/async_lru-2.2.0.tar.gz", hash = "sha256:80abae2a237dbc6c60861d621619af39f0d920aea306de34cb992c879e01370c", size = 14654, upload-time = "2026-02-20T19:11:43.848Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2e/e9/eb6a5db5ac505d5d45715388e92bced7a5bb556facc4d0865d192823f2d2/async_lru-2.1.0-py3-none-any.whl", hash = "sha256:fa12dcf99a42ac1280bc16c634bbaf06883809790f6304d85cdab3f666f33a7e", size = 6933, upload-time = "2026-01-17T22:52:17.389Z" },
+    { url = "https://files.pythonhosted.org/packages/13/5c/af990f019b8dd11c5492a6371fe74a5b0276357370030b67254a87329944/async_lru-2.2.0-py3-none-any.whl", hash = "sha256:e2c1cf731eba202b59c5feedaef14ffd9d02ad0037fcda64938699f2c380eafe", size = 7890, upload-time = "2026-02-20T19:11:42.273Z" },
 ]
 
 [[package]]
@@ -652,7 +652,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "7.1.2"
+version = "7.1.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -661,9 +661,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cd/ae/f38bdfaa5fc3ea28cfecf8e1fed0b7bf8133be880ef6ed5c49e49542d8c9/g4f-7.1.2.tar.gz", hash = "sha256:9bc297a5a987b0eeedc931f8cd6331a5412aa38acca16943303240d3e51e7a46", size = 464334, upload-time = "2026-02-12T17:44:43.91Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0d/da/edfc3f1914ee7c12b8062ea1304761c807c03ea118fd6840b1f8f3c01c9f/g4f-7.1.5.tar.gz", hash = "sha256:3d36133e8a06368e9d31c36d9ceaf18f27b913be7ceeb6ae0c5dcb4bb2c04eb0", size = 467267, upload-time = "2026-02-21T11:34:26.241Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d2/aa/557765043a8510902cbcd740def9cd669d2a894472821552349fe5c22cb3/g4f-7.1.2-py3-none-any.whl", hash = "sha256:39aee026b1c9d158c3b1cc1fff65a0156eb4e6ac2fa78d09510885ba69bcdc3c", size = 557144, upload-time = "2026-02-12T17:44:41.737Z" },
+    { url = "https://files.pythonhosted.org/packages/30/b8/1aa6c2439264b4b0211e723b6f20893aaff1c51329e4c4e8f61b27c8328c/g4f-7.1.5-py3-none-any.whl", hash = "sha256:275a534c9c71f160776918a5b2cbe89a755be8430a4135dfb8dfc69a548e4c1a", size = 560413, upload-time = "2026-02-21T11:34:24.221Z" },
 ]
 
 [[package]]
@@ -879,15 +879,15 @@ wheels = [
 
 [[package]]
 name = "kurigram"
-version = "2.2.18"
+version = "2.2.19"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyaes" },
     { name = "pysocks" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/31/f6/75046b5c13c4fd2571a6239abc2cc5abc3a41fcc9d4a8a949513897829e8/kurigram-2.2.18.tar.gz", hash = "sha256:f0a47163fde696f8558356da5955e8015ad5da6cf67063e251995a250e5a79c0", size = 551890, upload-time = "2026-01-28T12:35:39.921Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/3c/0c5469b66ea5ad887d7b877b08113726e6d67ef622442c8dd7adbcf9e352/kurigram-2.2.19.tar.gz", hash = "sha256:6d86a870834527e91c6308f8307796a985a437a39e8112e3bc7a649c6d1f7daa", size = 557685, upload-time = "2026-02-20T09:36:08.844Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5f/c8/43074fa3fd903995d8127848b306b9235a3c2e7ce2119feea910bbe9c1bc/kurigram-2.2.18-py3-none-any.whl", hash = "sha256:18aa4f70fb6f74f5763248c0d13ed3b5a999081fec980ae2f9b6483c51171bb2", size = 5457052, upload-time = "2026-01-28T12:35:37.882Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/00/7b4354395f7adcbf862af968a989f45f690542c4f0b458dc4cc7c10d2a40/kurigram-2.2.19-py3-none-any.whl", hash = "sha256:fa255cfc1aaa4b9be9ed3120af612a460a3e1c78d872b6090717ea77ca31dbf8", size = 5494166, upload-time = "2026-02-20T09:36:07.095Z" },
 ]
 
 [[package]]
@@ -2289,9 +2289,9 @@ wheels = [
 
 [[package]]
 name = "yt-dlp"
-version = "2026.2.4"
+version = "2026.2.21"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/16/be/8e099f3f34bac6851490525fb1a8b62d525a95fcb5af082e8c52ba884fb5/yt_dlp-2026.2.4.tar.gz", hash = "sha256:24733ef081116f29d8ee6eae7a48127101e6c56eb7aa228dd604a60654760022", size = 3100305, upload-time = "2026-02-04T00:49:27.043Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/d9/55ffff25204733e94a507552ad984d5a8a8e4f9d1f0d91763e6b1a41c79b/yt_dlp-2026.2.21.tar.gz", hash = "sha256:4407dfc1a71fec0dee5ef916a8d4b66057812939b509ae45451fa8fb4376b539", size = 3116630, upload-time = "2026-02-21T20:40:53.522Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/96/38/b17cbeaf6712a4c1b97f7f9ec3a55f3a8ddee678cc88742af47dca0315b7/yt_dlp-2026.2.4-py3-none-any.whl", hash = "sha256:d6ea83257e8127a0097b1d37ee36201f99a292067e4616b2e5d51ab153b3dbb9", size = 3299165, upload-time = "2026-02-04T00:49:25.31Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/40/664c99ee36d80d84ce7a96cd98aebcb3d16c19e6c3ad3461d2cf5424040e/yt_dlp-2026.2.21-py3-none-any.whl", hash = "sha256:0d8408f5b6d20487f5caeb946dfd04f9bcd2f1a3a125b744a0a982b590e449f7", size = 3313392, upload-time = "2026-02-21T20:40:51.514Z" },
 ]
