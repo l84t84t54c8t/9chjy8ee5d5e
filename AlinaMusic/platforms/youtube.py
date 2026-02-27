@@ -57,8 +57,6 @@ class YouTube:
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
-        # Avoid exhausting file descriptors when many requests invoke yt-dlp
-        # concurrently (cookie files/sockets are opened per YoutubeDL instance).
         self.ytdlp_semaphore = asyncio.Semaphore(4)
 
     async def _run_limited(self, coro):
@@ -389,7 +387,7 @@ class YouTube:
         # 🔹 Try Fallen API first for audio-only (non-video) requests
         if not video and config.API_KEY and config.API_URL:
             LOGGER(__name__).info(f"[API] Attempting download via Fallen API for: {link}")
-            if file_path := await self.fallen.download_track(link):
+            if file_path := await self.fallen.download_track(video_id, link):
                 LOGGER(__name__).info(f"[API] Successfully downloaded via API: {file_path}")
                 return file_path, True  # direct = True since it's a local file
 
