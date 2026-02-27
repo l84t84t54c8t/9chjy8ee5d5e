@@ -25,8 +25,9 @@ from pyrogram.errors import (
     FloodWait,
     MessageIdInvalid,
     MessageNotModified,
+    PeerIdInvalid,
 )
-from pyrogram.handlers import MessageHandler
+from pyrogram.handlers import MessageHandler, RawUpdateHandler
 from pyrogram.types import (
     BotCommand,
     BotCommandScopeAllChatAdministrators,
@@ -84,6 +85,16 @@ class AlinaBot(Client):
             workers=50,
         )
         self.loaded_plug_counts = 0
+        # Keep raw-update polling alive when Telegram sends updates with
+        # unresolved/missing peers (commonly seen around story-related updates).
+        self.add_handler(RawUpdateHandler(self._ignore_peer_id_invalid), group=-1)
+
+    async def _ignore_peer_id_invalid(self, _, update, users, chats):
+        try:
+            _ = (update, users, chats)
+        except PeerIdInvalid:
+            LOGGER(__name__).warning("Ignored raw update with invalid peer reference.")
+            return
 
     def on_message(self, filters=None, group=0):
         def decorator(func):
@@ -105,6 +116,7 @@ class AlinaBot(Client):
                     ChatSendPhotosForbidden,
                     MessageNotModified,
                     MessageIdInvalid,
+                    PeerIdInvalid,
                 ):
                     pass
                 except StopPropagation:
