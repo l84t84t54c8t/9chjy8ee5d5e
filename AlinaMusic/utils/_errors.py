@@ -5,11 +5,12 @@
 
 class Error:
     """Error response model"""
-    def __init__(self, message: str):
+    def __init__(self, message: str, code: int | None = None):
         self.message = message
+        self.code = code
     
     def __repr__(self):
-        return f"Error(message='{self.message}')"
+        return f"Error(message='{self.message}', code={self.code})"
     
     def __str__(self):
         return self.message
