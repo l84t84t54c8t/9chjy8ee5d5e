@@ -297,18 +297,31 @@ class YouTube:
             else:
                 details = info_dict
 
+            video_id = details.get("id")
+            track_link = details.get("webpage_url") or details.get("url")
+            if track_link and track_link.startswith("/"):
+                track_link = f"https://www.youtube.com{track_link}"
+            if not track_link and video_id:
+                track_link = f"{self.base}{video_id}"
+            if not track_link:
+                track_link = q
+
+            thumbs = details.get("thumbnails") or []
+            thumbnail = thumbs[0].get("url") if thumbs else None
+            if not thumbnail and video_id:
+                thumbnail = f"https://img.youtube.com/vi/{video_id}/hqdefault.jpg"
+
+            duration = details.get("duration")
             info = {
-                "title": details["title"],
-                "link": details["url"],
-                "vidid": details["id"],
+                "title": details.get("title"),
+                "link": track_link,
+                "vidid": video_id,
                 "duration_min": (
-                    seconds_to_min(details["duration"])
-                    if details["duration"] != 0
-                    else None
+                    seconds_to_min(duration) if duration not in (None, 0) else None
                 ),
-                "thumb": details["thumbnails"][0]["url"],
+                "thumb": thumbnail,
             }
-            return info, details["id"]
+            return info, video_id
 
     @alru_cache(maxsize=None)
     @asyncify
