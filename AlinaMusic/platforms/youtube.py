@@ -387,7 +387,7 @@ class YouTube:
         # 🔹 Try Fallen API first for audio-only (non-video) requests
         if not video and config.API_KEY and config.API_URL:
             LOGGER(__name__).info(f"[API] Attempting download via Fallen API for: {link}")
-            if file_path := await self.fallen.download_track(video_id, link):
+            if file_path := await self.fallen.download_track(videoid, link):
                 LOGGER(__name__).info(f"[API] Successfully downloaded via API: {file_path}")
                 return file_path, True  # direct = True since it's a local file
 
