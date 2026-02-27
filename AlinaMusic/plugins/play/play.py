@@ -556,7 +556,7 @@ async def play_commnd(
                 buttons = track_markup(
                     _,
                     track_id,
-                    message.from_user.id,
+                    user_id,
                     "c" if channel else "g",
                     "f" if fplay else "d",
                 )
