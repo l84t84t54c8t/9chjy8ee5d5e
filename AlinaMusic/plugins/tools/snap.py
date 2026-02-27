@@ -253,7 +253,7 @@ async def insta_cmd(client: Client, message: Message) -> None:
     raise StopPropagation
 
 
-@app.on_message(Filter.save_snap())
+@app.on_message(filters.private & Filter.save_snap())
 async def insta_autodetect(client: Client, message: Message):
     api = ApiData(message.text.strip())
     valid_url = api.extract_save_snap_url()
