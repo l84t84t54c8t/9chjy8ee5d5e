@@ -1,9 +1,10 @@
+import asyncio
 import os
 import re
 import uuid
-import asyncio
 import aiohttp
 import urllib.parse
+from typing import Dict, Optional
 from pathlib import Path
 from dataclasses import dataclass
 
@@ -20,7 +21,7 @@ class MusicTrack:
     cdnurl: str
     url: str
     id: str
-    key: str = None
+    key: Optional[str] = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "MusicTrack":
@@ -39,14 +40,15 @@ class FallenApi:
         self.retries = retries
         self.timeout = aiohttp.ClientTimeout(total=timeout)
         self.download_dir = Path("downloads")
+        self.download_dir.mkdir(exist_ok=True)
 
-    def _get_headers(self) -> dict[str, str]:
+    def _get_headers(self) -> Dict[str, str]:
         return {
             "X-API-Key": self.api_key,
             "Accept": "application/json",
         }
 
-    async def get_track(self, url: str) -> MusicTrack | None:
+    async def get_track(self, url: str) -> Optional[MusicTrack]:
         endpoint = f"{self.api_url}/api/track?url={urllib.parse.quote(url)}"
 
         for attempt in range(1, self.retries + 1):
@@ -70,18 +72,18 @@ class FallenApi:
             except Exception as e:
                 LOGGER(__name__).warning(f"[UNEXPECTED ERROR] {e}")
 
-            await asyncio.sleep(4)
+            await asyncio.sleep(1)
 
         LOGGER(__name__).warning("[FAILED] All retry attempts exhausted.")
         return None
 
-    async def download_cdn(self, video_id: str, cdn_url: str) -> str | None:
+    async def download_cdn(self, cdn_url: str) -> Optional[str]:
         for attempt in range(1, self.retries + 1):
             try:
                 async with aiohttp.ClientSession(timeout=self.timeout) as session:
                     async with session.get(cdn_url) as resp:
                         if resp.status != 200:
-                            logger.warning(f"[HTTP {resp.status}] Failed to download from {cdn_url}")
+                            LOGGER(__name__).warning(f"[HTTP {resp.status}] Failed to download from {cdn_url}")
                             return None
 
                         cd = resp.headers.get("Content-Disposition")
@@ -101,42 +103,42 @@ class FallenApi:
                                 if chunk:
                                     f.write(chunk)
 
+                        LOGGER(__name__).info(f"Download complete: {save_path}")
                         return str(save_path)
 
             except aiohttp.ClientError as e:
-                pass
+                LOGGER(__name__).warning(f"[NETWORK ERROR] Attempt {attempt}/{self.retries} failed: {e}")
             except asyncio.TimeoutError:
-                pass
+                LOGGER(__name__).warning(f"[TIMEOUT] Attempt {attempt}/{self.retries} exceeded timeout.")
             except Exception as e:
-                logger.warning(f"[{video_id}]: {e}")
+                LOGGER(__name__).warning(f"[UNEXPECTED ERROR] {e}")
 
-            await asyncio.sleep(4)
+            await asyncio.sleep(1)
 
-        LOGGER(__name__).warning(f"[{video_id}]: Download failed.")
+        LOGGER(__name__).warning("[FAILED] CDN download attempts exhausted.")
         return None
 
-    async def download_track(self, video_id: str, url: str) -> str | None:
-        for file in os.scandir(self.download_dir):
-            if file.is_file() and video_id in file.name:
-                return str(file.path)
-
+    async def download_track(self, url: str) -> Optional[str]:
         track = await self.get_track(url)
         if not track:
             LOGGER(__name__).warning("[❌] No track metadata found.")
             return None
 
         dl_url = track.cdnurl
-        if re.match(r"https?://t\.me/([^/]+)/(\d+)", dl_url):
+        tg_match = re.match(r"https?://t\.me/([^/]+)/(\d+)", dl_url)
+        if tg_match:
+            chat, msg_id = tg_match.groups()
             try:
-                msg = await app.get_messages(message_ids=dl_url)
-                file_path = await msg.download()
+                msg = await app.get_messages(chat_id=chat, message_ids=int(msg_id))
+                file_path = await msg.download(file_name=self.download_dir)
+                LOGGER(__name__).info(f"Telegram media downloaded: {file_path}")
                 return file_path
             except errors.FloodWait as e:
                 LOGGER(__name__).warning(f"[FLOODWAIT] Sleeping {e.value}s before retry.")
-                await asyncio.sleep(e.value + 60)
+                await asyncio.sleep(e.value)
                 return await self.download_track(url)
             except Exception as e:
                 LOGGER(__name__).warning(f"[TG DOWNLOAD ERROR] {e}")
                 return None
 
-        return await self.download_cdn(video_id, dl_url)
+        return await self.download_cdn(dl_url)
