@@ -19,10 +19,6 @@ from AlinaMusic.logging import LOGGER
 
 
 
-# ---------------------------------------------------------------------------
-# Utility: audio stream detection via ffprobe
-# ---------------------------------------------------------------------------
-
 async def has_audio_stream(url: str) -> bool:
     cmd = [
         'ffprobe',
@@ -46,11 +42,6 @@ async def has_audio_stream(url: str) -> bool:
         return False
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
-
 
 def batch_chunks(items: List[str], size: int = 10) -> List[List[str]]:
     return [items[i:i + size] for i in range(0, len(items), size)]
@@ -72,7 +63,7 @@ async def _handle_media_upload(
     }.get(media_type)
 
     if not send_func:
-        return Exception("Unsupported media type")
+        return Exception("جۆری میدیا پشتگیری نەکراوە")
 
     try:
         if media_type == "photo":
@@ -137,7 +128,7 @@ async def _send_media_album(
         elif media_type == "audio":
             media_list.append(InputMediaAudio(media=url, caption=cap, parse_mode=ParseMode.HTML))
         else:
-            return Exception("Unsupported media type")
+            return Exception("جۆری میدیا پشتگیری نەکراوە")
 
     try:
         await client.send_media_group(
@@ -156,12 +147,12 @@ async def _send_media_album(
 
 
 async def process_insta_query(client: Client, message: Message, query: str) -> None:
-    reply = await message.reply_text("⏳ Processing...")
+    reply = await message.reply_text("<b>⏳ دادەبەزێت کەمێک چاوەڕێ بکە...</b>")
     api = ApiData(query)
     api_data: Union[SnapResponse, None] = await api.get_snap()
     
     if not api_data:
-        await reply.edit_text("❌ Error: No results found")
+        await reply.edit_text("❌ هەڵە: هیچ ئەنجامێ نەدۆزرایەوە")
         return
 
     raw_caption = api_data.title or "#FA"
@@ -180,7 +171,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
             )
 
             if error:
-                await reply.edit_text(f"❌ Failed to send photo(s): {error}")
+                await reply.edit_text(f"❌ شکستی هێنا لە ناردنی وێنە: {error}")
                 return
 
     # --- Handle Audio ---
@@ -192,7 +183,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
                     if len(batch) == 1
                     else _send_media_album(client, message, batch, "audio", caption)
             ):
-                LOGGER(__name__).warning(f"❌ Failed to send audio(s): {error}")
+                LOGGER(__name__).warning(f"❌ شکستی هێنا لە ناردنی دەنگ: {error}")
 
     # --- Handle Videos ---
     if api_data.videos:
@@ -203,7 +194,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
 
         if len(video_urls) == 1:
             if error := await _handle_media_upload(client, message, video_urls[0], "video", reply, caption):
-                await reply.edit_text(f"❌ Failed to send video: {error}")
+                await reply.edit_text(f"❌ شکستی هێنالە ناردنی ڤیدیۆ: {error}")
             else:
                 await reply.delete()
             return
@@ -212,12 +203,12 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
         videos_with_audio, videos_without_audio = [], []
         for url, result in zip(video_urls, results):
             if isinstance(result, Exception):
-                LOGGER(__name__).warning(f"❌ Failed to check audio for {url}: {result}")
+                LOGGER(__name__).warning(f"❌ شکستی هێنا لە پشکنینی دەنگ لە {url}: {result}")
                 continue
             (videos_with_audio if result else videos_without_audio).append(url)
 
         if not videos_with_audio and not videos_without_audio:
-            await reply.edit_text("❌ No valid videos found.")
+            await reply.edit_text("❌ هیچ ڤیدیۆیەک نەدۆزرایەوە.")
             return
 
         for batch in batch_chunks(videos_with_audio, 10):
@@ -227,7 +218,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
                 else _send_media_album(client, message, batch, "video", caption)
             )
             if error:
-                await reply.edit_text(f"❌ Failed to send video(s): {error}")
+                await reply.edit_text(f"❌ شکستی هێنا لەناردنی ڤیدیۆ: {error}")
                 return
             await asyncio.sleep(1)
 
@@ -239,7 +230,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
         for i, url in enumerate(videos_without_audio):
             current_caption = caption if i == 0 else None
             if error := await _handle_media_upload(client, message, url, "animation", reply, current_caption):
-                LOGGER(__name__).warning(f"❌ Failed to send animation: {error}")
+                LOGGER(__name__).warning(f"❌ شکستی هێنا لە ناردنی گیف: {error}")
 
     await reply.delete()
     return
@@ -249,13 +240,13 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
 async def insta_cmd(client: Client, message: Message) -> None:
     parts = message.text.split(" ", 1)
     if len(parts) < 2 or not parts[1].strip():
-        await message.reply_text("Please provide a valid search query.")
+        await message.reply_text("تکایە دەستەواژەیەکی گەڕانی دروست بنووسە.")
         return None
 
     api = ApiData(parts[1].strip())
     valid_url = api.extract_save_snap_url()
     if not valid_url:
-        await message.reply_text("Please provide a valid search query.")
+        await message.reply_text("تکایە دەستەواژەیەکی گەڕانی دروست بنووسە.")
         return None
 
     await process_insta_query(client, message, valid_url)
