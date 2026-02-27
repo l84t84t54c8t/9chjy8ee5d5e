@@ -57,6 +57,13 @@ class YouTube:
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+        # Avoid exhausting file descriptors when many requests invoke yt-dlp
+        # concurrently (cookie files/sockets are opened per YoutubeDL instance).
+        self.ytdlp_semaphore = asyncio.Semaphore(4)
+
+    async def _run_limited(self, coro):
+        async with self.ytdlp_semaphore:
+            return await coro
 
     async def exists(self, link: str, videoid: bool | str = None):
         if videoid:
@@ -504,14 +511,14 @@ class YouTube:
                 return os.path.join("downloads", filename)
 
         if songvideo:
-            return await song_video_dl(), True
+            return await self._run_limited(song_video_dl()), True
 
         elif songaudio:
-            return await song_audio_dl(), True
+            return await self._run_limited(song_audio_dl()), True
 
         elif video:
             if await is_on_off(config.YTDOWNLOADER):
-                downloaded_file = await video_dl()
+                downloaded_file = await self._run_limited(video_dl())
                 direct = True
             else:
                 cookie = self.get_cookies()
@@ -536,10 +543,10 @@ class YouTube:
                     downloaded_file = stdout.decode().split("\n")[0]
                     direct = False  # streaming URL
                 else:
-                    downloaded_file = await video_dl()
+                    downloaded_file = await self._run_limited(video_dl())
                     direct = True
         else:
-            downloaded_file = await audio_dl()
+            downloaded_file = await self._run_limited(audio_dl())
             direct = True
 
         return downloaded_file, direct
