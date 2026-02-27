@@ -1,10 +1,11 @@
-import asyncio
 import html
 import uuid
 from typing import Union, List, Optional
+import asyncio
 
 from pyrogram import Client, StopPropagation, filters
-from pyrogram.types import Message, InputMediaPhoto, InputMediaVideo, InputMediaAnimation, InputMediaAudio
+from pyrogram.types import Message, InputMediaPhoto, InputMediaVideo, InputMediaAudio, InputMediaAnimation
+from pyrogram.enums import ParseMode
 from pyrogram.errors import RPCError
 
 from AlinaMusic import app
@@ -49,6 +50,8 @@ async def has_audio_stream(url: str) -> bool:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
+
 def batch_chunks(items: List[str], size: int = 10) -> List[List[str]]:
     return [items[i:i + size] for i in range(0, len(items), size)]
 
@@ -60,44 +63,55 @@ async def _handle_media_upload(
     media_type: str,
     reply_message: Message,
     text: Optional[str] = None,
-) -> Optional[Error]:
-    """
-    Send a single media item. Falls back to local download if Telegram
-    cannot curl the remote URL.
-    """
-    send_map = {
+) -> Optional[Exception]:
+    send_func = {
         "photo": message.reply_photo,
         "video": message.reply_video,
         "animation": message.reply_animation,
         "audio": message.reply_audio,
-    }
-    send_func = send_map.get(media_type)
+    }.get(media_type)
+
     if not send_func:
-        return Error(message="جۆری میدیا پشتگیری نەکراوە")
+        return Exception("Unsupported media type")
 
     try:
-        result = await send_func(media_url, caption=text)
+        if media_type == "photo":
+            result = await send_func(photo=media_url, caption=text)
+        elif media_type == "video":
+            result = await send_func(video=media_url, caption=text)
+        elif media_type == "animation":
+            result = await send_func(animation=media_url, caption=text)
+        elif media_type == "audio":
+            result = await send_func(audio=media_url, caption=text)
+        
         return None
+        
     except RPCError as e:
-        # Telegram couldn't fetch the URL — download locally and retry
-        if "WEBPAGE_CURL_FAILED" not in str(e) and "FILE_REFERENCE_EXPIRED" not in str(e):
-            LOGGER(__name__).warning(f"❌ Media upload failed: {e}")
-            return Error(message=str(e))
+        if "WEBPAGE_CURL_FAILED" in str(e):
+            file_ext = ".mp4" if media_type in {"video", "animation"} else ".jpg"
+            file_name = f"{uuid.uuid4()}{file_ext}"
 
-    file_ext = ".mp4" if media_type in {"video", "animation"} else ".jpg"
-    file_name = f"{uuid.uuid4()}{file_ext}"
+            local_file = await Download(None).download_file(media_url, file_name)
+            if isinstance(local_file, Exception):
+                LOGGER(__name__).warning(f"❌ Media download failed: {local_file}")
+                return local_file
 
-    local_file = await Download(None).download_file(media_url, file_name)
-    if isinstance(local_file, Error):
-        LOGGER(__name__).warning(f"❌ Media download failed: {local_file.message}")
-        return local_file
-
-    try:
-        await send_func(local_file, caption=text)
-        return None
-    except RPCError as e:
-        LOGGER(__name__).warning(f"❌ Media upload (local) failed: {e}")
-        return Error(message=str(e))
+            try:
+                if media_type == "photo":
+                    await send_func(photo=local_file, caption=text)
+                elif media_type == "video":
+                    await send_func(video=local_file, caption=text)
+                elif media_type == "animation":
+                    await send_func(animation=local_file, caption=text)
+                elif media_type == "audio":
+                    await send_func(audio=local_file, caption=text)
+                return None
+            except RPCError as e2:
+                LOGGER(__name__).warning(f"❌ Media upload failed: {e2}")
+                return e2
+        
+        LOGGER(__name__).warning(f"❌ Media upload failed: {e}")
+        return e
 
 
 async def _send_media_album(
@@ -106,58 +120,54 @@ async def _send_media_album(
     media_urls: List[str],
     media_type: str,
     caption: str = None,
-) -> Optional[Error]:
-    """
-    Send a media group (album). Pyrogram accepts InputMedia* objects.
-    Caption is attached only to the first item.
-    """
-    _type_map = {
-        "photo": InputMediaPhoto,
-        "video": InputMediaVideo,
-        "animation": InputMediaAnimation,
-        "audio": InputMediaAudio,
-    }
-    media_cls = _type_map.get(media_type)
-    if not media_cls:
-        return Error(message="جۆری میدیا پشتگیری نەکراوە")
-
-    media_group = [
-        media_cls(url, caption=caption if idx == 0 else None, parse_mode="HTML")
-        for idx, url in enumerate(media_urls)
-    ]
+) -> Optional[Exception]:
+    media_list = []
+    
+    for idx, url in enumerate(media_urls):
+        # Only first item gets caption
+        cap = caption if idx == 0 else None
+        
+        if media_type == "photo":
+            media_list.append(InputMediaPhoto(media=url, caption=cap, parse_mode=ParseMode.HTML))
+        elif media_type == "video":
+            media_list.append(InputMediaVideo(media=url, caption=cap, parse_mode=ParseMode.HTML))
+        elif media_type == "animation":
+            # Pyrogram doesn't have InputMediaAnimation, use InputMediaVideo for animations
+            media_list.append(InputMediaVideo(media=url, caption=cap, parse_mode=ParseMode.HTML))
+        elif media_type == "audio":
+            media_list.append(InputMediaAudio(media=url, caption=cap, parse_mode=ParseMode.HTML))
+        else:
+            return Exception("Unsupported media type")
 
     try:
         await client.send_media_group(
             chat_id=message.chat.id,
-            media=media_group,
-            reply_to_message_id=message.id,
+            media=media_list,
+            reply_to_message_id=message.id
         )
         return None
+        
     except RPCError as e:
         LOGGER(__name__).warning(
-            f"❌ Media album upload failed: {e}\ntype: {media_type}"
+            f"❌ Media album upload failed: {e} \n"
+            f"type: {media_type}"
         )
-        return Error(message=str(e))
+        return e
 
-
-# ---------------------------------------------------------------------------
-# Core processing logic
-# ---------------------------------------------------------------------------
 
 async def process_insta_query(client: Client, message: Message, query: str) -> None:
-    reply = await message.reply_text("<b>⏳ دادەبەزێت کەمێک چاوەڕێ بکە...</b>")
+    reply = await message.reply_text("⏳ Processing...")
     api = ApiData(query)
-    api_data: Union[SnapResponse, Error, None] = await api.get_snap()
-
-    if isinstance(api_data, Error) or not api_data:
-        await reply.edit_text(
-            f"❌ هەڵە: {api_data.message if api_data else 'هیچ ئەنجامێک نەدۆزرایەوە'}"
-        )
+    api_data: Union[SnapResponse, None] = await api.get_snap()
+    
+    if not api_data:
+        await reply.edit_text("❌ Error: No results found")
         return
 
     raw_caption = api_data.title or "#FA"
     if len(raw_caption) >= 1000:
         raw_caption = raw_caption[:1000] + "..."
+
     caption = html.escape(raw_caption)
 
     # --- Handle Images ---
@@ -168,8 +178,9 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
                 if len(api_data.images) == 1
                 else _send_media_album(client, message, batch, "photo", caption)
             )
+
             if error:
-                await reply.edit_text(f"❌ ناردنی ئەلبومی وێنە سەرکەوتوو نەبوو: {error.message}")
+                await reply.edit_text(f"❌ Failed to send photo(s): {error}")
                 return
 
     # --- Handle Audio ---
@@ -177,11 +188,11 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
         audio_urls = [a.url for a in api_data.audios if a.url]
         for batch in batch_chunks(audio_urls, 10):
             if error := await (
-                _handle_media_upload(client, message, batch[0], "audio", reply, caption)
-                if len(batch) == 1
-                else _send_media_album(client, message, batch, "audio", caption)
+                    _handle_media_upload(client, message, batch[0], "audio", reply, caption)
+                    if len(batch) == 1
+                    else _send_media_album(client, message, batch, "audio", caption)
             ):
-                LOGGER(__name__).warning(f"❌ Failed to send audio(s): {error.message}")
+                LOGGER(__name__).warning(f"❌ Failed to send audio(s): {error}")
 
     # --- Handle Videos ---
     if api_data.videos:
@@ -191,18 +202,13 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
             return
 
         if len(video_urls) == 1:
-            if error := await _handle_media_upload(
-                client, message, video_urls[0], "video", reply, caption
-            ):
-                await reply.edit_text(f"❌ ناردنی ڤیدیۆ سەرکەوتوو نەبوو: {error.message}")
+            if error := await _handle_media_upload(client, message, video_urls[0], "video", reply, caption):
+                await reply.edit_text(f"❌ Failed to send video: {error}")
             else:
                 await reply.delete()
             return
 
-        results = await asyncio.gather(
-            *(has_audio_stream(url) for url in video_urls),
-            return_exceptions=True
-        )
+        results = await asyncio.gather(*(has_audio_stream(url) for url in video_urls), return_exceptions=True)
         videos_with_audio, videos_without_audio = [], []
         for url, result in zip(video_urls, results):
             if isinstance(result, Exception):
@@ -211,7 +217,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
             (videos_with_audio if result else videos_without_audio).append(url)
 
         if not videos_with_audio and not videos_without_audio:
-            await reply.edit_text("❌ هیچ ڤیدیۆیەک نەدۆزرایەوە.")
+            await reply.edit_text("❌ No valid videos found.")
             return
 
         for batch in batch_chunks(videos_with_audio, 10):
@@ -221,7 +227,7 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
                 else _send_media_album(client, message, batch, "video", caption)
             )
             if error:
-                await reply.edit_text(f"❌ ناردنی ڤیدیۆ سەرکەوتوو نەبوو: {error.message}")
+                await reply.edit_text(f"❌ Failed to send video(s): {error}")
                 return
             await asyncio.sleep(1)
 
@@ -229,43 +235,38 @@ async def process_insta_query(client: Client, message: Message, query: str) -> N
             await reply.delete()
             return
 
-        # Send muted videos as animations
+        # Send videos without audio as animations
         for i, url in enumerate(videos_without_audio):
             current_caption = caption if i == 0 else None
-            if error := await _handle_media_upload(
-                client, message, url, "animation", reply, current_caption
-            ):
-                LOGGER(__name__).warning(f"❌ Failed to send animation: {error.message}")
+            if error := await _handle_media_upload(client, message, url, "animation", reply, current_caption):
+                LOGGER(__name__).warning(f"❌ Failed to send animation: {error}")
 
     await reply.delete()
+    return
 
 
-# ---------------------------------------------------------------------------
-# Handlers
-# ---------------------------------------------------------------------------
-
-@app.on_message(Filter.command("insta"))
+@app.on_message(filters.command("insta"))
 async def insta_cmd(client: Client, message: Message) -> None:
-    parts = (message.text or "").split(" ", 1)
+    parts = message.text.split(" ", 1)
     if len(parts) < 2 or not parts[1].strip():
-        await message.reply_text("تکایە دەستەواژەیەکی گەڕانی دروست بنووسە.")
-        raise StopPropagation
+        await message.reply_text("Please provide a valid search query.")
+        return None
 
     api = ApiData(parts[1].strip())
     valid_url = api.extract_save_snap_url()
     if not valid_url:
-        await message.reply_text("تکایە دەستەواژەیەکی گەڕانی دروست بنووسە.")
-        raise StopPropagation
+        await message.reply_text("Please provide a valid search query.")
+        return None
 
     await process_insta_query(client, message, valid_url)
     raise StopPropagation
 
 
 @app.on_message(Filter.save_snap())
-async def insta_autodetect(client: Client, message: Message) -> None:
-    api = ApiData((message.text or "").strip())
+async def insta_autodetect(client: Client, message: Message):
+    api = ApiData(message.text.strip())
     valid_url = api.extract_save_snap_url()
     if not valid_url:
-        raise StopPropagation
+        return None
     await process_insta_query(client, message, valid_url)
     raise StopPropagation
