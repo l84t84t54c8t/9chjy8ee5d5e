@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 
 from pyrogram import filters
 from pyrogram.enums import ChatMembersFilter
-from pyrogram.errors import FloodWait
+from pyrogram.errors import FloodWait, PeerIdInvalid
 from pyrogram.raw import types
 
 import config
@@ -57,8 +57,11 @@ async def clean_mode(client, update, users, chats):
         return
     if chats:
         return
-    message_id = update.max_id
-    chat_id = int(f"-100{update.channel_id}")
+    try:
+        message_id = update.max_id
+        chat_id = int(f"-100{update.channel_id}")
+    except PeerIdInvalid:
+        return
     if not await is_cleanmode_on(chat_id):
         return
     if chat_id not in clean:
