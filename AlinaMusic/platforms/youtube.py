@@ -245,16 +245,20 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-        # if link.startswith("http://") or link.startswith("https://"):
-        #     return await self._track(link)
+        if link.startswith("http://") or link.startswith("https://"):
+            return await self._track(link)
         try:
             results = VideosSearch(link, limit=1)
-            for result in (await results.next())["result"]:
-                title = result["title"]
-                duration_min = result["duration"]
-                vidid = result["id"]
-                yturl = result["link"]
-                thumbnail = result["thumbnails"][0]["url"].split("?")[0]
+            result_list = (await results.next()).get("result", [])
+            if not result_list:
+                return await self._track(link)
+
+            result = result_list[0]
+            title = result["title"]
+            duration_min = result["duration"]
+            vidid = result["id"]
+            yturl = result["link"]
+            thumbnail = result["thumbnails"][0]["url"].split("?")[0]
             track_details = {
                 "title": title,
                 "link": yturl,
@@ -274,9 +278,20 @@ class YouTube:
             "format": "best",
             "extract_flat": "in_playlist",
         })
+
+        query = q if q.startswith(("http://", "https://")) else f"ytsearch:{q}"
+
         with YoutubeDL(options) as ydl:
-            info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
-            details = info_dict.get("entries")[0]
+            info_dict = ydl.extract_info(query, download=False)
+
+            if "entries" in info_dict:
+                entries = info_dict.get("entries") or []
+                if not entries:
+                    raise IndexError("No YouTube results found")
+                details = entries[0]
+            else:
+                details = info_dict
+
             info = {
                 "title": details["title"],
                 "link": details["url"],
