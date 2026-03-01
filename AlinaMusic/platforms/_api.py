@@ -39,6 +39,7 @@ class FallenApi:
         self.retries = retries
         self.timeout = aiohttp.ClientTimeout(total=timeout)
         self.download_dir = Path("downloads")
+        self.download_dir.mkdir(parents=True, exist_ok=True)
 
     def _get_headers(self) -> dict[str, str]:
         return {
@@ -128,7 +129,7 @@ class FallenApi:
             chat, msg_id = tg_match.groups()
             try:
                 msg = await app.get_messages(chat_id=chat, message_ids=int(msg_id))
-                file_path = await msg.download(file_name=self.download_dir)
+                file_path = await msg.download(file_name=f"{self.download_dir}/")
                 LOGGER(__name__).info(f"Telegram media downloaded: {file_path}")
                 return file_path
             except errors.FloodWait as e:
