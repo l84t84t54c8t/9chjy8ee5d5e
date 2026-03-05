@@ -16,7 +16,7 @@ from datetime import datetime
 from functools import wraps
 
 from pyromod import listen  # for ask
-from pyrogram import Client, StopPropagation, errors, enums
+from pyrogram import Client, StopPropagation, errors
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import (
     ChatSendMediaForbidden,
@@ -80,7 +80,6 @@ class AlinaBot(Client):
             api_id=config.API_ID,
             api_hash=config.API_HASH,
             bot_token=config.BOT_TOKEN,
-            parse_mode=enums.ParseMode.HTML,
             sleep_threshold=240,
             max_concurrent_transmissions=7,
             workers=50,
