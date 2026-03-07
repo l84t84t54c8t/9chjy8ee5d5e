@@ -11,8 +11,6 @@ import asyncio
 import os
 import re
 import random
-from concurrent.futures import ThreadPoolExecutor
-
 import aiohttp
 
 from async_lru import alru_cache
@@ -54,7 +52,6 @@ class YouTube:
         self.cookie_dir = "AlinaMusic/cookies"
         self.warned = False
         self.fallen = FallenApi()
-        self.executor = ThreadPoolExecutor(max_workers=5)
         self.regex = r"(?:youtube\.com|youtu\.be)"
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
