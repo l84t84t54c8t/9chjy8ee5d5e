@@ -1,9 +1,11 @@
+
 import asyncio
 import os
 import re
 import uuid
 import aiohttp
 import urllib.parse
+from typing import Dict, Optional
 from pathlib import Path
 from dataclasses import dataclass
 
@@ -20,7 +22,7 @@ class MusicTrack:
     cdnurl: str
     url: str
     id: str
-    key: str = None
+    key: Optional[str] = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "MusicTrack":
@@ -41,13 +43,13 @@ class FallenApi:
         self.download_dir = Path("downloads")
         self.download_dir.mkdir(parents=True, exist_ok=True)
 
-    def _get_headers(self) -> dict[str, str]:
+    def _get_headers(self) -> Dict[str, str]:
         return {
             "X-API-Key": self.api_key,
             "Accept": "application/json",
         }
 
-    async def get_track(self, url: str) -> MusicTrack | None:
+    async def get_track(self, url: str) -> Optional[MusicTrack]:
         endpoint = f"{self.api_url}/api/track?url={urllib.parse.quote(url)}"
 
         for attempt in range(1, self.retries + 1):
@@ -71,12 +73,12 @@ class FallenApi:
             except Exception as e:
                 LOGGER(__name__).warning(f"[UNEXPECTED ERROR] {e}")
 
-            await asyncio.sleep(4)
+            await asyncio.sleep(1)
 
         LOGGER(__name__).warning("[FAILED] All retry attempts exhausted.")
         return None
 
-    async def download_cdn(self, cdn_url: str) -> str | None:
+    async def download_cdn(self, cdn_url: str) -> Optional[str]:
         for attempt in range(1, self.retries + 1):
             try:
                 async with aiohttp.ClientSession(timeout=self.timeout) as session:
@@ -97,12 +99,16 @@ class FallenApi:
 
                         save_path = self.download_dir / filename
 
-                        with open(save_path, "wb") as f:
-                            async for chunk in resp.content.iter_chunked(16 * 1024):
-                                if chunk:
-                                    f.write(chunk)
+                        data = bytearray()
+                        async for chunk in resp.content.iter_chunked(16 * 1024):
+                            if chunk:
+                                data.extend(chunk)
 
-                        LOGGER(__name__).info(f"Download complete: {save_path}")
+                        def _write_file():
+                            with open(save_path, "wb") as f:
+                                f.write(data)
+
+                        await asyncio.to_thread(_write_file)
                         return str(save_path)
 
             except aiohttp.ClientError as e:
@@ -112,12 +118,12 @@ class FallenApi:
             except Exception as e:
                 LOGGER(__name__).warning(f"[UNEXPECTED ERROR] {e}")
 
-            await asyncio.sleep(4)
+            await asyncio.sleep(1)
 
         LOGGER(__name__).warning("[FAILED] CDN download attempts exhausted.")
         return None
 
-    async def download_track(self, url: str) -> str | None:
+    async def download_track(self, url: str) -> Optional[str]:
         track = await self.get_track(url)
         if not track:
             LOGGER(__name__).warning("[❌] No track metadata found.")
@@ -126,15 +132,14 @@ class FallenApi:
         dl_url = track.cdnurl
         tg_match = re.match(r"https?://t\.me/([^/]+)/(\d+)", dl_url)
         if tg_match:
-            chat, msg_id = tg_match.groups()
             try:
-                msg = await app.get_messages(chat_id=chat, message_ids=int(msg_id))
-                file_path = await msg.download(file_name=f"{self.download_dir}/")
-                LOGGER(__name__).info(f"Telegram media downloaded: {file_path}")
+                chat_username, message_id = tg_match.groups()
+                msg = await app.get_messages(chat_id=chat_username, message_ids=int(message_id))
+                file_path = await msg.download()
                 return file_path
             except errors.FloodWait as e:
                 LOGGER(__name__).warning(f"[FLOODWAIT] Sleeping {e.value}s before retry.")
-                await asyncio.sleep(e.value + 60)
+                await asyncio.sleep(e.value)
                 return await self.download_track(url)
             except Exception as e:
                 LOGGER(__name__).warning(f"[TG DOWNLOAD ERROR] {e}")
