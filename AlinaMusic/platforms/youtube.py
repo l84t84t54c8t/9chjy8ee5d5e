@@ -343,13 +343,13 @@ class YouTube:
         songvideo: bool | str = None,
         format_id: bool | str = None,
         title: bool | str = None,
-    ) -> str:
+    ) -> str | tuple[str, bool | None]:
         if videoid:
             link = self.base + link
 
         if not video and config.API_KEY and config.API_URL:
             if file_path := await self.fallen.download_track(link):
-                return file_path
+                return file_path, True
 
         @asyncify
         def audio_dl():
