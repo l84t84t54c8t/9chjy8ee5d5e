@@ -41,6 +41,7 @@ class FallenApi:
         self.retries = retries
         self.timeout = aiohttp.ClientTimeout(total=timeout)
         self.download_dir = Path("downloads")
+        self.download_dir.mkdir(parents=True, exist_ok=True)
 
     def _get_headers(self) -> Dict[str, str]:
         return {
@@ -132,7 +133,8 @@ class FallenApi:
         tg_match = re.match(r"https?://t\.me/([^/]+)/(\d+)", dl_url)
         if tg_match:
             try:
-                msg = await app.get_messages(message_ids=dl_url)
+                chat_username, message_id = tg_match.groups()
+                msg = await app.get_messages(chat_id=chat_username, message_ids=int(message_id))
                 file_path = await msg.download()
                 return file_path
             except errors.FloodWait as e:
