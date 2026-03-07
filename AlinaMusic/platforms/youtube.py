@@ -10,6 +10,10 @@
 import asyncio
 import os
 import re
+import random
+from concurrent.futures import ThreadPoolExecutor
+
+import aiohttp
 
 from async_lru import alru_cache
 from py_yt import VideosSearch
@@ -18,6 +22,7 @@ from pyrogram.types import Message
 from yt_dlp import YoutubeDL
 
 import config
+from AlinaMusic.logging import LOGGER
 
 from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.decorators import asyncify
@@ -69,7 +74,7 @@ class YouTube:
         return random.choice(self.cookies)
 
     async def save_cookies(self, urls: list[str]) -> None:
-        logger.info("Saving cookies from urls...")
+        LOGGER(__name__).info("Saving cookies from urls...")
         async with aiohttp.ClientSession() as session:
             for url in urls:
                 name = url.split("/")[-1]
@@ -177,7 +182,7 @@ class YouTube:
         cmd = [
             "yt-dlp",
             f"--cookies",
-            cookies(),
+            self.get_cookies(),
             "-g",
             "-f",
             "best[height<=?720][width<=?1280]",
@@ -459,7 +464,7 @@ class YouTube:
                 command = [
                     "yt-dlp",
                     f"--cookies",
-                    cookies(),
+                    self.get_cookies(),
                     "-g",
                     "-f",
                     "best",
