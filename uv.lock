@@ -183,11 +183,11 @@ requires-dist = [
     { name = "apscheduler", specifier = "==3.11.2" },
     { name = "async-lru", specifier = "==2.2.0" },
     { name = "beautifulsoup4", specifier = "==4.14.3" },
-    { name = "cachetools", specifier = "==7.0.4" },
+    { name = "cachetools", specifier = "==7.0.5" },
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==7.3.0" },
+    { name = "g4f", specifier = "==7.3.1" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.46" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -196,7 +196,7 @@ requires-dist = [
     { name = "gunicorn", specifier = "==25.1.0" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.19" },
-    { name = "lyricsgenius", specifier = "==3.10.0" },
+    { name = "lyricsgenius", specifier = "==3.10.1" },
     { name = "motor", specifier = "==3.7.1" },
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "mutagen", specifier = ">=1.47.0" },
@@ -366,11 +366,11 @@ wheels = [
 
 [[package]]
 name = "cachetools"
-version = "7.0.4"
+version = "7.0.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a1/cc/eb3fd22f3b96b8b70ce456d0854ef08434e5ca79c02bf8db3fc07ccfca87/cachetools-7.0.4.tar.gz", hash = "sha256:7042c0e4eea87812f04744ce6ee9ed3de457875eb1f82d8a206c46d6e48b6734", size = 37379, upload-time = "2026-03-08T21:37:17.133Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/dd/57fe3fdb6e65b25a5987fd2cdc7e22db0aef508b91634d2e57d22928d41b/cachetools-7.0.5.tar.gz", hash = "sha256:0cd042c24377200c1dcd225f8b7b12b0ca53cc2c961b43757e774ebe190fd990", size = 37367, upload-time = "2026-03-09T20:51:29.451Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/83/bc/72adfb3f2ed19eb0317f89ea9b1eeccc670ae46bc394ec2c4ba1dd8c22b7/cachetools-7.0.4-py3-none-any.whl", hash = "sha256:0c8bb1b9ec8194fa4d764accfde602dfe52f70d0f311e62792d4c3f8c051b1e9", size = 13900, upload-time = "2026-03-08T21:37:15.805Z" },
+    { url = "https://files.pythonhosted.org/packages/06/f3/39cf3367b8107baa44f861dc802cbf16263c945b62d8265d36034fc07bea/cachetools-7.0.5-py3-none-any.whl", hash = "sha256:46bc8ebefbe485407621d0a4264b23c080cedd913921bad7ac3ed2f26c183114", size = 13918, upload-time = "2026-03-09T20:51:27.33Z" },
 ]
 
 [[package]]
@@ -652,7 +652,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "7.3.0"
+version = "7.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -661,9 +661,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/1d/5f53ed017e598bbcb3292a331374ba5dc33625ee6e27648649ec6586da08/g4f-7.3.0.tar.gz", hash = "sha256:6147a3998a9dbe1ba517c7d0032567d6d4b5a1efb3857ac79160a99b430ab254", size = 490466, upload-time = "2026-03-06T16:18:45.885Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/a1/c97aafc6dfbd1c1e1d53063d2fc0ec1d77133d94085ab891875b15044dd1/g4f-7.3.1.tar.gz", hash = "sha256:0da4fcb162e366e18904667951c938fb36f257d05d435376f994c7ee3f1f7bc6", size = 490584, upload-time = "2026-03-13T01:51:36.772Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ba/ec/05e2339fb53fc0ad5f4cbf6af4d67ad42e53b4832f4ccd1da7d880b96141/g4f-7.3.0-py3-none-any.whl", hash = "sha256:49f09209b35b4d99fb16ab031513d91d3a73324fe559db8d2af3129bbb551c0d", size = 583468, upload-time = "2026-03-06T16:18:43.553Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/c3/506aa186a8d339e0c738f02ccee047f641e9c8d63c3ed708b7d3aca853a4/g4f-7.3.1-py3-none-any.whl", hash = "sha256:b750abb85f9b83c4061fedc37de6d348875586f79513c719fade89d58bccb82f", size = 583491, upload-time = "2026-03-13T01:51:34.82Z" },
 ]
 
 [[package]]
@@ -984,15 +984,15 @@ wheels = [
 
 [[package]]
 name = "lyricsgenius"
-version = "3.10.0"
+version = "3.10.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9e/76/77894fb8d1c458095834a084f6f969e69a1c6b4dfef65cdc8c5505437851/lyricsgenius-3.10.0.tar.gz", hash = "sha256:adc552c8f6786328aed463d80ab7a55835242200e234a282bbcfcf42084ff1be", size = 517640, upload-time = "2026-03-06T17:09:11.056Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/60/66/d7713b9fcab3e2c7b163ccd06663b0642a37eaf378bdcfd27e2af0d81c09/lyricsgenius-3.10.1.tar.gz", hash = "sha256:6764d933b1889bf8889f9bc52214e998db91c064fdacaeca8981cdd8c47105a2", size = 518107, upload-time = "2026-03-09T03:46:51.58Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/2b/8d353f1cfcdeec7c18620fd76466538a528d88bd95e7764b83dba709802c/lyricsgenius-3.10.0-py3-none-any.whl", hash = "sha256:156610b650c8a6e52fe4160cea76975fba4128844876d8a22feb5c22e3b48912", size = 49867, upload-time = "2026-03-06T17:09:09.643Z" },
+    { url = "https://files.pythonhosted.org/packages/51/8e/352e1b8e67c6581745c3a9872102cbbf23248191be98af4f5d30b4dee137/lyricsgenius-3.10.1-py3-none-any.whl", hash = "sha256:6627cd307d1267577c4d765540eafc9b036276970e5330b3a39ce181523ce94d", size = 49984, upload-time = "2026-03-09T03:46:50.276Z" },
 ]
 
 [[package]]
@@ -1957,11 +1957,11 @@ wheels = [
 
 [[package]]
 name = "smmap"
-version = "5.0.2"
+version = "5.0.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/44/cd/a040c4b3119bbe532e5b0732286f805445375489fceaec1f48306068ee3b/smmap-5.0.2.tar.gz", hash = "sha256:26ea65a03958fa0c8a1c7e8c7a58fdc77221b8910f6be2131affade476898ad5", size = 22329, upload-time = "2025-01-02T07:14:40.909Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1f/ea/49c993d6dfdd7338c9b1000a0f36817ed7ec84577ae2e52f890d1a4ff909/smmap-5.0.3.tar.gz", hash = "sha256:4d9debb8b99007ae47165abc08670bd74cb74b5227dda7f643eccc4e9eb5642c", size = 22506, upload-time = "2026-03-09T03:43:26.1Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/04/be/d09147ad1ec7934636ad912901c5fd7667e1c858e19d355237db0d0cd5e4/smmap-5.0.2-py3-none-any.whl", hash = "sha256:b30115f0def7d7531d22a0fb6502488d879e75b260a9db4d0819cfb25403af5e", size = 24303, upload-time = "2025-01-02T07:14:38.724Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/d4/59e74daffcb57a07668852eeeb6035af9f32cbfd7a1d2511f17d2fe6a738/smmap-5.0.3-py3-none-any.whl", hash = "sha256:c106e05d5a61449cf6ba9a1e650227ecfb141590d2a98412103ff35d89fc7b2f", size = 24390, upload-time = "2026-03-09T03:43:24.361Z" },
 ]
 
 [[package]]
