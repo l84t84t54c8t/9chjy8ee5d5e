@@ -20,6 +20,7 @@ from pyrogram.types import Message
 from yt_dlp import YoutubeDL
 
 import config
+from AlinaMusic import app
 from AlinaMusic.logging import LOGGER
 
 from AlinaMusic.utils.database import is_on_off
@@ -51,11 +52,11 @@ class YouTube:
         self.checked = False
         self.cookie_dir = "AlinaMusic/cookies"
         self.warned = False
-        self.fallen = FallenApi()
         self.regex = r"(?:youtube\.com|youtu\.be)"
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+        self.fallen = FallenApi(app)
 
     def get_cookies(self):
         if not self.checked:
@@ -332,7 +333,7 @@ class YouTube:
         vidid = result[query_type]["id"]
         thumbnail = result[query_type]["thumbnails"][0]["url"].split("?")[0]
         return title, duration_min, thumbnail, vidid
-
+        
     async def download(
         self,
         link: str,
@@ -486,3 +487,7 @@ class YouTube:
             downloaded_file = await audio_dl()
 
         return downloaded_file, direct
+
+
+    async def close(self):
+        await self.fallen.close()
