@@ -34,6 +34,7 @@ async def init():
 
     async def shutdown():
         stop_tasks = []
+        stop_tasks.append(youtube.close())
         if started_services["call"]:
             stop_tasks.append(Alina.stop())
         if started_services["userbot"]:
