@@ -18,6 +18,7 @@ from py_yt import VideosSearch
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
 from yt_dlp import YoutubeDL
+from yt_dlp.utils import DownloadError
 
 import config
 from AlinaMusic import app
@@ -345,6 +346,8 @@ class YouTube:
         format_id: bool | str = None,
         title: bool | str = None,
     ) -> str | tuple[str, bool | None]:
+        os.makedirs("downloads", exist_ok=True)
+
         if videoid:
             link = self.base + link
 
@@ -355,8 +358,7 @@ class YouTube:
         @asyncify
         def audio_dl():
             cookie = self.get_cookies()
-            ydl_optssx = {
-                "format": "bestaudio[ext=m4a]/bestaudio/best",
+            base_opts = {
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "geo_bypass": True,
                 "noplaylist": True,
@@ -366,20 +368,30 @@ class YouTube:
                 "cookiefile": cookie,
                 "prefer_ffmpeg": True,
             }
-
-            with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-                if os.path.exists(xyz):
-                    return xyz
-                x.download([link])
-                return xyz
+            for audio_format in (
+                "bestaudio[ext=m4a]/bestaudio/best",
+                "bestaudio/best",
+                "best",
+            ):
+                ydl_optssx = {**base_opts, "format": audio_format}
+                try:
+                    with YoutubeDL(ydl_optssx) as x:
+                        info = x.extract_info(link, False)
+                        xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                        if os.path.exists(xyz):
+                            return xyz
+                        x.download([link])
+                        return xyz
+                except DownloadError as exc:
+                    if "Requested format is not available" in str(exc):
+                        continue
+                    raise
+            raise DownloadError("No supported audio format was available")
 
         @asyncify
         def video_dl():
             cookie = self.get_cookies()
-            ydl_optssx = {
-                "format": "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
+            base_opts = {
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "geo_bypass": True,
                 "noplaylist": True,
@@ -389,14 +401,25 @@ class YouTube:
                 "prefer_ffmpeg": True,
                 "cookiefile": cookie,
             }
-
-            with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-                if os.path.exists(xyz):
-                    return xyz
-                x.download([link])
-                return xyz
+            for video_format in (
+                "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
+                "best[height<=?720][ext=mp4]/best[height<=?720]/best",
+                "best",
+            ):
+                ydl_optssx = {**base_opts, "format": video_format}
+                try:
+                    with YoutubeDL(ydl_optssx) as x:
+                        info = x.extract_info(link, False)
+                        xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                        if os.path.exists(xyz):
+                            return xyz
+                        x.download([link])
+                        return xyz
+                except DownloadError as exc:
+                    if "Requested format is not available" in str(exc):
+                        continue
+                    raise
+            raise DownloadError("No supported video format was available")
 
         @asyncify
         def song_video_dl():
