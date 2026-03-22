@@ -7,9 +7,6 @@
 #
 # All rights reserved.
 #
-import os
-from random import randint
-
 from pykeyboard import InlineKeyboard
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
@@ -17,7 +14,7 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 from config import BANNED_USERS, SERVER_PLAYLIST_LIMIT
 from strings import command
 from AlinaMusic import app
-from AlinaMusic.platforms import carbon, youtube
+from AlinaMusic.platforms import youtube
 from AlinaMusic.utils.database import (
     delete_playlist,
     get_playlist,
@@ -30,7 +27,6 @@ from AlinaMusic.utils.inline.playlist import (
     get_playlist_markup,
     warning_markup,
 )
-from AlinaMusic.utils.pastebin import Alinabin
 from AlinaMusic.utils.stream.stream import stream
 
 
@@ -52,15 +48,8 @@ async def check_playlist(client, message: Message, _):
         count += 1
         msg += f"\n\n{count}- {title[:70]}\n"
         msg += _["playlist_5"].format(duration)
-    link = await Alinabin(msg)
-    lines = msg.count("\n")
-    if lines >= 17:
-        car = os.linesep.join(msg.split(os.linesep)[:17])
-    else:
-        car = msg
-    img = await carbon.generate(car, randint(100, 10000000000))
     await get.delete()
-    await message.reply_photo(img, caption=_["playlist_15"].format(link))
+    await message.reply_text(msg)
 
 
 async def get_keyboard(_, user_id):
@@ -162,7 +151,7 @@ async def play_playlist(client, query, _):
 
 
 @app.on_message(command("PLAY_PLAYLIST_COMMAND") & ~BANNED_USERS & filters.group)
-@languageCB
+@language
 async def play_playlist_command(client, message, _):
     mode = message.command[0][0]
     user_id = message.from_user.id
@@ -223,6 +212,15 @@ def _format_duration(seconds: int) -> str:
     if hrs:
         return f"{hrs}:{mins:02d}:{secs:02d}"
     return f"{mins}:{secs:02d}"
+
+
+def _get_playlist_query(message: Message) -> str | None:
+    text = (message.text or message.caption or "").strip()
+    parts = text.split(None, 1)
+    if len(parts) < 2:
+        return None
+    query = parts[1].strip()
+    return query or None
 
 
 @app.on_message(command("ADD_PLAYLIST_COMMAND") & filters.group & ~BANNED_USERS)
@@ -321,7 +319,7 @@ async def add_playlist(client, message: Message, _):
         # If reply didn't contain recognizable media, continue to other checks below
 
     # --- If not reply-to-media, handle URLs / youtube or raw ids as before ---
-    query = message.command[1] if len(message.command) >= 2 else None
+    query = _get_playlist_query(message)
     if not query:
         return await message.reply_text(_["playlist_22"])
 
@@ -329,37 +327,61 @@ async def add_playlist(client, message: Message, _):
     if "youtube.com/playlist" in query or "list=" in query:
         adding = await message.reply_text(_["playlist_21"])
         try:
-            # You used Playlist(...) previously; keep your import and logic
-            results = Playlist(query)   # note: used 'query' not 'url'
-            for video in results.videos:
-                if video.get("isPlayable"):
-                    video_info = {
-                        "videoid": video["id"],
-                        "title": video["title"],
-                        "duration": video["duration"],
-                    }
-                    await save_playlist(user_id, video["id"], video_info)
-        except Exception as e:
+            video_ids = await youtube.playlist(query, SERVER_PLAYLIST_LIMIT)
+            if not video_ids:
+                raise ValueError("empty playlist")
+
+            existing_items = set(await get_playlist_names(user_id))
+            available_slots = max(SERVER_PLAYLIST_LIMIT - len(existing_items), 0)
+            added_count = 0
+
+            for video_id in video_ids:
+                if video_id in existing_items or added_count >= available_slots:
+                    continue
+
+                title, duration_min, _, thumbnail, vidid = await youtube.details(
+                    video_id, True
+                )
+                video_info = {
+                    "videoid": vidid,
+                    "title": title[:50].title(),
+                    "duration": duration_min,
+                    "thumbnail": thumbnail,
+                }
+                await save_playlist(user_id, vidid, video_info)
+                existing_items.add(vidid)
+                added_count += 1
+        except Exception:
+            await adding.delete()
             return await message.reply_text(
-                f"Looking like not a valid youtube playlist url or\nPlaylist created by YouTube Not Supported"
+                "Looking like not a valid youtube playlist url or\n"
+                "Playlist created by YouTube Not Supported"
             )
+
         await adding.delete()
+        if added_count == 0:
+            return await message.reply_text(_["playlist_8"])
         return await message.reply_text(_["playlist_20"])
     else:
-        # treat as single youtube/video url or search id (existing behavior)
         try:
-            # Prevent duplicates
-            # If you previously used 'videoid' variable, ensure it's derived from query or youtube.details
-            # We'll use youtube.details(query, True) as in your original code
-            _check_vid = None
-            # If query looks like a telegram file_id (rare), handle above; else handle youtube/URL
             m = await message.reply(_["playlist_21"])
-            title, duration_min, duration_sec, thumbnail, videoid = await youtube.details(query, True)
-            title = (title[:50]).title()
+            title, duration_min, _, thumbnail, videoid = await youtube.details(query)
+            _check_vid = await get_playlist(user_id, videoid)
+            if _check_vid:
+                await m.delete()
+                return await message.reply_text(_["playlist_8"])
+            _count = await get_playlist_names(user_id)
+            if len(_count) >= SERVER_PLAYLIST_LIMIT:
+                await m.delete()
+                return await message.reply_text(
+                    _["playlist_9"].format(SERVER_PLAYLIST_LIMIT)
+                )
+            title = title[:50].title()
             plist = {
                 "videoid": videoid,
                 "title": title,
                 "duration": duration_min,
+                "thumbnail": thumbnail,
             }
             await save_playlist(user_id, videoid, plist)
             await m.delete()
