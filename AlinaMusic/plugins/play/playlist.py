@@ -56,14 +56,14 @@ async def get_keyboard(_, user_id):
     keyboard = InlineKeyboard(row_width=5)
     _playlist = await get_playlist_names(user_id)
     count = len(_playlist)
-    for x in _playlist:
+    for index, x in enumerate(_playlist):
         _note = await get_playlist(user_id, x)
         title = _note["title"]
         title = title.title()
         keyboard.row(
             InlineKeyboardButton(
                 text=title,
-                callback_data=f"del_playlist {x}",
+                callback_data=f"del_playlist {index}",
             )
         )
     keyboard.row(
@@ -463,8 +463,27 @@ async def add_playlist(client, query, _):
 @languageCB
 async def del_plistcb(client, query, _):
     callback_data = query.data.strip()
-    videoid = callback_data.split(None, 1)[1]
     user_id = query.from_user.id
+
+    # Callback payloads are capped by Telegram; use index-based payloads.
+    parts = callback_data.split(None, 1)
+    if len(parts) < 2:
+        try:
+            return await query.answer(_["playlist_12"], show_alert=True)
+        except Exception:
+            return
+    raw_value = parts[1]
+    videoid = raw_value
+    if raw_value.isdigit():
+        playlist_ids = await get_playlist_names(user_id)
+        idx = int(raw_value)
+        if idx < 0 or idx >= len(playlist_ids):
+            try:
+                return await query.answer(_["playlist_12"], show_alert=True)
+            except Exception:
+                return
+        videoid = playlist_ids[idx]
+
     deleted = await delete_playlist(query.from_user.id, videoid)
     if deleted:
         try:
