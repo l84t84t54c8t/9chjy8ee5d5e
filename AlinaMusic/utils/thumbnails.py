@@ -163,6 +163,7 @@ async def fetch_image(url: str) -> Image.Image | None:
     """
     if not url:
         return None
+    original_url = url
 
     async with httpx.AsyncClient() as client:
         try:
@@ -178,6 +179,15 @@ async def fetch_image(url: str) -> Image.Image | None:
             ):
                 img = resize_jiosaavn_thumbnail(img)
             return img
+        except httpx.HTTPStatusError as e:
+            status_code = e.response.status_code if e.response else None
+            is_youtube_thumb = "img.youtube.com/vi/" in original_url or "i.ytimg.com/vi/" in original_url
+            # 404 is common for some YouTube thumbnails (e.g. maxresdefault), fallback logic handles it.
+            if status_code == 404 and is_youtube_thumb:
+                LOGGER(__name__).debug("YouTube thumbnail missing (404): %s", original_url)
+                return None
+            LOGGER(__name__).error("Image loading error: %s", e)
+            return None
         except Exception as e:
             LOGGER(__name__).error("Image loading error: %s", e)
             return None
@@ -300,7 +310,7 @@ async def gen_thumb(videoid) -> str:
         return save_path
 
     # Default thumbnail if search fails
-    default_thumb = f"https://img.youtube.com/vi/{videoid}/maxresdefault.jpg"
+    default_thumb = f"https://i.ytimg.com/vi/{videoid}/hqdefault.jpg"
     title = "Unsupported Title"
     artist = "YouTube"
     duration = "0:00"
@@ -394,7 +404,7 @@ async def gen_qthumb(vidid) -> str:
         return save_path
 
     # Default thumbnail if search fails
-    default_thumb = f"https://img.youtube.com/vi/{vidid}/maxresdefault.jpg"
+    default_thumb = f"https://i.ytimg.com/vi/{vidid}/hqdefault.jpg"
     title = "Unsupported Title"
     artist = "YouTube"
     duration = "0:00"
