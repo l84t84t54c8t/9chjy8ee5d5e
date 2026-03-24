@@ -206,7 +206,7 @@ requires-dist = [
     { name = "pillow", specifier = "==12.1.1" },
     { name = "psutil", specifier = "==7.2.2" },
     { name = "py-tgcalls", specifier = "==2.2.11" },
-    { name = "py-yt-search", specifier = "==0.5.8" },
+    { name = "py-yt-search", specifier = "==0.6.1" },
     { name = "pycryptodome", specifier = "==3.23.0" },
     { name = "pydantic", specifier = "==2.12.5" },
     { name = "pydub", specifier = "==0.25.1" },
@@ -1468,14 +1468,14 @@ wheels = [
 
 [[package]]
 name = "py-yt-search"
-version = "0.5.8"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/02/fa/6c4d3e047eedc5a9759972668df130c15451cdeab363cd675ef7315939fa/py_yt_search-0.5.8.tar.gz", hash = "sha256:248b141ced2615cbce2560370243e3d89dc1adbee4b5ccff598d94559415bdd4", size = 38424, upload-time = "2026-03-21T20:05:53.066Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/f7/05111726272b66a1f31bd4d2c6198ec18c32e60c6c7d658b27cdbd5d39e5/py_yt_search-0.6.1.tar.gz", hash = "sha256:aed3a2d85e88b68730ca542a75aac2e98f53a4745ced8398340d1382aca46a7d", size = 38985, upload-time = "2026-03-22T14:44:05.635Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/80/eb/a18690ad2de6fa2957915400ccf2253876e2af942417a70ad0017b5fb167/py_yt_search-0.5.8-py3-none-any.whl", hash = "sha256:0f703ba807826942e4db0e526a15f4929f31f33d6d51dc086466fb06219bf396", size = 45606, upload-time = "2026-03-21T20:05:51.381Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/89/93ac369be6373e50cfa160c180ea86f87883ea818d3d29a534b2e4736ac5/py_yt_search-0.6.1-py3-none-any.whl", hash = "sha256:0d57dd55944c30f4735803b583ccdc26eb03446f726f68d1b6db31cfdc20ede6", size = 46309, upload-time = "2026-03-22T14:44:04.133Z" },
 ]
 
 [[package]]
@@ -2181,14 +2181,14 @@ wheels = [
 
 [[package]]
 name = "werkzeug"
-version = "3.1.6"
+version = "3.1.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "markupsafe" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/61/f1/ee81806690a87dab5f5653c1f146c92bc066d7f4cebc603ef88eb9e13957/werkzeug-3.1.6.tar.gz", hash = "sha256:210c6bede5a420a913956b4791a7f4d6843a43b6fcee4dfa08a65e93007d0d25", size = 864736, upload-time = "2026-02-19T15:17:18.884Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/43/76ded108b296a49f52de6bac5192ca1c4be84e886f9b5c9ba8427d9694fd/werkzeug-3.1.7.tar.gz", hash = "sha256:fb8c01fe6ab13b9b7cdb46892b99b1d66754e1d7ab8e542e865ec13f526b5351", size = 875700, upload-time = "2026-03-24T01:08:07.687Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/ec/d58832f89ede95652fd01f4f24236af7d32b70cab2196dfcc2d2fd13c5c2/werkzeug-3.1.6-py3-none-any.whl", hash = "sha256:7ddf3357bb9564e407607f988f683d72038551200c704012bb9a4c523d42f131", size = 225166, upload-time = "2026-02-19T15:17:17.475Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/b2/0bba9bbb4596d2d2f285a16c2ab04118f6b957d8441566e1abb892e6a6b2/werkzeug-3.1.7-py3-none-any.whl", hash = "sha256:4b314d81163a3e1a169b6a0be2a000a0e204e8873c5de6586f453c55688d422f", size = 226295, upload-time = "2026-03-24T01:08:06.133Z" },
 ]
 
 [[package]]
