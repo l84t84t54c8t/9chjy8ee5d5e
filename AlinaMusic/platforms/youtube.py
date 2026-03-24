@@ -367,6 +367,7 @@ class YouTube:
                 "no_warnings": True,
                 "cookiefile": cookie,
                 "prefer_ffmpeg": True,
+                "noprogress": True,
             }
             for audio_format in (
                 "bestaudio[ext=m4a]/bestaudio/best",
@@ -376,16 +377,24 @@ class YouTube:
                 ydl_optssx = {**base_opts, "format": audio_format}
                 try:
                     with YoutubeDL(ydl_optssx) as x:
-                        info = x.extract_info(link, False)
-                        xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                        info = x.extract_info(link, download=False)
+                        xyz = x.prepare_filename(info)
                         if os.path.exists(xyz):
                             return xyz
                         x.download([link])
+                        if not os.path.exists(xyz):
+                            expected = os.path.join("downloads", f"{info['id']}.{info.get('ext', 'mp3')}")
+                            if os.path.exists(expected):
+                                return expected
                         return xyz
                 except DownloadError as exc:
-                    if "Requested format is not available" in str(exc):
-                        continue
-                    raise
+                    LOGGER(__name__).warning(
+                        "YouTube audio format '%s' failed for %s: %s",
+                        audio_format,
+                        link,
+                        exc,
+                    )
+                    continue
             raise DownloadError("No supported audio format was available")
 
         @asyncify
@@ -400,6 +409,7 @@ class YouTube:
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "cookiefile": cookie,
+                "noprogress": True,
             }
             for video_format in (
                 "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
@@ -409,16 +419,24 @@ class YouTube:
                 ydl_optssx = {**base_opts, "format": video_format}
                 try:
                     with YoutubeDL(ydl_optssx) as x:
-                        info = x.extract_info(link, False)
-                        xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                        info = x.extract_info(link, download=False)
+                        xyz = x.prepare_filename(info)
                         if os.path.exists(xyz):
                             return xyz
                         x.download([link])
+                        if not os.path.exists(xyz):
+                            expected = os.path.join("downloads", f"{info['id']}.{info.get('ext', 'mp4')}")
+                            if os.path.exists(expected):
+                                return expected
                         return xyz
                 except DownloadError as exc:
-                    if "Requested format is not available" in str(exc):
-                        continue
-                    raise
+                    LOGGER(__name__).warning(
+                        "YouTube video format '%s' failed for %s: %s",
+                        video_format,
+                        link,
+                        exc,
+                    )
+                    continue
             raise DownloadError("No supported video format was available")
 
         @asyncify

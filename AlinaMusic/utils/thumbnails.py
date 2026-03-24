@@ -23,6 +23,7 @@ from py_yt import VideosSearch
 from AlinaMusic import LOGGER
 
 translator = Translator()
+FALLBACK_LOCAL_THUMB = "assets/upic.png"
 
 
 def changeImageSize(maxWidth, maxHeight, image):
@@ -184,6 +185,17 @@ async def fetch_image(url: str) -> Image.Image | None:
             is_youtube_thumb = "img.youtube.com/vi/" in original_url or "i.ytimg.com/vi/" in original_url
             # 404 is common for some YouTube thumbnails (e.g. maxresdefault), fallback logic handles it.
             if status_code == 404 and is_youtube_thumb:
+                if "maxresdefault" in original_url:
+                    fallback_url = original_url.replace("maxresdefault", "hqdefault")
+                    try:
+                        retry = await client.get(fallback_url, timeout=5)
+                        retry.raise_for_status()
+                        img = Image.open(BytesIO(retry.content)).convert("RGBA")
+                        if fallback_url.startswith("https://i.ytimg.com"):
+                            img = resize_youtube_thumbnail(img)
+                        return img
+                    except Exception:
+                        pass
                 LOGGER(__name__).debug("YouTube thumbnail missing (404): %s", original_url)
                 return None
             LOGGER(__name__).error("Image loading error: %s", e)
@@ -351,7 +363,7 @@ async def gen_thumb(videoid) -> str:
         thumb = await fetch_image(default_thumb)
 
     if not thumb:
-        return ""
+        return FALLBACK_LOCAL_THUMB if os.path.isfile(FALLBACK_LOCAL_THUMB) else default_thumb
 
     # Process image
     bg = add_controls(thumb)
@@ -392,7 +404,9 @@ async def gen_thumb(videoid) -> str:
 
     os.makedirs("cache", exist_ok=True)
     await asyncio.to_thread(bg.save, save_path)
-    return save_path if os.path.isfile(save_path) else default_thumb
+    if os.path.isfile(save_path):
+        return save_path
+    return FALLBACK_LOCAL_THUMB if os.path.isfile(FALLBACK_LOCAL_THUMB) else default_thumb
 
 
 async def gen_qthumb(vidid) -> str:
@@ -445,7 +459,7 @@ async def gen_qthumb(vidid) -> str:
         thumb = await fetch_image(default_thumb)
 
     if not thumb:
-        return ""
+        return FALLBACK_LOCAL_THUMB if os.path.isfile(FALLBACK_LOCAL_THUMB) else default_thumb
 
     # Process image
     bg = add_controls(thumb)
@@ -486,4 +500,6 @@ async def gen_qthumb(vidid) -> str:
 
     os.makedirs("cache", exist_ok=True)
     await asyncio.to_thread(bg.save, save_path)
-    return save_path if os.path.isfile(save_path) else default_thumb
+    if os.path.isfile(save_path):
+        return save_path
+    return FALLBACK_LOCAL_THUMB if os.path.isfile(FALLBACK_LOCAL_THUMB) else default_thumb
