@@ -196,7 +196,7 @@ requires-dist = [
     { name = "gunicorn", specifier = "==25.3.0" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.22" },
-    { name = "lyricsgenius", specifier = "==3.12.0" },
+    { name = "lyricsgenius", specifier = "==3.12.1" },
     { name = "motor", specifier = "==3.7.1" },
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "mutagen", specifier = ">=1.47.0" },
@@ -1000,15 +1000,15 @@ wheels = [
 
 [[package]]
 name = "lyricsgenius"
-version = "3.12.0"
+version = "3.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/52/02/10920b2c95fe2a9e575a3a710a1f2dc11c10ca642a034c4fe43d3b905308/lyricsgenius-3.12.0.tar.gz", hash = "sha256:4faf5804bc890d68f9de513acb2028b1ae251559270326bd59945a2f9e527daf", size = 518328, upload-time = "2026-04-11T06:12:06.119Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/f7/f3dd5e11095a650bb6b3305e022c27ad9745a7f7fa076a35f3064781de03/lyricsgenius-3.12.1.tar.gz", hash = "sha256:b9f9ac088cbe54df586059b3cdca094fab8f378ccd8a577ade29041d2185891d", size = 518487, upload-time = "2026-05-04T05:36:49.331Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/97/dd6df7d9e86b4549e95282acdd482376bab5df5bea2f8ee0b25f45682989/lyricsgenius-3.12.0-py3-none-any.whl", hash = "sha256:72aacd27c196e619804f5d58fe303fb671e99d84a059dc44caa449a665e7df55", size = 50649, upload-time = "2026-04-11T06:12:04.441Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/d4/39a7da56f36ac585a18e46edec322732d7786fc27581164ce8398445fc22/lyricsgenius-3.12.1-py3-none-any.whl", hash = "sha256:ac323f222ae197d98a0c47aa4c01c165111c2ef78acaf166f65102a57e770eca", size = 50651, upload-time = "2026-05-04T05:36:47.733Z" },
 ]
 
 [[package]]
