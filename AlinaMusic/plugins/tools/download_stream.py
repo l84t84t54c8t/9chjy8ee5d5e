@@ -56,6 +56,7 @@ async def download_video(client, CallbackQuery):
 
     # 1️⃣ Try API downloader
     # file_path = await YouTubeUtils.download_with_api(info["id"], is_video=True)
+    file_path = None
 
     # 2️⃣ Fallback to yt-dlp
     if not file_path:
@@ -148,6 +149,7 @@ async def download_audio(client, CallbackQuery):
 
     # 1️⃣ Try API download
     # file_path = await YouTubeUtils.download_with_api(vid_id, is_video=False)
+    file_path = None
 
     # 2️⃣ Fallback yt-dlp
     if not file_path:

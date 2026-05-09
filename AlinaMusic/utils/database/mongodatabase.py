@@ -100,7 +100,7 @@ async def add_served_user(user_id: int):
 
 
 async def delete_served_user(user_id: int):
-    if not await is_served_user(user_id):
+    if await is_served_user(user_id):
         await usersdb.delete_one({"user_id": user_id})
 
 

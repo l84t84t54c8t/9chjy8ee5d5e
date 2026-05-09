@@ -314,6 +314,16 @@ class Call:
                 stream=stream,
                 config=call_config,
             )
+        except NoActiveGroupCall:
+            await self.stop_stream(chat_id)
+            raise AssistantErr(
+                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
+            )
+        except (ConnectionNotFound, TelegramServerError):
+            await self.stop_stream(chat_id)
+            raise AssistantErr(
+                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
+            )
         except Exception:
             await self.join_chat(chat_id)
             try:
@@ -327,17 +337,6 @@ class Call:
                 raise AssistantErr(
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
-
-        except NoActiveGroupCall:
-            await self.stop_stream(chat_id)
-            raise AssistantErr(
-                "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
-            )
-        except (ConnectionNotFound, TelegramServerError):
-            await self.stop_stream(chat_id)
-            raise AssistantErr(
-                "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
-            )
         await add_active_chat(chat_id)
         await music_on(chat_id)
         if video:

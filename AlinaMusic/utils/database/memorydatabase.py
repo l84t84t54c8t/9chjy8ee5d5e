@@ -10,6 +10,7 @@
 
 
 from pyrogram.enums import ChatMemberStatus
+from pyrogram.errors import ChatAdminRequired, PeerIdInvalid
 from pytgcalls import types as _types
 
 import config
@@ -32,7 +33,7 @@ autoenddb = mongodb.autoend
 notesdb = mongodb.notes
 filtersdb = mongodb.filters
 global_filtersdb = mongodb.global_filters
-channeldb = mongodb.ch
+chdb = mongodb.ch
 groupdb = mongodb.gr
 mustdb = mongodb.must
 storydb = mongodb.story
@@ -95,11 +96,11 @@ async def get_afk_users() -> list:
 
 
 async def nightmode_on(chat_id: int):
-    return nightdb.insert_one({"chat_id": chat_id})
+    return await nightdb.insert_one({"chat_id": chat_id})
 
 
 async def nightmode_off(chat_id: int):
-    return nightdb.delete_one({"chat_id": chat_id})
+    return await nightdb.delete_one({"chat_id": chat_id})
 
 
 async def get_nightchats() -> list:
@@ -212,14 +213,14 @@ async def get_group(chat_id):
 
 async def set_group(chat_id: str, group: str):
     GROUP[chat_id] = group
-    groupdb.update_one({"chat_id": chat_id}, {"$set": {"group": group}}, upsert=True)
+    await groupdb.update_one({"chat_id": chat_id}, {"$set": {"group": group}}, upsert=True)
 
 
 # Bot channel
 async def get_channel(chat_id):
     name = CHANNEL.get(chat_id)
     if not name:
-        bot = await channeldb.find_one({"chat_id": chat_id})
+        bot = await chdb.find_one({"chat_id": chat_id})
         if not bot:
             return CHANNELOWNER
         CHANNEL[chat_id] = bot["channel"]
@@ -229,7 +230,7 @@ async def get_channel(chat_id):
 
 async def set_channel(chat_id: str, channel: str):
     CHANNEL[chat_id] = channel
-    channeldb.update_one(
+    await chdb.update_one(
         {"chat_id": chat_id}, {"$set": {"channel": channel}}, upsert=True
     )
 
@@ -251,7 +252,7 @@ async def set_must(chat_id: str, m: str):
     else:
         ii = "on"
     must[chat_id] = ii
-    mustdb.update_one({"chat_id": chat_id}, {"$set": {"getmust": ii}}, upsert=True)
+    await mustdb.update_one({"chat_id": chat_id}, {"$set": {"getmust": ii}}, upsert=True)
 
 
 # Function to save global filters

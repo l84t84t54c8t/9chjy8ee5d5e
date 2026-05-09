@@ -13,7 +13,7 @@ import time
 
 from py_yt import VideosSearch
 from pyrogram import filters
-from pyrogram.enums import ParseMode
+from pyrogram.enums import ChatType, ParseMode
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 import config
@@ -26,6 +26,7 @@ from AlinaMusic.plugins.sudo.sudoers import sudoers_list
 from AlinaMusic.utils.database import (
     add_served_chat,
     add_served_user,
+    blacklisted_chats,
     get_assistant,
     get_lang,
     get_userss,
@@ -252,8 +253,6 @@ async def start_comm(client, message: Message, _):
                 reply_markup=InlineKeyboardMarkup(out),
             )
         if await is_on_off(config.LOG):
-            message.from_user.id
-            message.from_user.first_name
             return await app.send_message(
                 config.LOG_GROUP_ID,
                 f"**🧑🏻‍💻┋ کەسێکی نوێ هاتە ناو بۆت\n\n👤┋ ناوی : {message.from_user.mention}\n👾┋ یوزەری : @{message.from_user.username}\n🆔┋ ئایدی :** `{message.from_user.id}`",

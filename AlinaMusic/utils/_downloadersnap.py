@@ -217,7 +217,7 @@ class Download:
             audio["DURATION"] = [str(self.track.duration)]
             audio.save()
         except Exception as e:
-            logger.error(f"Failed to add comments: {e}", exc_info=True)
+            LOGGER(__name__).error(f"Failed to add comments: {e}", exc_info=True)
 
     async def download_file(self, url: str, file_name: str = "") -> Union[str, Error]:
         if not url:
