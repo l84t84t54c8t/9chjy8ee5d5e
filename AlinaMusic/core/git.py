@@ -38,7 +38,7 @@ def get_upstream_repo() -> str:
 def install_req() -> tuple[str, str, int, int]:
     async def install_requirements():
         process = await asyncio.create_subprocess_shell(
-            "uv pip install --system -e .",
+            "uv pip install --system --break-system-packages -e .",
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )

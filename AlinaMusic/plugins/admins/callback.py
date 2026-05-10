@@ -525,8 +525,14 @@ async def play_music(client, query, _):
     except Exception as e:
         ex_type = type(e).__name__
         err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
-        return await mystic.edit_text(err)
-    return await mystic.delete()
+        try:
+            return await mystic.edit_text(err)
+        except Exception:
+            return
+    try:
+        return await mystic.delete()
+    except Exception:
+        return
 
 
 @app.on_callback_query(filters.regex("AnonymousAdmin") & ~BANNED_USERS)

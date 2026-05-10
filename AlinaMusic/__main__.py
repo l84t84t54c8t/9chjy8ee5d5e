@@ -110,7 +110,7 @@ async def init():
         req = os.path.join(extra_plugins_dir, "requirements.txt")
         if os.path.exists(req):
             result = await app.run_shell_command(
-                ["uv", "pip", "install", "--system", "-r", req]
+                ["uv", "pip", "install", "--system", "--break-system-packages", "-r", req]
             )
             if result["returncode"] != 0:
                 logger.error(f"Error installing requirements: {result['stderr']}")

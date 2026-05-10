@@ -155,12 +155,13 @@ class FallenApi:
         channel, message_id = match.group(1), int(match.group(2))
         """
         try:
+            self.download_dir.mkdir(parents=True, exist_ok=True)
             # msg = await self.app.get_messages(channel, message_id)
             msg = await self.app.get_messages(message_ids=tg_url)
             if not msg:
-                LOGGER(__name__).warning(f"[TG] Message ({tg_url} has no downloadable media.")
+                LOGGER(__name__).warning(f"[TG] Message ({tg_url}) has no downloadable media.")
                 return None
-            return await msg.download(file_name=str(self.download_dir / ""))
+            return await msg.download(file_name=str(self.download_dir) + os.sep)
         except errors.FloodWait as exc:
             LOGGER(__name__).warning(f"[FLOODWAIT] Sleeping {exc.value}s…")
             await asyncio.sleep(exc.value+1)

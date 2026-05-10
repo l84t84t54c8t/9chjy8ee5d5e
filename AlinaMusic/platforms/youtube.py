@@ -178,15 +178,11 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-        cmd = [
-            "yt-dlp",
-            f"--cookies",
-            self.get_cookies(),
-            "-g",
-            "-f",
-            "best[height<=?720][width<=?1280]",
-            f"{link}",
-        ]
+        cookie = self.get_cookies()
+        cmd = ["yt-dlp"]
+        if cookie:
+            cmd += ["--cookies", cookie]
+        cmd += ["-g", "-f", "best[height<=?720][width<=?1280]", f"{link}"]
         proc = await asyncio.create_subprocess_exec(
             *cmd,
             stdout=asyncio.subprocess.PIPE,
@@ -254,8 +250,9 @@ class YouTube:
             "noplaylist": True,
             "quiet": True,
             "extract_flat": "in_playlist",
-            "cookiefile": cookie,
         }
+        if cookie:
+            options["cookiefile"] = cookie
         with YoutubeDL(options) as ydl:
             info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
             details = info_dict.get("entries")[0]
@@ -283,8 +280,9 @@ class YouTube:
         cookie = self.get_cookies()
         ytdl_opts = {
             "quiet": True,
-            "cookiefile": cookie,
         }
+        if cookie:
+            ytdl_opts["cookiefile"] = cookie
 
         ydl = YoutubeDL(ytdl_opts)
         with ydl:
@@ -365,10 +363,11 @@ class YouTube:
                 "nocheckcertificate": True,
                 "quiet": True,
                 "no_warnings": True,
-                "cookiefile": cookie,
                 "prefer_ffmpeg": True,
                 "noprogress": True,
             }
+            if cookie:
+                base_opts["cookiefile"] = cookie
             for audio_format in (
                 "bestaudio[ext=m4a]/bestaudio/best",
                 "bestaudio/best",
@@ -408,9 +407,10 @@ class YouTube:
                 "quiet": True,
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
-                "cookiefile": cookie,
                 "noprogress": True,
             }
+            if cookie:
+                base_opts["cookiefile"] = cookie
             for video_format in (
                 "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
                 "best[height<=?720][ext=mp4]/best[height<=?720]/best",
@@ -452,8 +452,9 @@ class YouTube:
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "merge_output_format": "mp4",
-                "cookiefile": cookie,
             }
+            if cookie:
+                ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link)
@@ -480,8 +481,9 @@ class YouTube:
                         "preferredquality": "192",
                     }
                 ],
-                "cookiefile": cookie,
             }
+            if cookie:
+                ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link)
@@ -500,15 +502,11 @@ class YouTube:
                 direct = True
                 downloaded_file = await video_dl()
             else:
-                command = [
-                    "yt-dlp",
-                    f"--cookies",
-                    self.get_cookies(),
-                    "-g",
-                    "-f",
-                    "best",
-                    link,
-                ]
+                cookie = self.get_cookies()
+                command = ["yt-dlp"]
+                if cookie:
+                    command += ["--cookies", cookie]
+                command += ["-g", "-f", "best", link]
 
                 proc = await asyncio.create_subprocess_exec(
                     *command,

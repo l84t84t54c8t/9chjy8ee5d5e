@@ -324,6 +324,11 @@ class Call:
             raise AssistantErr(
                 "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
             )
+        except TimeoutError:
+            await self.stop_stream(chat_id)
+            raise AssistantErr(
+                "**⇜ کاتی داگرتنی فایل تەواو بوو\n\nتکایە دووبارە هەوڵبدەرەوە ⎋**"
+            )
         except Exception:
             await self.join_chat(chat_id)
             try:
