@@ -53,7 +53,8 @@ class YouTube:
         self.checked = False
         self.cookie_dir = "AlinaMusic/cookies"
         self.warned = False
-         self.regex = re.compile(
+        self.fallen = FallenApi(app)
+        self.regex = re.compile(
             r"(https?://)?(www\.|m\.|music\.)?"
             r"(youtube\.com/(watch\?v=|shorts/|playlist\?list=)|youtu\.be/)"
             r"([A-Za-z0-9_-]{11}|PL[A-Za-z0-9_-]+)([&?][^\s]*)?"
@@ -61,7 +62,8 @@ class YouTube:
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
-        
+
+
     async def exists(self, link: str, videoid: bool | str = None):
         if videoid:
             link = self.base + link
@@ -179,10 +181,13 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
+        cookie = self.get_cookies()
         cmd = [
             "yt-dlp",
-            f"--cookies",
-            cookies(),
+        ]
+        if cookie:
+            cmd += ["--cookies", cookie]
+        cmd += [
             "-g",
             "-f",
             "best[height<=?720][width<=?1280]",
@@ -249,13 +254,15 @@ class YouTube:
 
     @asyncify
     def _track(self, q):
+        cookie = self.get_cookies()
         options = {
             "format": "best",
             "noplaylist": True,
             "quiet": True,
             "extract_flat": "in_playlist",
-            "cookiefile": f"{cookies()}",
         }
+        if cookie:
+            options["cookiefile"] = cookie
         with YoutubeDL(options) as ydl:
             info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
             details = info_dict.get("entries")[0]
@@ -280,10 +287,12 @@ class YouTube:
         if "&" in link:
             link = link.split("&")[0]
 
+        cookie = self.get_cookies()
         ytdl_opts = {
             "quiet": True,
-            "cookiefile": f"{cookies()}",
         }
+        if cookie:
+            ytdl_opts["cookiefile"] = cookie
 
         ydl = YoutubeDL(ytdl_opts)
         with ydl:
@@ -352,6 +361,8 @@ class YouTube:
             if file_path := await self.fallen.download_track(link):
                 return file_path, True
                 
+        cookie = self.get_cookies()
+
         @asyncify
         def audio_dl():
             ydl_optssx = {
@@ -362,9 +373,10 @@ class YouTube:
                 "nocheckcertificate": True,
                 "quiet": True,
                 "no_warnings": True,
-                "cookiefile": f"{cookies()}",
                 "prefer_ffmpeg": True,
             }
+            if cookie:
+                ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link, False)
@@ -385,8 +397,9 @@ class YouTube:
                 "quiet": True,
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
-                "cookiefile": f"{cookies()}",
             }
+            if cookie:
+                ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link, False)
@@ -408,8 +421,9 @@ class YouTube:
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "merge_output_format": "mp4",
-                "cookiefile": f"{cookies()}",
             }
+            if cookie:
+                ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link)
@@ -435,8 +449,9 @@ class YouTube:
                         "preferredquality": "192",
                     }
                 ],
-                "cookiefile": f"{cookies()}",
             }
+            if cookie:
+                ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link)
@@ -457,8 +472,10 @@ class YouTube:
             else:
                 command = [
                     "yt-dlp",
-                    f"--cookies",
-                    cookies(),
+                ]
+                if cookie:
+                    command += ["--cookies", cookie]
+                command += [
                     "-g",
                     "-f",
                     "best",
@@ -483,3 +500,6 @@ class YouTube:
             downloaded_file = await audio_dl()
 
         return downloaded_file, direct
+
+    async def close(self):
+        await self.fallen.close()
