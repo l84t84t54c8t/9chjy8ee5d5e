@@ -764,11 +764,26 @@ async def add_on(on_off: int):
     return await onoffdb.delete_one({"on_off": on_off})  # Remove to enable
 
 
-async def add_off(on_off: int):
+async def add_off(on_off: int, reason: str = None):
     is_off = await is_on_off(on_off)
     if not is_off:
+        if reason:
+            await onoffdb.update_one(
+                {"on_off": on_off}, {"$set": {"reason": reason}}
+            )
         return
-    return await onoffdb.insert_one({"on_off": on_off})  # Insert to disable
+    data = {"on_off": on_off}
+    if reason:
+        data["reason"] = reason
+    return await onoffdb.insert_one(data)  # Insert to disable
+
+
+async def get_off_reason(on_off: int) -> str:
+    """Get the reason why a feature was disabled. Returns None if no reason."""
+    onoff = await onoffdb.find_one({"on_off": on_off})
+    if onoff:
+        return onoff.get("reason")
+    return None
 
 
 # Maintenance

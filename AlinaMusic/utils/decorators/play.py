@@ -21,6 +21,7 @@ from AlinaMusic.utils.database import (
     get_assistant,
     get_cmode,
     get_lang,
+    get_off_reason,
     get_playmode,
     get_playtype,
     is_active_chat,
@@ -159,6 +160,12 @@ def PlayWrapper(command):
         # Rest of your original code...
         if not await is_on_off(PLAY):
             if user_id not in SUDOERS:
+                reason = await get_off_reason(PLAY)
+                if reason:
+                    return await message.reply_text(
+                        f"**🚫 ببورە فەرمانی /play ناچالاککراوە لەلایەن گەشەپێدەر.**\n\n"
+                        f"**📝 هۆکار:** {reason}"
+                    )
                 return await message.reply_text(
                     "**🚫 ببورە فەرمانی /play ناچالاککراوە لەلایەن گەشەپێدەر.**"
                 )
