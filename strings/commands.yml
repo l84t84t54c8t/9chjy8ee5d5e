@@ -92,7 +92,7 @@ ADD_PLAYLIST_COMMAND:
 QUEUE_COMMAND:
   ar: ["قائمة الانتظار", "قائمة", "تشغيل", "تشغيل الآن", "تشغيل قائمة", "قائمة التشغيل"]
   ku: ["ڕیزکراو", "لێدراو", "لیستی چاوەڕوانی", "لێدراوەکان", "پەخشکراو"]
-  en: ["queue", "cqueue", "cplayer", "playing", "cplaying", "player"]
+  en: ["queue", "cqueue", "cplayer", "cplaying", "player"]
 
 SONG_COMMAND:
   ar: ["تنزيل", "بحث", "يوت"]
