@@ -326,9 +326,18 @@ class Call:
             )
         except TimeoutError:
             await self.stop_stream(chat_id)
-            raise AssistantErr(
-                "**⇜ کاتی داگرتنی فایل تەواو بوو\n\nتکایە دووبارە هەوڵبدەرەوە ⎋**"
-            )
+            try:
+                await self.join_chat(chat_id)
+                await assistant.play(
+                    chat_id,
+                    stream=stream,
+                    config=call_config,
+                )
+            except Exception:
+                await self.stop_stream(chat_id)
+                raise AssistantErr(
+                    "**⇜ کاتی داگرتنی فایل تەواو بوو\n\nتکایە دووبارە هەوڵبدەرەوە ⎋**"
+                )
         except Exception:
             await self.join_chat(chat_id)
             try:

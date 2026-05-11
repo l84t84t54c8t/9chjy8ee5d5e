@@ -74,9 +74,10 @@ class YouTube:
 
     def get_cookies(self):
         if not self.checked:
-            for file in os.listdir(self.cookie_dir):
-                if file.endswith(".txt"):
-                    self.cookies.append(f"{self.cookie_dir}/{file}")
+            if os.path.isdir(self.cookie_dir):
+                for file in os.listdir(self.cookie_dir):
+                    if file.endswith(".txt"):
+                        self.cookies.append(f"{self.cookie_dir}/{file}")
             self.checked = True
         if not self.cookies:
             if not self.warned:
@@ -87,6 +88,7 @@ class YouTube:
 
     async def save_cookies(self, urls: list[str]) -> None:
         LOGGER(__name__).info("Saving cookies from urls...")
+        os.makedirs(self.cookie_dir, exist_ok=True)
         async with aiohttp.ClientSession() as session:
             for url in urls:
                 name = url.split("/")[-1]
@@ -211,13 +213,24 @@ class YouTube:
         if "&" in link:
             link = link.split("&")[0]
 
-        cmd = (
-            f"yt-dlp -i --compat-options no-youtube-unavailable-videos "
-            f'--get-id --flat-playlist --playlist-end {limit} --skip-download "{link}" '
-            f"2>/dev/null"
-        )
+        cmd = [
+            "yt-dlp",
+            "-i",
+            "--compat-options", "no-youtube-unavailable-videos",
+            "--get-id",
+            "--flat-playlist",
+            "--playlist-end", str(limit),
+            "--skip-download",
+            link,
+        ]
 
-        playlist = await shell_cmd(cmd)
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        stdout, _ = await proc.communicate()
+        playlist = stdout.decode("utf-8") if stdout else ""
 
         try:
             result = [key for key in playlist.split("\n") if key]
@@ -265,7 +278,10 @@ class YouTube:
             options["cookiefile"] = cookie
         with YoutubeDL(options) as ydl:
             info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
-            details = info_dict.get("entries")[0]
+            entries = info_dict.get("entries")
+            if not entries:
+                raise DownloadError("No search results found")
+            details = entries[0]
             info = {
                 "title": details["title"],
                 "link": details["url"],
@@ -298,27 +314,27 @@ class YouTube:
         with ydl:
             formats_available = []
             r = ydl.extract_info(link, download=False)
-            for format in r["formats"]:
+            for fmt in r["formats"]:
                 try:
-                    str(format["format"])
+                    str(fmt["format"])
                 except Exception:
                     continue
-                if "dash" not in str(format["format"]).lower():
+                if "dash" not in str(fmt["format"]).lower():
                     try:
-                        format["format"]
-                        format["filesize"]
-                        format["format_id"]
-                        format["ext"]
-                        format["format_note"]
+                        fmt["format"]
+                        fmt["filesize"]
+                        fmt["format_id"]
+                        fmt["ext"]
+                        fmt["format_note"]
                     except KeyError:
                         continue
                     formats_available.append(
                         {
-                            "format": format["format"],
-                            "filesize": format["filesize"],
-                            "format_id": format["format_id"],
-                            "ext": format["ext"],
-                            "format_note": format["format_note"],
+                            "format": fmt["format"],
+                            "filesize": fmt["filesize"],
+                            "format_id": fmt["format_id"],
+                            "ext": fmt["ext"],
+                            "format_note": fmt["format_note"],
                             "yturl": link,
                         }
                     )
@@ -379,11 +395,13 @@ class YouTube:
                 ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                info = x.extract_info(link, download=False)
+                xyz = x.prepare_filename(info)
                 if os.path.exists(xyz):
                     return xyz
                 x.download([link])
+                if not os.path.exists(xyz):
+                    raise FileNotFoundError(f"Downloaded file not found: {xyz}")
                 return xyz
 
         @asyncify
@@ -397,16 +415,19 @@ class YouTube:
                 "quiet": True,
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
+                "merge_output_format": "mp4",
             }
             if cookie:
                 ydl_optssx["cookiefile"] = cookie
 
             with YoutubeDL(ydl_optssx) as x:
-                info = x.extract_info(link, False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                info = x.extract_info(link, download=False)
+                xyz = x.prepare_filename(info)
                 if os.path.exists(xyz):
                     return xyz
                 x.download([link])
+                if not os.path.exists(xyz):
+                    raise FileNotFoundError(f"Downloaded file not found: {xyz}")
                 return xyz
 
         @asyncify
@@ -429,6 +450,8 @@ class YouTube:
                 info = x.extract_info(link)
                 filename = f"{info['id']}_{format_id}.mp4"
                 file_path = os.path.join("downloads", filename)
+                if not os.path.exists(file_path):
+                    raise FileNotFoundError(f"Downloaded file not found: {file_path}")
                 return file_path
 
         @asyncify
@@ -457,13 +480,17 @@ class YouTube:
                 info = x.extract_info(link)
                 filename = f"{info['id']}_{format_id}.mp3"
                 file_path = os.path.join("downloads", filename)
+                if not os.path.exists(file_path):
+                    raise FileNotFoundError(f"Downloaded file not found: {file_path}")
                 return file_path
 
         if songvideo:
-            return await song_video_dl()
+            downloaded_file = await song_video_dl()
+            return downloaded_file, True
 
         elif songaudio:
-            return await song_audio_dl()
+            downloaded_file = await song_audio_dl()
+            return downloaded_file, True
 
         elif video:
             if await is_on_off(config.YTDOWNLOADER):

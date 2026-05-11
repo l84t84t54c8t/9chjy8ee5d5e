@@ -36,10 +36,10 @@ def changeImageSize(maxWidth, maxHeight, image):
 
 
 def truncate(text):
-    text.split(" ")
+    words = text.split(" ")
     text1 = ""
     text2 = ""
-    for i in list:
+    for i in words:
         if len(text1) + len(i) < 30:
             text1 += " " + i
         elif len(text2) + len(i) < 30:
@@ -278,9 +278,20 @@ def get_duration(duration, time: str = "0:24") -> str:
         elif not isinstance(duration, int):
             duration = 0
 
-        m1, s1 = divmod(duration, 60)
-        m2, s2 = map(int, time.split(":"))
-        sec = (m1 * 60 + s1) - (m2 * 60 + s2)
+        if isinstance(time, str):
+            time_parts = list(map(int, time.strip().split(":")))
+            if len(time_parts) == 3:
+                h, m, s = time_parts
+                elapsed = h * 3600 + m * 60 + s
+            elif len(time_parts) == 2:
+                m, s = time_parts
+                elapsed = m * 60 + s
+            else:
+                elapsed = 0
+        else:
+            elapsed = 0
+
+        sec = duration - elapsed
         _min, sec = divmod(max(sec, 0), 60)
         return f"{_min}:{sec:02d}"
     except Exception as e:
