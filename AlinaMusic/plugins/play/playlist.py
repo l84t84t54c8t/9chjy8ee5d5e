@@ -22,8 +22,9 @@ from AlinaMusic.utils.database import (
     save_playlist,
 )
 from AlinaMusic.utils.decorators import language, languageCB
-from AlinaMusic.utils.decorators.play import botplaylist_markup
+
 from AlinaMusic.utils.inline.playlist import (
+    botplaylist_markup,
     get_playlist_markup,
     warning_markup,
 )
