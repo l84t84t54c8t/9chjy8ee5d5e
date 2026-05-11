@@ -272,54 +272,21 @@ async def start_comm(client, message: Message, _):
 @app.on_message(command("START_COMMAND") & filters.group & ~BANNED_USERS)
 @LanguageStart
 async def testbot(client, message: Message, _):
-    message.chat.id
     uptime = int(time.time() - _boot_)
     out = alive_panel(_)
 
-    # Check if the group has a profile photo
-    if message.chat.photo and message.chat.photo.big_file_id:
-        try:
-            photo_file = await app.download_media(message.chat.photo.big_file_id)
-
-            # Ensure the file is valid before sending
-            if os.path.exists(photo_file) and os.path.getsize(photo_file) > 0:
-                await message.reply_photo(
-                    photo=photo_file,
-                    caption=_["start_7"].format(app.mention, get_readable_time(uptime)),
-                    reply_markup=InlineKeyboardMarkup(out),
-                )
-            else:
-                raise ValueError("Downloaded file is empty.")
-
-        except Exception as e:
-            print(f"Error downloading profile photo: {e}")  # Debugging
-            if config.START_IMG_URL:
-                await message.reply_photo(
-                    photo=config.START_IMG_URL,
-                    caption=_["start_7"].format(app.mention, get_readable_time(uptime)),
-                    reply_markup=InlineKeyboardMarkup(out),
-                )
-            else:
-                await message.reply(
-                    text=_["start_7"].format(app.mention, get_readable_time(uptime)),
-                    reply_markup=InlineKeyboardMarkup(out),
-                )
+    if config.START_IMG_URL:
+        await message.reply_photo(
+            photo=config.START_IMG_URL,
+            caption=_["start_7"].format(app.mention, get_readable_time(uptime)),
+            reply_markup=InlineKeyboardMarkup(out),
+        )
     else:
-        # If no photo exists, fallback to START_IMG_URL if defined
-        if config.START_IMG_URL:
-            await message.reply_photo(
-                photo=config.START_IMG_URL,
-                caption=_["start_7"].format(app.mention, get_readable_time(uptime)),
-                reply_markup=InlineKeyboardMarkup(out),
-            )
-        else:
-            # Reply with text if no group photo and no fallback image
-            await message.reply(
-                text=_["start_7"].format(app.mention, get_readable_time(uptime)),
-                reply_markup=InlineKeyboardMarkup(out),
-            )
+        await message.reply(
+            text=_["start_7"].format(app.mention, get_readable_time(uptime)),
+            reply_markup=InlineKeyboardMarkup(out),
+        )
 
-    # Add the chat to the served chats
     return await add_served_chat(message.chat.id)
 
 
