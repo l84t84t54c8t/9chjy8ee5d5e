@@ -16,8 +16,8 @@ RUN curl -Ls https://astral.sh/uv/install.sh | sh
 ENV PATH="/root/.local/bin:${PATH}"
 
 
-RUN pip install -U uv && uv pip install --system -e .
-
 COPY . .
+
+RUN pip install -U uv && uv pip install --system -e .
 
 CMD ["bash", "start"]
