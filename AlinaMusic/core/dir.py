@@ -7,35 +7,24 @@
 #
 # All rights reserved.
 #
-import logging
-import os
-from os import listdir, mkdir
+# Copyright (c) 2025 AnonymousX1025
+# Licensed under the MIT License.
+# This file is part of AnonXMusic
 
-# remove all files on startup  that contains these extentions
-files = [
-    ".jpg",
-    ".jpeg",
-    ".mp3",
-    ".m4a",
-    ".mp4",
-    ".webm",
-    ".png",
-    ".temp",
-]
+
+import shutil
+from pathlib import Path
+
+from ..logging import LOGGER
 
 
 def dirr():
-    downloads_folder = "downloads"
-    cache_folder = "cache"
+    """
+    Ensure that the necessary directories exist.
+    """
+    if not shutil.which("deno") or not shutil.which("ffmpeg"):
+        raise RuntimeError("Deno and FFmpeg must be installed and accessible in the system PATH.")
 
-    for file in os.listdir():
-        if any(file.endswith(ext) for ext in files):
-            os.remove(file)
-
-    if downloads_folder not in listdir():
-        mkdir(downloads_folder)
-
-    if cache_folder not in listdir():
-        mkdir(cache_folder)
-
-    logging.info("Directories Updated.")
+    for dir in ["cache", "downloads"]:
+        Path(dir).mkdir(parents=True, exist_ok=True)
+    LOGGER(__name__).info("Cache directories updated.")
