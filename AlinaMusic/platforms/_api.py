@@ -42,7 +42,7 @@ class FallenApi:
         app: Client,
         *,
         retries: int = 3,
-        timeout: int = 15,
+        timeout: int = 30,
         download_dir: Path = Path("downloads"),
     ):
         self.app = app
@@ -157,9 +157,12 @@ class FallenApi:
         try:
             self.download_dir.mkdir(parents=True, exist_ok=True)
             # msg = await self.app.get_messages(channel, message_id)
-            msg = await self.app.get_messages(message_ids=tg_url)
+msg = await self.app.get_messages(message_ids=tg_url)
             if not msg:
-                LOGGER(__name__).warning(f"[TG] Message ({tg_url}) has no downloadable media.")
+                LOGGER.warning(f"[TG] Message ({tg_url}) not found or empty.")
+                return None
+            if not msg.media:
+                LOGGER.warning(f"[TG] Message ({tg_url}) doesn't contain any downloadable media.")
                 return None
             return await msg.download(file_name=str(self.download_dir) + os.sep)
         except errors.FloodWait as exc:

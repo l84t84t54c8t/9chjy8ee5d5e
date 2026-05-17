@@ -186,6 +186,11 @@ async def extract_user_and_reason(
     """
     if message.reply_to_message:
         target_user = message.reply_to_message.from_user
+        if target_user is None:
+            target_user = message.reply_to_message.sender_chat
+            if target_user is None:
+                await message.reply_text("Unable to find user info.")
+                return None, None, None
         reason = message.text.split(None, 1)[1] if len(message.command) > 1 else None
     else:
         if len(message.command) < 2:

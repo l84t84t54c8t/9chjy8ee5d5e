@@ -397,9 +397,22 @@ class YouTube:
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link, download=False)
                 xyz = x.prepare_filename(info)
+                for temp_file in Path("downloads").glob(f"{info['id']}*.temp"):
+                    try:
+                        temp_file.unlink()
+                    except OSError:
+                        pass
                 if os.path.exists(xyz):
                     return xyz
-                x.download([link])
+                try:
+                    x.download([link])
+                except Exception as e:
+                    for temp_file in Path("downloads").glob(f"{info['id']}*.temp"):
+                        try:
+                            temp_file.unlink()
+                        except OSError:
+                            pass
+                    raise
                 if not os.path.exists(xyz):
                     raise FileNotFoundError(f"Downloaded file not found: {xyz}")
                 return xyz
@@ -423,9 +436,22 @@ class YouTube:
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link, download=False)
                 xyz = x.prepare_filename(info)
+                for temp_file in Path("downloads").glob(f"{info['id']}*.temp"):
+                    try:
+                        temp_file.unlink()
+                    except OSError:
+                        pass
                 if os.path.exists(xyz):
                     return xyz
-                x.download([link])
+                try:
+                    x.download([link])
+                except Exception as e:
+                    for temp_file in Path("downloads").glob(f"{info['id']}*.temp"):
+                        try:
+                            temp_file.unlink()
+                        except OSError:
+                            pass
+                    raise
                 if not os.path.exists(xyz):
                     raise FileNotFoundError(f"Downloaded file not found: {xyz}")
                 return xyz
