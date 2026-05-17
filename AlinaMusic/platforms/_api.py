@@ -157,7 +157,7 @@ class FallenApi:
         try:
             self.download_dir.mkdir(parents=True, exist_ok=True)
             # msg = await self.app.get_messages(channel, message_id)
-msg = await self.app.get_messages(message_ids=tg_url)
+            msg = await self.app.get_messages(message_ids=tg_url)
             if not msg:
                 LOGGER.warning(f"[TG] Message ({tg_url}) not found or empty.")
                 return None
