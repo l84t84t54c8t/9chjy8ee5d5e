@@ -149,10 +149,11 @@ async def _send_media_album(
 async def process_insta_query(client: Client, message: Message, query: str) -> None:
     reply = await message.reply_text("<b>⏳ دادەبەزێت کەمێک چاوەڕێ بکە...</b>")
     api = ApiData(query)
-    api_data: Union[SnapResponse, None] = await api.get_snap()
+    api_data: Union[SnapResponse, Error] = await api.get_snap()
     
-    if not api_data:
-        await reply.edit_text("❌ هەڵە: هیچ ئەنجامێ نەدۆزرایەوە")
+    if not api_data or isinstance(api_data, Error):
+        error_msg = str(api_data) if isinstance(api_data, Error) else "هیچ ئەنجامێ نەدۆزرایەوە"
+        await reply.edit_text(f"❌ هەڵە: {error_msg}")
         return
 
     raw_caption = api_data.title or "#FA"
