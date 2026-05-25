@@ -20,4 +20,6 @@ COPY . .
 
 RUN pip install -U uv && uv pip install --system -e .
 
+RUN chmod +x start
+
 CMD ["bash", "start"]
