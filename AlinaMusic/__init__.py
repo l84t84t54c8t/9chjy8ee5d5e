@@ -9,32 +9,10 @@
 
 
 import asyncio as _asyncio
-import itertools
 import uvloop as _uvloop
-from pyrogram import enums
-from pyrogram.types import InlineKeyboardButton
 
 _asyncio.set_event_loop_policy(_uvloop.EventLoopPolicy())
 
-# Apply a project-wide mixed style fallback to all InlineKeyboardButton instances.
-_inline_keyboard_button_init = InlineKeyboardButton.__init__
-_button_style_cycle = itertools.cycle(
-    (
-        enums.ButtonStyle.DEFAULT,
-        enums.ButtonStyle.PRIMARY,
-        enums.ButtonStyle.SUCCESS,
-        enums.ButtonStyle.DANGER,
-    )
-)
-
-
-def _inline_keyboard_button_init_with_mixed_style(self, *args, **kwargs):
-    if kwargs.get("style") is None:
-        kwargs["style"] = next(_button_style_cycle)
-    return _inline_keyboard_button_init(self, *args, **kwargs)
-
-
-InlineKeyboardButton.__init__ = _inline_keyboard_button_init_with_mixed_style
 
 try:
     _asyncio.get_running_loop()
