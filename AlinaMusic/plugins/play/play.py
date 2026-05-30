@@ -24,8 +24,12 @@ from AlinaMusic.platforms import telegram, youtube
 from AlinaMusic.utils import seconds_to_min, time_to_seconds
 from AlinaMusic.utils.database import (
     add_served_chat,
+    add_must_join_channels,
+    clear_must_join_channels,
+    get_must_join_channels,
     is_global_join_check_enabled,
     is_video_allowed,
+    remove_must_join_channels,
     set_global_join_check,
 )
 from AlinaMusic.utils.decorators.play import PlayWrapper
@@ -39,7 +43,7 @@ from AlinaMusic.utils.inline.play import (
 from AlinaMusic.utils.inline.playlist import botplaylist_markup
 from AlinaMusic.utils.logger import play_logs
 from AlinaMusic.utils.stream.stream import stream
-from config import BANNED_USERS, lyrical
+from config import BANNED_USERS, MUST_JOIN, lyrical
 from strings import command
 
 
@@ -69,6 +73,73 @@ async def disable_join(client, message: Message):
     else:
         await set_global_join_check(False)  # Disable globally for all chats
         await message.reply("**بە سەرکەوتوویی جۆینی ناچاری ناچالاککرا - 🖱️**")
+
+
+@app.on_message(
+    filters.command(
+        ["addchannel", "addchannels", "addjoinchannel", "addjoinchannels"],
+        prefixes=["/", ""],
+    )
+    & SUDOERS
+)
+async def add_join_channel(client, message: Message):
+    args = message.text.split(maxsplit=1)
+    if len(args) < 2 or not args[1].strip():
+        return await message.reply(
+            "**Usage:** /addchannel <username_or_id> [more channels...].\nExample: /addchannel @channel1 -1001234567890"
+        )
+
+    channels = [item.strip() for item in args[1].split() if item.strip()]
+    await add_must_join_channels(channels)
+    await message.reply(
+        "**Added required join channels:**\n" + "\n".join(f"• {chan}" for chan in channels)
+    )
+
+
+@app.on_message(
+    filters.command(
+        ["removechannel", "removechannels", "delchannel", "delchannels"],
+        prefixes=["/", ""],
+    )
+    & SUDOERS
+)
+async def remove_join_channel(client, message: Message):
+    args = message.text.split(maxsplit=1)
+    if len(args) < 2 or not args[1].strip():
+        return await message.reply(
+            "**Usage:** /removechannel <username_or_id> [more channels...] or /removechannel all"
+        )
+
+    if args[1].strip().lower() == "all":
+        await clear_must_join_channels()
+        return await message.reply("**All required join channels have been removed.**")
+
+    channels = [item.strip() for item in args[1].split() if item.strip()]
+    if await remove_must_join_channels(channels):
+        await message.reply(
+            "**Removed required join channels:**\n" + "\n".join(f"• {chan}" for chan in channels)
+        )
+    else:
+        await message.reply("**No matching channels were found in the required join list.**")
+
+
+@app.on_message(
+    filters.command(
+        ["listchannels", "channels", "joinchannels"],
+        prefixes=["/", ""],
+    )
+    & SUDOERS
+)
+async def list_join_channels(client, message: Message):
+    channels = await get_must_join_channels()
+    if not channels:
+        return await message.reply(
+            f"**No custom required join channels are set.**\nDefault MUST_JOIN: @{MUST_JOIN if MUST_JOIN else 'not configured'}"
+        )
+
+    await message.reply(
+        "**Configured required join channels:**\n" + "\n".join(f"• {chan}" for chan in channels)
+    )
 
 
 @app.on_message(

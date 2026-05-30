@@ -174,6 +174,43 @@ async def is_global_join_check_enabled():
     return setting.get("enable_join_check", True)  # Default to True if not set
 
 
+async def get_must_join_channels() -> list:
+    """Return the configured must-join channels list."""
+    setting = await settingsjoinchdb.find_one({"_id": "must_join_channels"})
+    if not setting:
+        return []
+    return setting.get("channels", [])
+
+
+async def add_must_join_channels(channels: list) -> bool:
+    """Add one or more required join channels to the database."""
+    if not channels:
+        return False
+    await settingsjoinchdb.update_one(
+        {"_id": "must_join_channels"},
+        {"$addToSet": {"channels": {"$each": channels}}},
+        upsert=True,
+    )
+    return True
+
+
+async def remove_must_join_channels(channels: list) -> bool:
+    """Remove one or more required join channels from the database."""
+    if not channels:
+        return False
+    result = await settingsjoinchdb.update_one(
+        {"_id": "must_join_channels"},
+        {"$pull": {"channels": {"$in": channels}}},
+    )
+    return bool(result.modified_count)
+
+
+async def clear_must_join_channels() -> bool:
+    """Clear all configured must-join channels from the database."""
+    result = await settingsjoinchdb.delete_one({"_id": "must_join_channels"})
+    return bool(result.deleted_count)
+
+
 # Function to enable or disable story deletion
 async def set_deletion_feature(chat_id: int, status: bool):
     update_data = {"story": status}

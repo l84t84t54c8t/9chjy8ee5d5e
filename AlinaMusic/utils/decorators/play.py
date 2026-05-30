@@ -21,6 +21,7 @@ from AlinaMusic.utils.database import (
     get_assistant,
     get_cmode,
     get_lang,
+    get_must_join_channels,
     get_off_reason,
     get_playmode,
     get_playtype,
@@ -66,19 +67,45 @@ async def joinch(message):
     if user_id in SUDOERS:
         return
 
-    try:
-        if MUST_JOIN:
-            try:
-                await app.get_chat_member(MUST_JOIN, user_id)
-            except UserNotParticipant:
-                link1 = (
-                    f"https://t.me/{MUST_JOIN}"
-                    if MUST_JOIN.isalpha()
-                    else (await app.get_chat(MUST_JOIN)).invite_link
-                )
+    async def _get_join_channels():
+        channels = await get_must_join_channels()
+        if not channels and MUST_JOIN:
+            return [MUST_JOIN]
+        return channels
 
+    async def _invite_link(channel_name: str) -> str:
+        channel_name = str(channel_name).strip()
+        if channel_name.startswith("@"):
+            channel_name = channel_name[1:]
+        if channel_name.lstrip("-").isdigit():
+            try:
+                chat = await app.get_chat(int(channel_name))
+                return chat.invite_link or f"https://t.me/{channel_name}"
+            except Exception:
+                return f"https://t.me/{channel_name}"
+        try:
+            return f"https://t.me/{channel_name}"
+        except Exception:
+            try:
+                chat = await app.get_chat(channel_name)
+                return chat.invite_link
+            except Exception:
+                return f"https://t.me/{channel_name}"
+
+    try:
+        join_channels = await _get_join_channels()
+        for channel_target in join_channels:
+            try:
+                await app.get_chat_member(channel_target, user_id)
+            except UserNotParticipant:
+                link1 = await _invite_link(channel_target)
+                channel_label = (
+                    f"@{channel_target.lstrip('@')}"
+                    if not str(channel_target).lstrip("-").isdigit()
+                    else str(channel_target)
+                )
                 await message.reply(
-                    f"**• You must join the channel\n• To be able to use command\n• Channel: « @{MUST_JOIN} »\n\n• پێویستە جۆینی کەناڵ بکەیت\n• بۆ ئەوەی بتوانی فەرمان بەکاربھێنیت\n• کەناڵ : « @{MUST_JOIN} »**",
+                    f"**• You must join the channel\n• To be able to use command\n• Channel: « {channel_label} »\n\n• پێویستە جۆینی کەناڵ بکەیت\n• بۆ ئەوەی بتوانی فەرمان بەکاربھێنیت\n• کەناڵ : « {channel_label} »**",
                     reply_markup=InlineKeyboardMarkup(
                         [[InlineKeyboardButton("• جۆینی کەناڵ بکە •", url=link1)]]
                     ),
