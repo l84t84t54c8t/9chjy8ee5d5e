@@ -61,7 +61,7 @@ dependencies = [
     "ntgcalls==2.2.2",
     "phonenumbers==9.0.32",
     "pillow==12.2.0",
-    "py-yt-search==0.6.2",
+    "py-yt-search==0.7.2",
     "py-tgcalls==2.3.0",
     "pyfiglet==1.0.4",
     "pykeyboard2==0.1.6",
