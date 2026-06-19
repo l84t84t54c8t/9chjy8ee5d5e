@@ -333,3 +333,8 @@ GBANNED_COMMAND:
   ar: ["المحظورين عام"]
   ku: ["دەرکراوەکان"]
   en: ["gbannedusers"]
+
+CHECKSERVED_COMMAND:
+  ar: ["فحص الخدمة"]
+  ku: ["پشکنینی خزمەتگوزاری"]
+  en: ["cs", "checkserved"]

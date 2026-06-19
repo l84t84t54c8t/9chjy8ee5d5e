@@ -435,6 +435,10 @@ broad_6 : "» 𝖯𝗅𝖾𝖺𝗌𝖾 𝖯𝗋𝗈𝗏𝗂𝖽𝖾 𝖲𝗈𝗆
 broad_7 : "**ʙʀᴏᴀᴅᴄᴀsᴛᴇᴅ ᴍᴇssᴀɢᴇ ᴛᴏ {0} ᴜsᴇʀs.**"
 broad_8 : "» 𝖲𝗍𝖺𝗋𝗍𝖾𝖽 𝖡𝗋𝗈𝖺𝖽𝖼𝖺𝗌𝗍𝗂𝗇𝗀 ..."
 
+# Check Served
+served_1 : "» 𝖲𝗍𝖺𝗋𝗍𝗂𝗇𝗀 𝖲𝖾𝗋𝗏𝖾𝖽 𝖢𝗁𝖺𝗍𝗌 𝖠𝗇𝖽 𝖴𝗌𝖾𝗋𝗌 𝖢𝗁𝖾𝖼𝗄 ..."
+served_2 : "» 𝖲𝖾𝗋𝗏𝖾𝖽 𝖢𝗁𝖾𝖼𝗄 𝖢𝗈𝗆𝗉𝗅𝖾𝗍𝖾𝖽\n\n📢 <b>𝖢𝗁𝖺𝗍𝗌:</b>\n<b>» 𝖳𝗈𝗍𝖺𝗅 : {0}</b>\n<b>» 𝖱𝖾𝗆𝗈𝗏𝖾𝖽 : {1}</b>\n<b>» 𝖱𝖾𝗆𝖺𝗂𝗇𝗂𝗇𝗀 : {2}</b>\n\n👤 <b>𝖴𝗌𝖾𝗋𝗌:</b>\n<b>» 𝖳𝗈𝗍𝖺𝗅 : {3}</b>\n<b>» 𝖱𝖾𝗆𝗈𝗏𝖾𝖽 : {4}</b>\n<b>» 𝖱𝖾𝗆𝖺𝗂𝗇𝗂𝗇𝗀 : {5}</b>"
+served_4 : "⚡️ Bot served check message"
 
 # Heroku
 heroku_1: "🔑 Please make sure your **Heroku API Key**, your **App Name** are configured correctly in Heroku."
