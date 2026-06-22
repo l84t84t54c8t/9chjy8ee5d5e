@@ -54,7 +54,7 @@ dependencies = [
     "kurigram==2.2.23",
     "lyricsgenius==3.12.2",
     "mutagen==1.47.0",
-    "numpy==2.4.6",
+    "numpy==2.5.0",
     "MukeshAPI==0.7.4",
     "motor==3.7.1",
     "nekos.py==1.1.0",
