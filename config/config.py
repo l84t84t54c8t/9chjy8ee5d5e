@@ -122,6 +122,10 @@ USER_OWNER = getenv("USER_OWNER", "IQ7amo")
 API_URL = getenv("API_URL")
 API_KEY = getenv("API_KEY")
 
+# Api for video downloads
+API_URL1 = getenv("API_URL1")
+API_KEY1 = getenv("API_KEY1")
+
 # Dir
 DOWNLOADS_DIR = Path("downloads")
 
