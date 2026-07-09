@@ -135,9 +135,6 @@ async def init():
             "Please ensure the voice call in your log group is active."
         )
         exit()
-
-    if config.COOKIES_URL:
-        await youtube.save_cookies(config.COOKIES_URL)
         
     await Alina.decorators()
     LOGGER("AlinaMusic").info("AlinaMusic Started Successfully")
