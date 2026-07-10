@@ -203,7 +203,7 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==7.7.6" },
+    { name = "g4f", specifier = "==7.8.0" },
     { name = "geopy", specifier = "==2.4.1" },
     { name = "gitpython", specifier = "==3.1.50" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -673,7 +673,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "7.7.6"
+version = "7.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -682,9 +682,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f8/16/34e8d18b77f4b2183f01904caa56cfd15601d4490150ef3fb23ac1c68946/g4f-7.7.6.tar.gz", hash = "sha256:8811932baa26ec6f2655b835f90cb608f8960181df27becf59d2bd54e32cee7b", size = 524468, upload-time = "2026-07-09T02:31:45.65Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/63/a0d3e3055e4fcd1a804e5ecd0298f8e9e48bb597797e44cd850627be62d4/g4f-7.8.0.tar.gz", hash = "sha256:a995cd513c1e33f7742dfdff76d861d12e4b5a9bd7a5ef07dcdebd07372c723f", size = 523722, upload-time = "2026-07-09T13:37:45.932Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/bc/fd803ce055b5be09f6796983f4ecc6794d381a38aefb962e9cd2876f8e70/g4f-7.7.6-py3-none-any.whl", hash = "sha256:260f6b4f05ba6cb07ce34bd1806dc3876fccc1d946be46d39587a48de088ad45", size = 612925, upload-time = "2026-07-09T02:31:43.798Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/77/106767bb879cdaaf33b90382ec63d059c6ac461626f24281ff6731b11002/g4f-7.8.0-py3-none-any.whl", hash = "sha256:161841d9680a4644addbd55d8bd7d0f477874cfd38b91be671e73246ec360e73", size = 612558, upload-time = "2026-07-09T13:37:44.156Z" },
 ]
 
 [[package]]
