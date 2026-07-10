@@ -12,11 +12,9 @@ import os
 import re
 import random
 import aiohttp
-from pathlib import Path
-from typing import Union
 
 from async_lru import alru_cache
-from py_yt import Playlist, VideosSearch
+from py_yt import VideosSearch
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
 from yt_dlp import YoutubeDL
@@ -31,48 +29,6 @@ from AlinaMusic.utils.decorators import asyncify
 from AlinaMusic.utils.formatters import seconds_to_min, time_to_seconds
 
 from ._api import FallenApi
-
-DOWNLOAD_DIR = "downloads"
-
-
-async def download_video(link: str) -> str:
-    """Download video via API using API_URL1/API_KEY1. Returns file path or None."""
-    if not config.API_URL1 or not config.API_KEY1:
-        return None
-
-    video_id = link.split("v=")[-1].split("&")[0] if "v=" in link else link
-    if not video_id or len(video_id) < 3:
-        return None
-
-    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-    file_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
-
-    if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
-        return file_path
-
-    try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                f"{config.API_URL1}/download",
-                params={"url": video_id, "type": "video", "api_key": config.API_KEY1},
-                timeout=aiohttp.ClientTimeout(total=600),
-            ) as resp:
-                if resp.status != 200:
-                    return None
-                with open(file_path, "wb") as f:
-                    async for chunk in resp.content.iter_chunked(131072):
-                        f.write(chunk)
-
-        if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
-            return file_path
-        return None
-    except Exception:
-        if os.path.exists(file_path):
-            try:
-                os.remove(file_path)
-            except Exception:
-                pass
-        return None
 
 
 async def shell_cmd(cmd):
@@ -106,6 +62,7 @@ class YouTube:
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+
 
     async def exists(self, link: str, videoid: bool | str = None):
         if videoid:
@@ -226,16 +183,6 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
-
-        # Try API download first (using API_URL1/API_KEY1)
-        try:
-            downloaded_file = await download_video(link)
-            if downloaded_file:
-                return 1, downloaded_file
-        except Exception:
-            pass
-
-        # Fallback to yt-dlp
         cookie = self.get_cookies()
         cmd = [
             "yt-dlp",
@@ -265,21 +212,31 @@ class YouTube:
             link = self.listbase + link
         if "&" in link:
             link = link.split("&")[0]
-        try:
-            plist = await Playlist.get(link)
-        except Exception:
-            return []
 
-        videos = plist.get("videos") or []
-        ids = []
-        for data in videos[:limit]:
-            if not data:
-                continue
-            vid = data.get("id")
-            if not vid:
-                continue
-            ids.append(vid)
-        return ids
+        cmd = [
+            "yt-dlp",
+            "-i",
+            "--compat-options", "no-youtube-unavailable-videos",
+            "--get-id",
+            "--flat-playlist",
+            "--playlist-end", str(limit),
+            "--skip-download",
+            link,
+        ]
+
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        stdout, _ = await proc.communicate()
+        playlist = stdout.decode("utf-8") if stdout else ""
+
+        try:
+            result = [key for key in playlist.split("\n") if key]
+        except Exception:
+            result = []
+        return result
 
     @alru_cache(maxsize=None)
     async def track(self, link: str, videoid: bool | str = None):
@@ -287,6 +244,8 @@ class YouTube:
             link = self.base + link
         if "&" in link:
             link = link.split("&")[0]
+        # if link.startswith("http://") or link.startswith("https://"):
+        #     return await self._track(link)
         try:
             results = VideosSearch(link, limit=1)
             for result in (await results.next())["result"]:
@@ -414,11 +373,10 @@ class YouTube:
         if videoid:
             link = self.base + link
 
-        # For song (audio) downloads, try FallenApi first (uses API_URL/API_KEY)
         if not video and config.API_KEY and config.API_URL:
             if file_path := await self.fallen.download_track(link):
                 return file_path, True
-
+                
         cookie = self.get_cookies()
 
         @asyncify
