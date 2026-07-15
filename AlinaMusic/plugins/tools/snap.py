@@ -29,6 +29,7 @@ async def has_audio_stream(url: str) -> bool:
         '-user_agent', 'Mozilla/5.0',
         url
     ]
+    process = None
     try:
         process = await asyncio.create_subprocess_exec(
             *cmd,
@@ -37,9 +38,21 @@ async def has_audio_stream(url: str) -> bool:
         )
         stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=10)
         return bool(stdout.strip())
+    except asyncio.TimeoutError:
+        if process:
+            process.kill()
+            await process.wait()
+        return False
     except Exception as e:
+        if process:
+            try:
+                process.kill()
+                await process.wait()
+            except ProcessLookupError:
+                pass
         print(f"Error checking audio stream: {e}")
         return False
+
 
 
 

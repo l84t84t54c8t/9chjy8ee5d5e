@@ -1,3 +1,4 @@
+import asyncio
 import os
 import time
 import wget
@@ -72,9 +73,12 @@ async def download_video(client, CallbackQuery):
             "outtmpl": f"downloads/{info['id']}.mp4",
             "quiet": True,
         }
-        try:
+        def _yt_download():
             with YoutubeDL(opts) as ytdl:
                 ytdl.extract_info(video_url, download=True)
+
+        try:
+            await asyncio.to_thread(_yt_download)
             file_path = f"downloads/{info['id']}.mp4"
         except Exception as e:
             return await pablo.edit(f"❌ هەڵە لە داگرتن: `{e}`")
@@ -83,7 +87,7 @@ async def download_video(client, CallbackQuery):
     try:
         await client.send_video(
             user_id,
-            video=open(file_path, "rb"),
+            video=file_path,
             duration=0,
             file_name=video_title,
             thumb=thumb_path,
@@ -164,9 +168,12 @@ async def download_audio(client, CallbackQuery):
             "outtmpl": f"downloads/{vid_id}.mp3",
             "quiet": True,
         }
-        try:
+        def _yt_download_audio():
             with YoutubeDL(opts) as ytdl:
                 ytdl.extract_info(audio_url, download=True)
+
+        try:
+            await asyncio.to_thread(_yt_download_audio)
             file_path = f"downloads/{vid_id}.mp3"
         except Exception as e:
             return await pablo.edit(f"❌ هەڵە لە داگرتن: `{e}`")
@@ -175,7 +182,7 @@ async def download_audio(client, CallbackQuery):
     try:
         await client.send_audio(
             chat_id=user_id,
-            audio=open(file_path, "rb"),
+            audio=file_path,
             title=audio_title,
             thumb=thumb_path,
             caption=caption,
