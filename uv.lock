@@ -152,6 +152,7 @@ dependencies = [
     { name = "gitpython" },
     { name = "googlesearch-python" },
     { name = "googletrans" },
+    { name = "gpytranslate" },
     { name = "gtts" },
     { name = "gunicorn" },
     { name = "heroku3" },
@@ -203,11 +204,12 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==7.8.12" },
+    { name = "g4f", specifier = "==7.9.0" },
     { name = "geopy", specifier = "==2.5.0" },
     { name = "gitpython", specifier = "==3.1.52" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
     { name = "googletrans", specifier = "==4.0.2" },
+    { name = "gpytranslate", specifier = "==2.1.0" },
     { name = "gtts", specifier = "==2.5.4" },
     { name = "gunicorn", specifier = "==26.0.0" },
     { name = "heroku3", specifier = "==5.2.1" },
@@ -673,7 +675,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "7.8.12"
+version = "7.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -682,9 +684,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/54/ce/557f0cdb24234453bfec7e0d8562a49a4e7d067c818590efed4eab3ead84/g4f-7.8.12.tar.gz", hash = "sha256:8c403de8b9ccd7aa845b996fc920a770fde65bc94f9304d57d347a703b270386", size = 655757, upload-time = "2026-07-17T21:06:44.117Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/3f/323d4cd0ea3f2d5cf2f640ca9cb6cd9c3b9e74f6cbc7adaab7b9d8bf4dfa/g4f-7.9.0.tar.gz", hash = "sha256:78985e2477f75914f0f57909c1700ea97ec7e340223336e3a704dc185a824605", size = 644800, upload-time = "2026-07-18T16:55:15.794Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d5/85/bb462a7e8ffacddfa50c4e49be6184e7518ad54e5177d372bbe070363f45/g4f-7.8.12-py3-none-any.whl", hash = "sha256:17e87ae11d99d137aed8349569599e84e84984e1d7226dceff128b40a21e13d3", size = 748022, upload-time = "2026-07-17T21:06:41.813Z" },
+    { url = "https://files.pythonhosted.org/packages/37/7e/4dce257b91d8373d9c838b01c6548ef76f4ac7222b2981165bce689ea98e/g4f-7.9.0-py3-none-any.whl", hash = "sha256:cf0113d43e80cddb7a02835a459890518b6d21d55d3ff476649691da75cb82d8", size = 733720, upload-time = "2026-07-18T16:55:13.987Z" },
 ]
 
 [[package]]
@@ -755,6 +757,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/d8/52/18700a3356c9359d2208e21350f52445982ef884898d6c11671f6a829876/googletrans-4.0.2.tar.gz", hash = "sha256:d9ef126b5d92fabeec0bb9ddcdbeecd43865fc00e17f1dfa07717837827a17de", size = 50353, upload-time = "2025-01-01T14:12:04.249Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/9c/3ec8e2a1f9bf57b8ee3a26c49d0dcbfa21d54d412d2e7d158fac46fa6e67/googletrans-4.0.2-py3-none-any.whl", hash = "sha256:19e4fbbf7463e0cf4cd8f03479372910368730ac13dfb023fed6db58fd093547", size = 18340, upload-time = "2025-01-01T14:12:00.321Z" },
+]
+
+[[package]]
+name = "gpytranslate"
+version = "2.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiofiles" },
+    { name = "httpx", extra = ["socks"] },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9e/c9/30f2e73c92113fd6ffac19bee76c5854f881b1a1e836853c277e0df3bef6/gpytranslate-2.1.0.tar.gz", hash = "sha256:48eb86726f6ce9dedd84203955d1a5d1b8d06ca06026fa7ad321a76856e3b9f4", size = 8993, upload-time = "2025-12-22T17:44:26.404Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5d/89/1d49a43811dde29e37638566dfb58120322703095e53976e07a6904c54ae/gpytranslate-2.1.0-py3-none-any.whl", hash = "sha256:f85a81d22cb8341c417c7dad4ded7dcf5058b7e4a1c88c668ebbf3f3a7fb2e0b", size = 11805, upload-time = "2025-12-22T17:44:25.195Z" },
 ]
 
 [[package]]
@@ -857,6 +873,9 @@ wheels = [
 [package.optional-dependencies]
 http2 = [
     { name = "h2" },
+]
+socks = [
+    { name = "socksio" },
 ]
 
 [[package]]
@@ -2066,12 +2085,21 @@ wheels = [
 ]
 
 [[package]]
-name = "soupsieve"
-version = "2.8.4"
+name = "socksio"
+version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/47/2c/0a5f6f8ee0d5589e48c7640213ed5175d52cf540a06725b628cc1a45d6ce/soupsieve-2.8.4.tar.gz", hash = "sha256:e121fd02e975c695e4e9e8774a5ee35d74714b59307868dcc5319ad2d9e3328e", size = 121110, upload-time = "2026-05-24T13:55:57.154Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f8/5c/48a7d9495be3d1c651198fd99dbb6ce190e2274d0f28b9051307bdec6b85/socksio-1.0.0.tar.gz", hash = "sha256:f88beb3da5b5c38b9890469de67d0cb0f9d494b78b106ca1845f96c10b91c4ac", size = 19055, upload-time = "2020-04-17T15:50:34.664Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/f5/0c41cb68dcae6b7de4fac4188a3a9589e21fb31df21ea3a2e888db95e6c9/soupsieve-2.8.4-py3-none-any.whl", hash = "sha256:e7e6b0769c8f51ed59acab6e994b00621096cfb1c640a7509295987388fbaf65", size = 37304, upload-time = "2026-05-24T13:55:55.406Z" },
+    { url = "https://files.pythonhosted.org/packages/37/c3/6eeb6034408dac0fa653d126c9204ade96b819c936e136c5e8a6897eee9c/socksio-1.0.0-py3-none-any.whl", hash = "sha256:95dc1f15f9b34e8d7b16f06d74b8ccf48f609af32ab33c608d08761c5dcbb1f3", size = 12763, upload-time = "2020-04-17T15:50:31.878Z" },
+]
+
+[[package]]
+name = "soupsieve"
+version = "2.9"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/f1/93422647dd7e461f23d254e6b2bfa687a85b53aeb4903fcdbb74474d4584/soupsieve-2.9.tar.gz", hash = "sha256:acee8417325c5653e1377dc31eccad59eb82cbc65942afe6174c53b3aaad63fc", size = 122122, upload-time = "2026-07-19T01:35:18.425Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7b/d6/3185ab5ad1280319b31986898f3206dd7227cd75e293d4dba2a5e6bf27a0/soupsieve-2.9-py3-none-any.whl", hash = "sha256:a2b2c76d67df2382d245409fd71e321a571717e58463efa32ace87dcadac2c12", size = 37387, upload-time = "2026-07-19T01:35:17.106Z" },
 ]
 
 [[package]]
