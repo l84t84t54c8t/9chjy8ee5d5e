@@ -167,6 +167,14 @@ class FallenApi:
             except errors.FloodWait as exc:
                 LOGGER(__name__).warning(f"[FLOODWAIT] Sleeping {exc.value}s… (attempt {attempt}/{_max_retries})")
                 await asyncio.sleep(exc.value + 1)
+            except (OSError, FileNotFoundError) as exc:
+                LOGGER(__name__).warning(
+                    f"[TG DOWNLOAD ERROR] {exc} (attempt {attempt}/{_max_retries})"
+                )
+                if attempt < _max_retries:
+                    await asyncio.sleep(2)
+                    continue
+                return None
             except Exception as exc:
                 LOGGER(__name__).warning(f"[TG DOWNLOAD ERROR] {exc}")
                 return None

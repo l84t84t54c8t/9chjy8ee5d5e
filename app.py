@@ -27,6 +27,8 @@ def _cleanup_directories() -> None:
             try:
                 if item.is_dir():
                     shutil.rmtree(item)
+                elif item.suffix == ".temp":
+                    continue
                 else:
                     item.unlink()
             except OSError as exc:
