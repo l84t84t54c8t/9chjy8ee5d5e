@@ -145,33 +145,34 @@ class FallenApi:
 
         return await self.download_cdn(track.cdnurl)
 
-    async def _download_from_telegram(self, tg_url: str) -> Optional[str]:
-        """
+    async def _download_from_telegram(self, tg_url: str, _max_retries: int = 3) -> Optional[str]:
         match = _TG_URL_RE.match(tg_url)
         if not match:
-            logger.warning(f'[TG] Malformed Telegram URL: {tg_url}')
+            LOGGER(__name__).warning(f"[TG] Malformed Telegram URL: {tg_url}")
             return None
 
         channel, message_id = match.group(1), int(match.group(2))
-        """
-        try:
-            self.download_dir.mkdir(parents=True, exist_ok=True)
-            # msg = await self.app.get_messages(channel, message_id)
-            msg = await self.app.get_messages(message_ids=tg_url)
-            if not msg:
-                LOGGER.warning(f"[TG] Message ({tg_url}) not found or empty.")
+
+        for attempt in range(1, _max_retries + 1):
+            try:
+                self.download_dir.mkdir(parents=True, exist_ok=True)
+                msg = await self.app.get_messages(channel, message_id)
+                if not msg:
+                    LOGGER(__name__).warning(f"[TG] Message ({tg_url}) not found or empty.")
+                    return None
+                if not msg.media:
+                    LOGGER(__name__).warning(f"[TG] Message ({tg_url}) doesn't contain any downloadable media.")
+                    return None
+                return await msg.download(file_name=str(self.download_dir) + os.sep)
+            except errors.FloodWait as exc:
+                LOGGER(__name__).warning(f"[FLOODWAIT] Sleeping {exc.value}s… (attempt {attempt}/{_max_retries})")
+                await asyncio.sleep(exc.value + 1)
+            except Exception as exc:
+                LOGGER(__name__).warning(f"[TG DOWNLOAD ERROR] {exc}")
                 return None
-            if not msg.media:
-                LOGGER.warning(f"[TG] Message ({tg_url}) doesn't contain any downloadable media.")
-                return None
-            return await msg.download(file_name=str(self.download_dir) + os.sep)
-        except errors.FloodWait as exc:
-            LOGGER(__name__).warning(f"[FLOODWAIT] Sleeping {exc.value}s…")
-            await asyncio.sleep(exc.value+1)
-            return await self._download_from_telegram(tg_url)
-        except Exception as exc:
-            LOGGER(__name__).warning(f"[TG DOWNLOAD ERROR] {exc}")
-            return None
+
+        LOGGER(__name__).warning(f"[TG] All {_max_retries} FloodWait retries exhausted for {tg_url}")
+        return None
 
 
 def _extract_filename(content_disposition: Optional[str], fallback_url: str) -> str:

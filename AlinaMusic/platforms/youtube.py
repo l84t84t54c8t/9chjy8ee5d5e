@@ -10,8 +10,9 @@
 import asyncio
 import os
 import re
-from typing import Union
+from typing import Union, Optional
 
+import aiofiles
 import aiohttp
 import yt_dlp
 from py_yt import Playlist, VideosSearch
@@ -21,12 +22,32 @@ from pyrogram.types import Message
 import config
 from AlinaMusic import app
 
-from AlinaMusic.utils.database import is_on_off
 from AlinaMusic.utils.formatters import time_to_seconds
 
 from ._api import FallenApi
 
 DOWNLOAD_DIR = "downloads"
+
+# Module-level reusable session for download_video (API_URL1/API_KEY1)
+_video_session: Optional[aiohttp.ClientSession] = None
+
+
+async def _get_video_session() -> aiohttp.ClientSession:
+    """Get or create the reusable aiohttp session for video downloads."""
+    global _video_session
+    if _video_session is None or _video_session.closed:
+        _video_session = aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=600)
+        )
+    return _video_session
+
+
+async def close_video_session() -> None:
+    """Close the module-level video download session."""
+    global _video_session
+    if _video_session and not _video_session.closed:
+        await _video_session.close()
+        _video_session = None
 
 
 async def download_video(link: str) -> str:
@@ -45,17 +66,16 @@ async def download_video(link: str) -> str:
         return file_path
 
     try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                f"{config.API_URL1}/download",
-                params={"url": video_id, "type": "video", "api_key": config.API_KEY1},
-                timeout=aiohttp.ClientTimeout(total=600),
-            ) as resp:
-                if resp.status != 200:
-                    return None
-                with open(file_path, "wb") as f:
-                    async for chunk in resp.content.iter_chunked(131072):
-                        f.write(chunk)
+        session = await _get_video_session()
+        async with session.get(
+            f"{config.API_URL1}/download",
+            params={"url": video_id, "type": "video", "api_key": config.API_KEY1},
+        ) as resp:
+            if resp.status != 200:
+                return None
+            async with aiofiles.open(file_path, "wb") as f:
+                async for chunk in resp.content.iter_chunked(131072):
+                    await f.write(chunk)
 
         if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
             return file_path
@@ -251,29 +271,30 @@ class YouTube:
             link = self.base + link
 
         # For song (audio) downloads, use FallenApi (API_URL/API_KEY)
-        if not video and config.API_KEY and config.API_URL:
+        if not video and not songvideo and config.API_KEY and config.API_URL:
             if file_path := await self.fallen.download_track(link):
+                # songs.py callers (songaudio/songvideo) expect a single string
+                if songaudio:
+                    return file_path
                 return file_path, True
 
+        # For video or fallback downloads, use download_video (API_URL1/API_KEY1)
         try:
-            if video:
-                if await is_on_off(config.YTDOWNLOADER):
-                    downloaded_file = await download_video(link)
-                    if downloaded_file:
-                        return downloaded_file, True
-                    return None, False
-                else:
-                    downloaded_file = await download_video(link)
-                    if downloaded_file:
-                        return downloaded_file, True
-                    return None, False
-            else:
-                downloaded_file = await download_video(link)
-                if downloaded_file:
-                    return downloaded_file, True
-                return None, False
+            downloaded_file = await download_video(link)
+            if downloaded_file:
+                # songs.py callers (songaudio/songvideo) expect a single string
+                if songaudio or songvideo:
+                    return downloaded_file
+                return downloaded_file, True
+            # songs.py callers expect a single value on failure too
+            if songaudio or songvideo:
+                return None
+            return None, False
         except Exception:
+            if songaudio or songvideo:
+                return None
             return None, False
 
     async def close(self):
         await self.fallen.close()
+        await close_video_session()
