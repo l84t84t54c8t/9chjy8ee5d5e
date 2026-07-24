@@ -94,24 +94,19 @@ async def joinch(message):
 
     try:
         join_channels = await _get_join_channels()
+        not_joined = []
+
         for channel_target in join_channels:
             try:
                 await app.get_chat_member(channel_target, user_id)
             except UserNotParticipant:
-                link1 = await _invite_link(channel_target)
+                link = await _invite_link(channel_target)
                 channel_label = (
                     f"@{channel_target.lstrip('@')}"
                     if not str(channel_target).lstrip("-").isdigit()
                     else str(channel_target)
                 )
-                await message.reply(
-                    f"**• You must join the channel\n• To be able to use command\n• Channel: « {channel_label} »\n\n• پێویستە جۆینی کەناڵ بکەیت\n• بۆ ئەوەی بتوانی فەرمان بەکاربھێنیت\n• کەناڵ : « {channel_label} »**",
-                    reply_markup=InlineKeyboardMarkup(
-                        [[InlineKeyboardButton("• جۆینی کەناڵ بکە •", url=link1)]]
-                    ),
-                    disable_web_page_preview=True,
-                )
-                return True
+                not_joined.append(("channel", channel_label, link))
 
         if MUST_JOIN2:
             try:
@@ -122,15 +117,22 @@ async def joinch(message):
                     if MUST_JOIN2.isalpha()
                     else (await app.get_chat(MUST_JOIN2)).invite_link
                 )
+                not_joined.append(("group", f"@{MUST_JOIN2}", link2))
 
-                await message.reply(
-                    f"**• You must join the group\n• To be able to use command\n• Group: « @{MUST_JOIN2} »\n\n• پێویستە جۆینی گرووپ بکەیت\n• بۆ ئەوەی بتوانی فەرمان بەکاربھێنیت\n• گرووپ : « @{MUST_JOIN2} »**",
-                    reply_markup=InlineKeyboardMarkup(
-                        [[InlineKeyboardButton("• جۆینی گرووپ بکە •", url=link2)]]
-                    ),
-                    disable_web_page_preview=True,
-                )
-                return True
+        if not_joined:
+            buttons = [
+                [InlineKeyboardButton(f"• جۆینی {label} بکە •", url=link)]
+                for _, label, link in not_joined
+            ]
+            channel_lines = "\n".join(
+                f"  ▸ {label}" for _, label, _ in not_joined
+            )
+            await message.reply(
+                f"**• You must join all channels/groups below\n• To be able to use commands\n\n{channel_lines}\n\n• پێویستە جۆینی ئەم کەناڵ/گرووپانە بکەیت\n• بۆ ئەوەی بتوانی فەرمان بەکاربھێنیت**",
+                reply_markup=InlineKeyboardMarkup(buttons),
+                disable_web_page_preview=True,
+            )
+            return True
     except Exception:
         pass  # Just pass if an exception occurs
 
