@@ -60,7 +60,7 @@ dependencies = [
     "motor==3.7.1",
     "nekos.py==1.1.0",
     "ntgcalls==2.2.5",
-    "phonenumbers==9.0.34",
+    "phonenumbers==9.0.35",
     "pillow==12.3.0",
     "py-yt-search==0.7.2",
     "py-tgcalls==2.3.3",
