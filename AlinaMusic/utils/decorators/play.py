@@ -262,14 +262,6 @@ def PlayWrapper(command):
         try:
             is_call_active = (await app.get_chat(chat_id)).is_call_active
             if not is_call_active:
-                try:
-                    userbot = await get_assistant(message.chat.id)
-                    async for _ in userbot.get_call_members(chat_id):
-                        is_call_active = True
-                        break
-                except Exception:
-                    pass
-            if not is_call_active:
                 return await message.reply_text(
                     "**⇜ تێل نەکراوەتەوە لە گرووپ\nدڵنیابەوە کە تێل کراوەتەوە\nئەگەر تێل کراوەتەوە تازەی بکەوە بە /restart\nبۆ بانگکردنی یاریدەدەر : /userbotjoin ⎋**"
                 )
