@@ -252,6 +252,13 @@ def PlayWrapper(command):
         else:
             chat_id = message.chat.id
             channel = None
+
+        # Proactively ensure the assistant is a member of the chat
+        try:
+            await Alina.join_chat(chat_id)
+        except Exception:
+            pass
+
         try:
             is_call_active = (await app.get_chat(chat_id)).is_call_active
             if not is_call_active:
