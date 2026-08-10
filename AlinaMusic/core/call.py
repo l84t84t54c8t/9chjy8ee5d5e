@@ -284,6 +284,13 @@ class Call:
         video: bool | str = None,
         image: bool | str = None,
     ):
+        # Fail early if the file was not downloaded
+        if not link:
+            logger.error("join_call: file path is None for chat %s — download failed", chat_id)
+            raise AssistantErr(
+                "**⇜ داگرتنی فایل سەرکەوتوو نەبوو\n\nتکایە دووبارە هەوڵبدەرەوە ⎋**"
+            )
+
         assistant = await group_assistant(self, chat_id)
         audio_stream_quality = await get_audio_bitrate(chat_id)
         video_stream_quality = await get_video_bitrate(chat_id)
@@ -325,6 +332,7 @@ class Call:
                 "**⇜ هەڵەیەك لە سێرڤەری تێلەگرام\n\nتکایە تێل دابخە و دووبارە دەستپێبکەوە ⎋**"
             )
         except TimeoutError:
+            logger.warning("TimeoutError in join_call for chat %s with link: %s", chat_id, link)
             await self.stop_stream(chat_id)
             try:
                 await self.join_chat(chat_id)
@@ -333,7 +341,8 @@ class Call:
                     stream=stream,
                     config=call_config,
                 )
-            except Exception:
+            except Exception as e:
+                logger.error("Retry after TimeoutError also failed for chat %s: %s", chat_id, e)
                 await self.stop_stream(chat_id)
                 raise AssistantErr(
                     "**⇜ کاتی داگرتنی فایل تەواو بوو\n\nتکایە دووبارە هەوڵبدەرەوە ⎋**"

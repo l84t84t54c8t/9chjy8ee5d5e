@@ -286,14 +286,13 @@ class YouTube:
                 if songaudio or songvideo:
                     return downloaded_file
                 return downloaded_file, True
-            # songs.py callers expect a single value on failure too
-            if songaudio or songvideo:
-                return None
-            return None, False
         except Exception:
-            if songaudio or songvideo:
-                return None
-            return None, False
+            pass
+
+        # All methods failed
+        if songaudio or songvideo:
+            return None
+        return None, False
 
     async def close(self):
         await self.fallen.close()

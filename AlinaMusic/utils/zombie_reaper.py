@@ -38,7 +38,7 @@ async def zombie_reaper(interval: int = 30):
                     # No child processes at all.
                     break
             if reaped:
-                logger.info("Reaped %d zombie process(es)", reaped)
+                logger.debug("Reaped %d zombie process(es)", reaped)
         except Exception as e:
             logger.debug("Zombie reaper cycle error: %s", e)
         await asyncio.sleep(interval)

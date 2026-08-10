@@ -42,7 +42,7 @@ class FallenApi:
         app: Client,
         *,
         retries: int = 3,
-        timeout: int = 30,
+        timeout: int = 120,
         download_dir: Path = Path("downloads"),
     ):
         self.app = app
@@ -125,7 +125,7 @@ class FallenApi:
                 save_path = self.download_dir / filename
 
                 async with aiofiles.open(save_path, "wb") as f:
-                    async for chunk in resp.content.iter_chunked(16 * 1024):
+                    async for chunk in resp.content.iter_chunked(128 * 1024):
                         if chunk:
                             await f.write(chunk)
 
