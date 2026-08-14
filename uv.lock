@@ -204,7 +204,7 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==8.1.2" },
+    { name = "g4f", specifier = "==8.1.6" },
     { name = "geopy", specifier = "==2.5.0" },
     { name = "gitpython", specifier = "==3.1.59" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -745,7 +745,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "8.1.2"
+version = "8.1.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -754,9 +754,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b0/03/49b8c803f609060f7d3ed730c450afae529d86f6950226205c2e0b2d1cbf/g4f-8.1.2.tar.gz", hash = "sha256:073eddcc190881dbfcbc0bd28d8f87a56ccf1e77cfa8638a0133307abb2c371b", size = 636294, upload-time = "2026-08-11T07:45:21.897Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/85/b9/626e90479c90e988764d9fdf792ef0519fdcb279615dc141b4086058dbc8/g4f-8.1.6.tar.gz", hash = "sha256:ea0b3b20b4a33a4bcd3f1262047f7a0e477dd967d9be2efa6a2c52da6e496455", size = 634101, upload-time = "2026-08-13T12:29:49.513Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/60/60/074191dd1f8c6a385672f5adbe2e6779ebe043263be5312ec76343aaafda/g4f-8.1.2-py3-none-any.whl", hash = "sha256:607c2e8c5e418e13b1bb0eb30953d027b0436745b7e9619b7166b56e5d2841e2", size = 722916, upload-time = "2026-08-11T07:45:19.829Z" },
+    { url = "https://files.pythonhosted.org/packages/60/dc/316baff582f1551c206e5a395a0cd0a4b910f10dad279ac7861ba4bb78fb/g4f-8.1.6-py3-none-any.whl", hash = "sha256:5239a5549a226a997969bf3d40c73ec8e3c27c5c7f012a84134fce5ea7c74cab", size = 721177, upload-time = "2026-08-13T12:29:47.627Z" },
 ]
 
 [[package]]
@@ -1798,14 +1798,14 @@ wheels = [
 
 [[package]]
 name = "pyee"
-version = "13.0.1"
+version = "14.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8b/04/e7c1fe4dc78a6fdbfd6c337b1c3732ff543b8a397683ab38378447baa331/pyee-13.0.1.tar.gz", hash = "sha256:0b931f7c14535667ed4c7e0d531716368715e860b988770fc7eb8578d1f67fc8", size = 31655, upload-time = "2026-02-14T21:12:28.044Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/f1/fdedc2c75c3e31a330659c85e5793bb18b3397981fbf0844c6dee5b18926/pyee-14.0.0.tar.gz", hash = "sha256:76dd0f4314ecd27f02dc73589dea7fd3853f9b6176d8ef9b122860657e3602de", size = 98760, upload-time = "2026-08-13T04:26:11.021Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/c4/b4d4827c93ef43c01f599ef31453ccc1c132b353284fc6c87d535c233129/pyee-13.0.1-py3-none-any.whl", hash = "sha256:af2f8fede4171ef667dfded53f96e2ed0d6e6bd7ee3bb46437f77e3b57689228", size = 15659, upload-time = "2026-02-14T21:12:26.263Z" },
+    { url = "https://files.pythonhosted.org/packages/81/12/5347938b1f9a6453f0dbdfcc3e2388a1320ef9b9ec17fbefbc4ab647ea98/pyee-14.0.0-py3-none-any.whl", hash = "sha256:3ac2d3229a9677f7de2c33d7f52fe25b638a46b19c413fea2edc8c6d0a644e4d", size = 15553, upload-time = "2026-08-13T04:26:09.916Z" },
 ]
 
 [[package]]
