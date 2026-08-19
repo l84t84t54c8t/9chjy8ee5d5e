@@ -211,7 +211,7 @@ requires-dist = [
     { name = "googletrans", specifier = "==4.0.2" },
     { name = "gpytranslate", specifier = "==2.1.0" },
     { name = "gtts", specifier = "==2.5.4" },
-    { name = "gunicorn", specifier = "==26.0.0" },
+    { name = "gunicorn", specifier = "==26.1.0" },
     { name = "heroku3", specifier = "==5.2.1" },
     { name = "kurigram", specifier = "==2.2.24" },
     { name = "lyricsgenius", specifier = "==3.12.2" },
@@ -225,7 +225,7 @@ requires-dist = [
     { name = "pillow", specifier = "==12.3.0" },
     { name = "psutil", specifier = "==7.2.2" },
     { name = "py-tgcalls", specifier = "==2.3.3" },
-    { name = "py-yt-search", specifier = "==0.7.2" },
+    { name = "py-yt-search", specifier = "==0.7.3" },
     { name = "pycryptodome", specifier = "==3.23.0" },
     { name = "pydantic", specifier = "==2.13.4" },
     { name = "pydub", specifier = "==0.25.1" },
@@ -858,14 +858,11 @@ wheels = [
 
 [[package]]
 name = "gunicorn"
-version = "26.0.0"
+version = "26.1.0"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "packaging" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/6d/b7/a4a3f632f823e432ce6bc65f62961b7980c898c77f075a2f7118cb3846fe/gunicorn-26.0.0.tar.gz", hash = "sha256:ca9346f85e3a4aeeb64d491045c16b9a35647abd37ea15efe53080eb8b090baf", size = 727286, upload-time = "2026-05-05T06:38:25.529Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/38/b8/ec4ba3f6cace4091c34e27478b576bb80f2f06fab80fd42c0ecc785b308f/gunicorn-26.1.0.tar.gz", hash = "sha256:1413d777bf99d31ebeb08acd354b01f1ecc44db0aa7b811ae7b86c669232e4f7", size = 755923, upload-time = "2026-08-18T11:49:39.438Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e6/40/9c2384fc2be4ad25dd4a49decd5ad9ea5a3639814c11bd40ab77cb9f0a14/gunicorn-26.0.0-py3-none-any.whl", hash = "sha256:40233d26a5f0d1872916188c276e21641155111c2853f0c2cd55260aec0d24fc", size = 212009, upload-time = "2026-05-05T06:38:23.007Z" },
+    { url = "https://files.pythonhosted.org/packages/19/dc/7a55fc605543fd5cb11c003fbbb21a1911d5e88a582cce6c5e063bf5c176/gunicorn-26.1.0-py3-none-any.whl", hash = "sha256:9f45bcddec5e9dc7a25a3bdccb0c6832f11fd5d4739b1ee36c8d2fec25f1dc86", size = 216237, upload-time = "2026-08-18T11:49:38.001Z" },
 ]
 
 [[package]]
@@ -959,11 +956,11 @@ wheels = [
 
 [[package]]
 name = "idna"
-version = "3.18"
+version = "3.19"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/cd/63/9496c57188a2ee585e0f1db071d75089a11e98aa86eb99d9d7618fc1edce/idna-3.18.tar.gz", hash = "sha256:ffb385a7e039654cef1ab9ef32c6fafe283c0c0467bba1d9029738ce4a14a848", size = 196711, upload-time = "2026-06-02T14:34:07.794Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/f7/abb373e5757eaec4b922b92f97ec8d6d7e057cf06778247604fbc4e7c3f3/idna-3.19.tar.gz", hash = "sha256:5e0811a4383b21dc5838069f801c4fb62113b7447663d2530d2bd6e77b49bf15", size = 215237, upload-time = "2026-08-18T05:14:24.27Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/5e/d4e9f1a599fb8e573b7b87160658329fbf28d19eac2718f51fc3def3aa5a/idna-3.18-py3-none-any.whl", hash = "sha256:7f952cbe720b688055e3f87de14f5c3e5fdaa8bc3928985c4077ca689de849a2", size = 65455, upload-time = "2026-06-02T14:34:06.319Z" },
+    { url = "https://files.pythonhosted.org/packages/57/b0/0e52c878c53f245edd3a11020f20979b3f490f245af532c7cae3027754b5/idna-3.19-py3-none-any.whl", hash = "sha256:815e7be7a7806d54abb586dc943addc79e8b2ee16915059658cbeff4b1b43bf4", size = 68550, upload-time = "2026-08-18T05:14:22.343Z" },
 ]
 
 [[package]]
@@ -1651,14 +1648,14 @@ wheels = [
 
 [[package]]
 name = "py-yt-search"
-version = "0.7.2"
+version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ee/7c/15c2212bb5924892c3accd5b5f824e4997f730d1d597944d2d84f06206e6/py_yt_search-0.7.2.tar.gz", hash = "sha256:e91bba58d89d97f2a8ad190db2cc47ab0866ccee600db02dfcde312fd1ab7360", size = 21390, upload-time = "2026-06-08T09:38:50.836Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fb/67/e6a2c194394fc23fcddcf2a06803a1e10d7e608b31b17d14e3717b854ab4/py_yt_search-0.7.3.tar.gz", hash = "sha256:f067ec2904a7fa00980635ac6254658af7bedff2550f553483897025489b6273", size = 21714, upload-time = "2026-08-17T09:52:15.196Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/9f/99f2b3c3fcaa994fd639cbb3583ab869038024762b9680ce2075968e5aa0/py_yt_search-0.7.2-py3-none-any.whl", hash = "sha256:e0e9cd429df9c16aa21a0cfc176e56ff0093e1aa666c8f46523b5c6bbd21ada8", size = 31902, upload-time = "2026-06-08T09:38:49.473Z" },
+    { url = "https://files.pythonhosted.org/packages/16/e6/1a9f6ae0c49f398163db26e9d13c1ab3b5268f95b83ed89f8fa8601bd940/py_yt_search-0.7.3-py3-none-any.whl", hash = "sha256:bd350813a7db404a9e1900d5ac3b65bc2d0b54d9e8ee867173115d8c4a87e4d0", size = 32359, upload-time = "2026-08-17T09:52:14.103Z" },
 ]
 
 [[package]]
