@@ -50,7 +50,7 @@ dependencies = [
     "googlesearch-python==1.3.0",
     "gunicorn==26.1.0",
     "gTTS==2.5.4",
-    "g4f==8.1.6",
+    "g4f==8.1.7",
     "heroku3==5.2.1",
     "kurigram==2.2.24",
     "lyricsgenius==3.12.2",
@@ -85,7 +85,7 @@ dependencies = [
     "urllib3==2.7.0",
     "uvloop==0.22.1",
     "wget==3.2",
-    "yt-dlp==2026.7.4",
+    "yt-dlp==2026.8.19",
     "youtube-search-python==1.6.6",
 ]
 
