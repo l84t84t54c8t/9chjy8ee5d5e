@@ -52,7 +52,7 @@ dependencies = [
     "gTTS==2.5.4",
     "g4f==8.1.7",
     "heroku3==5.2.1",
-    "kurigram==2.2.24",
+    "kurigram==2.2.25",
     "lyricsgenius==3.12.2",
     "mutagen==1.48.1",
     "numpy==2.5.2",
