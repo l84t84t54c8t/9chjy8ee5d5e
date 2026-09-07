@@ -204,7 +204,7 @@ requires-dist = [
     { name = "deep-translator", specifier = "==1.11.4" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==8.3.7" },
+    { name = "g4f", specifier = "==8.4.1" },
     { name = "geopy", specifier = "==2.5.0" },
     { name = "gitpython", specifier = "==3.1.62" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -219,12 +219,12 @@ requires-dist = [
     { name = "mukeshapi", specifier = "==0.7.4" },
     { name = "mutagen", specifier = "==1.48.1" },
     { name = "nekos-py", specifier = "==1.1.0" },
-    { name = "ntgcalls", specifier = "==3.0.0b19" },
+    { name = "ntgcalls", specifier = "==3.0.0rc2" },
     { name = "numpy", specifier = "==2.5.3" },
     { name = "phonenumbers", specifier = "==9.0.38" },
     { name = "pillow", specifier = "==12.3.0" },
     { name = "psutil", specifier = "==7.2.2" },
-    { name = "py-tgcalls", specifier = "==3.0.0.dev6" },
+    { name = "py-tgcalls", specifier = "==3.0.0rc3" },
     { name = "py-yt-search", specifier = "==0.8.0" },
     { name = "pycryptodome", specifier = "==3.23.0" },
     { name = "pydantic", specifier = "==2.13.5" },
@@ -745,7 +745,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "8.3.7"
+version = "8.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -754,9 +754,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/09/c9bb68923b36675f35d3bb0e7c300aa0aae7bc94ed931e2bd0f6503c61d5/g4f-8.3.7.tar.gz", hash = "sha256:2abdf8a4fe0b0156375fc84766520580fc0bf55d123217bc5b7b9c26467bfbbc", size = 661074, upload-time = "2026-09-07T01:47:33.818Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e3/e1/483703a33a4ecf151894071de9fd6c9dbe16328f38d731298189c8da0d81/g4f-8.4.1.tar.gz", hash = "sha256:7de0ea9f68e8fd18bde9b9aa7a017d167f52dc67d37f0f737cfbfda92cd06504", size = 665991, upload-time = "2026-09-07T19:04:36.019Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/48/15/5c0923f71eb5be0cd304468f87e4c6cdffa845007e7be07213e3610d37cf/g4f-8.3.7-py3-none-any.whl", hash = "sha256:f414635a0c1b6f937afdec00fdd44fb0a223f459260e4981b7514214f6f4039f", size = 748565, upload-time = "2026-09-07T01:47:31.388Z" },
+    { url = "https://files.pythonhosted.org/packages/da/04/7fb2f86a031eb3ca81f648a81e0f2b10a800277cb4b7803b95665cfb9bc2/g4f-8.4.1-py3-none-any.whl", hash = "sha256:c673eed9dec54e8ef556ce689a2db0140bc8e379d7865e654055ac598b4b9a8f", size = 753882, upload-time = "2026-09-07T19:04:34.144Z" },
 ]
 
 [[package]]
@@ -1348,25 +1348,25 @@ wheels = [
 
 [[package]]
 name = "ntgcalls"
-version = "3.0.0b19"
+version = "3.0.0rc2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6d/90/eca80443a287c75720f14d82be9f1b63191f02dcf6186cc85dfda1789a02/ntgcalls-3.0.0b19.tar.gz", hash = "sha256:cb959ca2e37001a0f746dacd24b915bd00e55ec6f2a10ee558abfd0a3f1c85b3", size = 20636875, upload-time = "2026-08-25T20:01:49.336Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/ff/a87380ba297698ca3b5848b943d5b5c3889a1ada71e85c881af04a575c13/ntgcalls-3.0.0rc2.tar.gz", hash = "sha256:1b4d1b885777f3faa0d6779b307a5da4257e6dd6b3131ddd543839db40fe1e8b", size = 20638426, upload-time = "2026-09-05T18:22:18.404Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7d/42/235b77beeab3a19db0bb99dc3db99580c00611df43f7bfdefa0f61a6c826/ntgcalls-3.0.0b19-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:4c539a48d099c16f442d261914efa19d26e2738aee312344cb3fa4e24901c4fc", size = 10913698, upload-time = "2026-08-25T12:43:07.319Z" },
-    { url = "https://files.pythonhosted.org/packages/30/1b/f617356f722203b3782db0c92152bbc7aeac695eab8a2e391ccefba16015/ntgcalls-3.0.0b19-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:2bf6d748bdf36189d2bfd10206075ccca5452a0b89d179f5914697131ff8e4e4", size = 38111656, upload-time = "2026-08-25T12:43:09.745Z" },
-    { url = "https://files.pythonhosted.org/packages/e3/92/842e312c1bd1a7b48b972d98450a28f6c8f05caea54df6f9276a5c4ac738/ntgcalls-3.0.0b19-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:454f4d114cd11911eacdf2ae50ab9c7a76d34977dc3e732f536c63b36d1fbce6", size = 42200710, upload-time = "2026-08-25T12:43:12.426Z" },
-    { url = "https://files.pythonhosted.org/packages/98/f6/d01031497f43820273b0c2251dc48e7eced2cfd98ac5a5e8e3c431709191/ntgcalls-3.0.0b19-cp312-cp312-win_amd64.whl", hash = "sha256:91d6d46370e6506e24dd08cb8b39950f61ec59c095d46b752fa3faaa2bdba78a", size = 10929464, upload-time = "2026-08-25T12:43:15.304Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/61/c40abac92fc1af251ccf0e2d858daf85708eb217e08ce2823e7fda2bb012/ntgcalls-3.0.0b19-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:b3a0b0cf4744dfa7ca32bd6ff9b105a4f8d585572a1f285f26df0c1c1039721f", size = 10913536, upload-time = "2026-08-25T12:43:17.269Z" },
-    { url = "https://files.pythonhosted.org/packages/01/16/e25f909d080f445ae6bcbc5f746fe1667cb0c3229bccdbdafdc61b2bf069/ntgcalls-3.0.0b19-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:8ad8a9c1d7478f57890b97abc9b7045beebe7f7890f153af1be2830f19140019", size = 38115063, upload-time = "2026-08-25T12:43:19.65Z" },
-    { url = "https://files.pythonhosted.org/packages/ff/34/8b7a4919d7c16a410ff57b12d731a8b1a0f80de4ba45dbd25d90e914b680/ntgcalls-3.0.0b19-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:a4bb8d885d70b25d066e013452d8f2c76399122172628dd3f901e90855d8b797", size = 42199681, upload-time = "2026-08-25T12:43:22.384Z" },
-    { url = "https://files.pythonhosted.org/packages/a0/2d/ad58a8e1d9543cab9726ac73b6d9ef9e1740044ba9e6c6c7975369ded17c/ntgcalls-3.0.0b19-cp313-cp313-win_amd64.whl", hash = "sha256:67e4bdee25fe1dbb8b5caf57076dd1fc6b39d11e503f025eaf944dddde48d6db", size = 10929532, upload-time = "2026-08-25T20:01:23.959Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/42/e0140dd2ee679694c9cf04957c6394401b266bfdfa456e6920156d38be70/ntgcalls-3.0.0b19-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:36f66585ba1d52561284a1f84675e6d97095df61d68b4419c90f70373723ec92", size = 10915939, upload-time = "2026-08-25T20:01:26.305Z" },
-    { url = "https://files.pythonhosted.org/packages/f0/af/2de7a86467088b9c2827cc1945e3294e934b2d1748f335ec6459427712c8/ntgcalls-3.0.0b19-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:843f09497e616629e7348eea845a8e4552280c66d1726e11e9a5fe3dbfccbc85", size = 38109162, upload-time = "2026-08-25T20:01:29.47Z" },
-    { url = "https://files.pythonhosted.org/packages/04/c9/946181ac12a9efeb19b47fc5a31e7018cea285485009ac038366c7b4e99f/ntgcalls-3.0.0b19-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:5050e8f81ea420717b9a99d8f9e8190131996ee4138696fbb32b626712ace985", size = 42191599, upload-time = "2026-08-25T20:01:33.104Z" },
-    { url = "https://files.pythonhosted.org/packages/4f/ea/f4b4879fb6b1266f5601940ff00a03d4f6d46e4956b3732b658757af4941/ntgcalls-3.0.0b19-cp314-cp314-win_amd64.whl", hash = "sha256:00982839e0e1fc51397e843e4a35621a7b10e17ed19b651a74145c83a318e81f", size = 11230223, upload-time = "2026-08-25T20:01:35.973Z" },
-    { url = "https://files.pythonhosted.org/packages/8e/57/9a600e1a6506a41ad08919c43e3f7021a032cd3ed4647884b4d1ac7372b4/ntgcalls-3.0.0b19-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:02db7b0a6030946aa0079ef94ff05626b35e0da38522cfed47c99d01e9ea35c6", size = 10936783, upload-time = "2026-08-25T20:01:38.454Z" },
-    { url = "https://files.pythonhosted.org/packages/94/a5/4acde7a7f074c6ebc61db8a2d61324a2d4bae9054b34f8f6a2bc0d40562f/ntgcalls-3.0.0b19-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:7c0b19e52ba9f4809963952855df844037962b575c4d7b7dbee6c9881269bcae", size = 38336166, upload-time = "2026-08-25T20:01:42.16Z" },
-    { url = "https://files.pythonhosted.org/packages/c0/cc/8c1b99f036565d4105efd89510a844802e94643c4e9e2c2eeae0da9cb4df/ntgcalls-3.0.0b19-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:ff20f1003334bce8b23bda39235757e6c1f0f04afbe4b81f3932f9c5301dfc50", size = 42409686, upload-time = "2026-08-25T20:01:46.119Z" },
+    { url = "https://files.pythonhosted.org/packages/23/52/32734b98b7589ebec7377cf3fc0bba5f360664fe6bd816fa7fa22d241b75/ntgcalls-3.0.0rc2-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:b931b76fe5ba793ec73e9c3e40d0608c78fc968bebc007d1f08b3ec23537870d", size = 11022770, upload-time = "2026-09-05T18:21:40.985Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/95/8529c17647ecc313a3a28b9d68436b74b9461d4211d6dec49c0c5bffd096/ntgcalls-3.0.0rc2-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:bf493fd97f918c5526aa1f320014c157d9d9f65c3f4a9a56ae996ade21f45058", size = 38475985, upload-time = "2026-09-05T18:21:44.032Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/2a/594299005a30d6167e1563afcdcc8cbad0f875c7b3d8509b9c7489b2badf/ntgcalls-3.0.0rc2-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:e59db2d1d99b081a8a924449d58bf05bc15a2fa4ac79ecc48de927a26ce6318d", size = 42567625, upload-time = "2026-09-05T18:21:47.077Z" },
+    { url = "https://files.pythonhosted.org/packages/95/0c/38556539a501d502957702575e7c9a391bf4d23c05fdcd0c34221fced041/ntgcalls-3.0.0rc2-cp312-cp312-win_amd64.whl", hash = "sha256:306149e01aeeb7f1a6a68ef5001f648bd0b38684c3279263eb7f7c599a350540", size = 11007736, upload-time = "2026-09-05T18:21:49.378Z" },
+    { url = "https://files.pythonhosted.org/packages/55/0b/87da238fb8cb5c301bc280044d47d191c20a310b1e39a8af6716d2bca731/ntgcalls-3.0.0rc2-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:b41f95292a8ddebe72f8c6b8e9ce637a114d87c385e48d7d510bd032d4d7fcb0", size = 11022928, upload-time = "2026-09-05T18:21:51.454Z" },
+    { url = "https://files.pythonhosted.org/packages/62/7a/18de4f580c6e7d005563cc7a24c00faa15ea013b0095bcba984f63e9c59a/ntgcalls-3.0.0rc2-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:a037c0273b983b7ba37d85854598553cf6329334deb166ee17fe411ca68e911d", size = 38477619, upload-time = "2026-09-05T18:21:53.87Z" },
+    { url = "https://files.pythonhosted.org/packages/27/1e/c2f364bea3a9b4ee294d510deb561aa2867840341278762298893d2e1034/ntgcalls-3.0.0rc2-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:014fb1be43d1345519be7201e1873e5d933eb898c94f867dcf2d3d4e2746a1ca", size = 42568030, upload-time = "2026-09-05T18:21:56.635Z" },
+    { url = "https://files.pythonhosted.org/packages/83/64/95eb1271b00feae946c7ce24ed372f214bf260e38c10b8da5f6bd8081811/ntgcalls-3.0.0rc2-cp313-cp313-win_amd64.whl", hash = "sha256:444ee97c84d3fd191c63d1917d50894ab2e997cd726c248ccdb9f9b080d8c79a", size = 11007887, upload-time = "2026-09-05T18:21:59.112Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/be/686e37d829ee2c4f0083c613c7eccb22287652b9309987eafc372ac97b22/ntgcalls-3.0.0rc2-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:45c79d7edc4ba34957c87b5b9a8a172646e774cfc48b214130417615a30a587e", size = 11023275, upload-time = "2026-09-05T18:22:01.15Z" },
+    { url = "https://files.pythonhosted.org/packages/91/a0/73690b363dc7a60e33c39f8c26b63402ee9478f5924d35068fdfcb3c5c6e/ntgcalls-3.0.0rc2-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:781b10d4395a5ed44da713302fcc46dbd869458b3331938c61cdd630ea6f62ab", size = 38474274, upload-time = "2026-09-05T18:22:03.734Z" },
+    { url = "https://files.pythonhosted.org/packages/44/3d/5cf3302d3e2eed1d49ac8b565b8406d1704c98b76e2d057835742067398f/ntgcalls-3.0.0rc2-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:ff20871126942d3611eca66b4bc65bb4bb66edbb5195f602cdcdc4a197ab860c", size = 42562631, upload-time = "2026-09-05T18:22:06.596Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/72/ef69cf075a07379821a6771b932c9d04f6d26321e63539dc972a879fbea2/ntgcalls-3.0.0rc2-cp314-cp314-win_amd64.whl", hash = "sha256:fc20bb7dcf858d9b3ad703d01241ba60cff69542dcb91fd1a6820bc01b999f00", size = 11311547, upload-time = "2026-09-05T18:22:08.883Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/93/4a98ca7e4622e21445263963f906bfeb28eedc21f1db948df1c8be6b6d34/ntgcalls-3.0.0rc2-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:93bb78dbfd9d4d4398d97339c030d6ad91c0016e93033829352f967b70326c8c", size = 11044345, upload-time = "2026-09-05T18:22:10.945Z" },
+    { url = "https://files.pythonhosted.org/packages/60/c6/5f1fdd5ac4c467c0d49e9c646d270efd8a0d12a9e8d1691b0afc3bc97127/ntgcalls-3.0.0rc2-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:0f32bf9a90e7ecdcb3d8d24386a1b86438d9493fa24cc79ad365d39e533bafe5", size = 38696593, upload-time = "2026-09-05T18:22:13.341Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/f5/ac3b83e6795ba2ed371ca69f2a01b9b61c1a2f218336db1889a48b7b504f/ntgcalls-3.0.0rc2-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:3ba212323303b5e37271bd479230af1995c2a835c6d43229249349bf5783e2f8", size = 42783576, upload-time = "2026-09-05T18:22:15.851Z" },
 ]
 
 [[package]]
@@ -1664,7 +1664,7 @@ wheels = [
 
 [[package]]
 name = "py-tgcalls"
-version = "3.0.0.dev6"
+version = "3.0.0rc3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1672,7 +1672,7 @@ dependencies = [
     { name = "ntgcalls" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4e/13/86d04a427da1eaa2e6a1414b444eec2c4d9e0bee9cf8a444e52a78bc587b/py_tgcalls-3.0.0.dev6-py3-none-any.whl", hash = "sha256:80ed2586df5e72e5949b012afac2715ee61143479f771bfdb708c983d8104eb4", size = 85380, upload-time = "2026-08-24T00:34:09.571Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/21/759b15b04f3825c72168be1e518b8da34294f5c480f7db7a221733a4529d/py_tgcalls-3.0.0rc3-py3-none-any.whl", hash = "sha256:ace0176813a2ba094b8f8a526cc21e1047ae03e6cbfb386c8e8cb548c665518b", size = 85499, upload-time = "2026-09-05T18:00:42.583Z" },
 ]
 
 [[package]]
