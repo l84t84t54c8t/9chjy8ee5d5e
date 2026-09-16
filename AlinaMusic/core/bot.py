@@ -35,6 +35,7 @@ from pyrogram.types import (
     BotCommandScopeAllPrivateChats,
     BotCommandScopeChat,
     BotCommandScopeChatMember,
+    LinkPreviewOptions,
 )
 
 import config
@@ -82,6 +83,7 @@ class AlinaBot(Client):
             bot_token=config.BOT_TOKEN,
             sleep_threshold=240,
             max_concurrent_transmissions=7,
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
             workers=50,
         )
         self.loaded_plug_counts = 0
