@@ -13,7 +13,7 @@ from pyrogram import filters, types
 from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from config import BANNED_USERS, DURATION_LIMIT, DURATION_LIMIT_MIN
+from config import BANNED_USERS, SONG_DOWNLOAD_DURATION, SONG_DOWNLOAD_DURATION_LIMIT
 from AlinaMusic import app
 from AlinaMusic.misc import SUDOERS, db
 from AlinaMusic.platforms import youTube
@@ -587,7 +587,7 @@ async def _handle(client, cq, _):
         return await cq.answer(_["SONG_BUSY"], show_alert=True)
     if not item["seconds"]:
         return await cq.answer(_["SONG_LIVE"], show_alert=True)
-    if item["seconds"] > DURATION_LIMIT:
+    if item["seconds"] > SONG_DOWNLOAD_DURATION_LIMIT:
         return await cq.answer(
             _["SONG_TOO_LONG"].format(DURATION_LIMIT_MIN), show_alert=True
         )
