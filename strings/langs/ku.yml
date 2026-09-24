@@ -234,6 +234,7 @@ ping_2: "**» PONG**: `{0}`ms \n\n<b><u>{1} system stat's :</u></b>\n\n🌋 Upti
 
 # Song
 SONG_USAGE : "<b>Sᴏɴɢ ᴅᴏᴡɴʟᴏᴀᴅ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴏʀ ᴀ Yᴏᴜᴛᴜʙᴇ ʟɪɴᴋ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/song tum hi ho</code>\n\nYᴏᴜ ᴄᴀɴ ᴀʟsᴏ ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴛʜᴀᴛ ʜᴀs ᴀ ɴᴀᴍᴇ ᴏʀ ᴀ ʟɪɴᴋ."
+YT_USAGE : "<b>YᴏᴜTᴜʙᴇ ᴀᴜᴅɪᴏ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/yt tum hi ho</code>"
 SONG_SEARCHING : "🍒"
 SONG_NOT_FOUND : "Cᴏᴜʟᴅɴ'ᴛ ғɪɴᴅ ᴛʜᴀᴛ ᴏɴᴇ. Cʜᴇᴄᴋ ᴛʜᴇ sᴘᴇʟʟɪɴɢ ᴏʀ ᴘᴀsᴛᴇ ᴛʜᴇ ʟɪɴᴋ."
 SONG_FAILED : "Cᴏᴜʟᴅɴ'ᴛ ɢᴇᴛ ᴛʜᴀᴛ ᴏɴᴇ ʀɪɢʜᴛ ɴᴏᴡ. Tʀʏ ᴀɢᴀɪɴ ɪɴ ᴀ ʙɪᴛ."
@@ -572,6 +573,8 @@ BOT_HELPER: |
   
   <b>★ {SONG_COMMAND} [Track Name] or [YT Link]</b> - Download any track from YouTube in MP3 or MP4 formats.
   
+  <b>★ {YT_COMMAND} [Song Name]</b> - Download YouTube audio as MP3 only.
+  
   <b>★ {QUEUE_COMMAND}</b> - Check the queue list of music.
   
   <u><b>⚡️Private Bot:</b></u>
@@ -641,6 +644,7 @@ RICH_PLAYNOW_DONE : "➻ ᴘʟᴀʏɪɴɢ ɴᴏᴡ 🎄\n│ \n└ʙʏ : {0} �
 
 # Song Command
 SONG_USAGE : "<b>Sᴏɴɢ ᴅᴏᴡɴʟᴏᴀᴅ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴏʀ ᴀ Yᴏᴜᴛᴜʙᴇ ʟɪɴᴋ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/song tum hi ho</code>\n\nYᴏᴜ ᴄᴀɴ ᴀʟsᴏ ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴛʜᴀᴛ ʜᴀs ᴀ ɴᴀᴍᴇ ᴏʀ ᴀ ʟɪɴᴋ."
+YT_USAGE : "<b>YᴏᴜTᴜʙᴇ ᴀᴜᴅɪᴏ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/yt tum hi ho</code>"
 SONG_SEARCHING : "🍒"
 SONG_NOT_FOUND : "Cᴏᴜʟᴅɴ'ᴛ ғɪɴᴅ ᴛʜᴀᴛ ᴏɴᴇ. Cʜᴇᴄᴋ ᴛʜᴇ sᴘᴇʟʟɪɴɢ ᴏʀ ᴘᴀsᴛᴇ ᴛʜᴇ ʟɪɴᴋ."
 SONG_FAILED : "Cᴏᴜʟᴅɴ'ᴛ ɢᴇᴛ ᴛʜᴀᴛ ᴏɴᴇ ʀɪɢʜᴛ ɴᴏᴡ. Tʀʏ ᴀɢᴀɪɴ ɪɴ ᴀ ʙɪᴛ."

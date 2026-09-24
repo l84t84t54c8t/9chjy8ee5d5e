@@ -512,6 +512,7 @@ BOT_HELPER: |
   <b>★ {SUDOUSERS_COMMAND}</b> - التحقق من المستخدمين الذين لديهم حقوق Sudo في البوت.
   <b>★ {LYRICS_COMMAND} [اسم الموسيقى]</b> - البحث عن كلمات الأغاني للموسيقى المحددة على الويب.
   <b>★ {SONG_COMMAND} [اسم المسار] أو [رابط YouTube]</b> - تحميل أي مسار من YouTube بصيغتي MP3 أو MP4.
+  <b>★ {YT_COMMAND} [اسم الأغنية]</b> - تحميل الصوت من YouTube بصيغة MP3 فقط.
   <b>★ {QUEUE_COMMAND}</b> - التحقق من قائمة الموسيقى في الانتظار.
   <u><b>⚡️بوت خاص:</b></u>
   <b>✧ {AUTHORIZE_COMMAND} [CHAT_ID]</b> - السماح للدردشة باستخدام البوت.
@@ -567,6 +568,7 @@ RICH_PLAYNOW_DONE : "➻ ᴘʟᴀʏɪɴɢ ɴᴏᴡ 🎄\n│ \n└ʙʏ : {0} �
 
 # Song Command
 SONG_USAGE : "<b>Sᴏɴɢ ᴅᴏᴡɴʟᴏᴀᴅ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴏʀ ᴀ Yᴏᴜᴛᴜʙᴇ ʟɪɴᴋ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/song tum hi ho</code>\n\nYᴏᴜ ᴄᴀɴ ᴀʟsᴏ ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴛʜᴀᴛ ʜᴀs ᴀ ɴᴀᴍᴇ ᴏʀ ᴀ ʟɪɴᴋ."
+YT_USAGE : "<b>YᴏᴜTᴜʙᴇ ᴀᴜᴅɪᴏ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/yt tum hi ho</code>"
 SONG_SEARCHING : "🍒"
 SONG_NOT_FOUND : "Cᴏᴜʟᴅɴ'ᴛ ғɪɴᴅ ᴛʜᴀᴛ ᴏɴᴇ. Cʜᴇᴄᴋ ᴛʜᴇ sᴘᴇʟʟɪɴɢ ᴏʀ ᴘᴀsᴛᴇ ᴛʜᴇ ʟɪɴᴋ."
 SONG_FAILED : "Cᴏᴜʟᴅɴ'ᴛ ɢᴇᴛ ᴛʜᴀᴛ ᴏɴᴇ ʀɪɢʜᴛ ɴᴏᴡ. Tʀʏ ᴀɢᴀɪɴ ɪɴ ᴀ ʙɪᴛ."

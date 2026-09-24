@@ -99,6 +99,11 @@ SONG_COMMAND:
   ku: ["یوتوب", "داگرتنی", "داگرتن"]
   en: ["song", "video"]
 
+YT_COMMAND:
+  ar: ["yt"]
+  ku: ["yt"]
+  en: ["yt"]
+
 LYRICS_COMMAND:
   ar: ["كلمات"]
   ku: ["ژێرنووس"]

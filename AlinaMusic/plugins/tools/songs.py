@@ -367,7 +367,7 @@ def _final_markup(_, item, user_id):
     )
 
 
-async def _send_file(client, cq, _, item, kind, path, status):
+async def _send_file(client, _, item, kind, path, status, user, chat_id, thread=None):
     thumb = None
     media = None
     try:
@@ -383,12 +383,10 @@ async def _send_file(client, cq, _, item, kind, path, status):
             html.escape(item["title"]),
             html.escape(item["channel"]),
             item["duration"] or "Live",
-            cq.from_user.mention,
+            user.mention,
             app.mention,
         )
-        chat_id = cq.message.chat.id
-        options = {"reply_markup": _final_markup(_, item, cq.from_user.id)}
-        thread = getattr(cq.message, "message_thread_id", None)
+        options = {"reply_markup": _final_markup(_, item, user.id)}
         if thread:
             options["message_thread_id"] = thread
 
@@ -457,7 +455,17 @@ async def _download_flow(client, cq, _, token, idx, kind):
         await status.show(_["SONG_STATUS_DOWNLOAD"].format(word), force=True)
         path = await _fetch(item, kind)
         _in_use[path] = _in_use.get(path, 0) + 1
-        await _send_file(client, cq, _, item, kind, path, status)
+        await _send_file(
+            client,
+            _,
+            item,
+            kind,
+            path,
+            status,
+            user=cq.from_user,
+            chat_id=cq.message.chat.id,
+            thread=getattr(cq.message, "message_thread_id", None),
+        )
     except SongError as e:
         await _restore_panel(_, panel, token, idx, _[e.key])
         return
@@ -537,6 +545,92 @@ async def song_command(client, message, _):
     await deliver_rich(client, message.chat.id, blocks, replace=mystic)
     for other in results[1:]:
         asyncio.ensure_future(gen_thumb(other["id"]))
+
+
+@app.on_message(filters.command(["yt"]) & ~BANNED_USERS)
+@language
+async def yt_command(client, message, _):
+    user = message.from_user
+    if not user:
+        return
+    now = time.time()
+    if now - _cooldown.get(user.id, 0) < COOLDOWN:
+        notice = await message.reply_text(_["SONG_COOLDOWN"])
+        asyncio.ensure_future(_delete_later(notice, 4))
+        return
+    if len(_cooldown) > 2000:
+        _cooldown.clear()
+    _cooldown[user.id] = now
+    query = await _query_from(message)
+    if not query:
+        return await message.reply_text(
+            _["YT_USAGE"], reply_markup=_close_markup(_, user.id)
+        )
+    mystic = await message.reply_text(_["SONG_SEARCHING"])
+    try:
+        results = await _search(query)
+    except Exception:
+        return await mystic.edit_text(
+            _["SONG_FAILED"], reply_markup=_close_markup(_, user.id)
+        )
+    if not results:
+        return await mystic.edit_text(
+            _["SONG_NOT_FOUND"], reply_markup=_close_markup(_, user.id)
+        )
+    item = results[0]
+    if not item["seconds"]:
+        return await mystic.edit_text(
+            _["SONG_LIVE"], reply_markup=_close_markup(_, user.id)
+        )
+    if item["seconds"] > SONG_DOWNLOAD_DURATION_LIMIT:
+        return await mystic.edit_text(
+            _["SONG_TOO_LONG"].format(SONG_DOWNLOAD_DURATION),
+            reply_markup=_close_markup(_, user.id),
+        )
+    key = (message.chat.id, user.id, "yt")
+    if key in _busy:
+        return await mystic.edit_text(
+            _["SONG_BUSY"], reply_markup=_close_markup(_, user.id)
+        )
+    _busy.add(key)
+    mystic = await deliver_rich(
+        client,
+        message.chat.id,
+        await _status_blocks(
+            item, _["SONG_STATUS_DOWNLOAD"].format(_["SONG_WORD_AUDIO"])
+        ),
+        replace=mystic,
+    ) or mystic
+    status = Status(mystic, item)
+    path = None
+    try:
+        path = await _fetch(item, "a")
+        _in_use[path] = _in_use.get(path, 0) + 1
+        await _send_file(
+            client,
+            _,
+            item,
+            "a",
+            path,
+            status,
+            user=user,
+            chat_id=message.chat.id,
+            thread=getattr(message, "message_thread_id", None),
+        )
+    except SongError as e:
+        return await mystic.edit_text(_[e.key], reply_markup=_close_markup(_, user.id))
+    except Exception:
+        return await mystic.edit_text(
+            _["SONG_FAILED"], reply_markup=_close_markup(_, user.id)
+        )
+    finally:
+        _busy.discard(key)
+        if path:
+            _release_download(path)
+    try:
+        await mystic.delete()
+    except Exception:
+        pass
 
 
 @app.on_callback_query(filters.regex(r"^SONG ") & ~BANNED_USERS)
