@@ -1,3 +1,4 @@
+import aiohttp
 import asyncio
 import os
 import re
@@ -6,11 +7,12 @@ import yt_dlp
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
 from py_yt import VideosSearch, Playlist
-import aiohttp
 
-API_URL = os.environ.get("SHRUTI_API_URL", "https://api.shrutibots.site")
+import config
 
-API_KEY = os.environ.get("SHRUTI_API_KEY", "YOUR_API_KEY") ## Get This API KEY FROM TELEGRAM BOT USERNAME: @SHRUTIAPIBOT 
+from AlinaMusic import app
+from AlinaMusic.utils.formatters import time_to_seconds
+from ._api import FallenApi
 
 DOWNLOAD_DIR = "downloads"
 
@@ -51,12 +53,6 @@ def _find_external(directory: str, video_id: str, extensions, resp=None):
             return path
     return None
 
-
-def time_to_seconds(time):
-    stringt = str(time)
-    return sum(int(x) * 60 ** i for i, x in enumerate(reversed(stringt.split(":"))))
-
-
 async def _download_media(link: str, kind: str, timeout: int) -> str:
     video_id = link.split("v=")[-1].split("&")[0] if "v=" in link else link
     if not video_id or len(video_id) < 3:
@@ -79,8 +75,8 @@ async def _download_media(link: str, kind: str, timeout: int) -> str:
     try:
         async with aiohttp.ClientSession() as session:
             async with session.get(
-                f"{API_URL}/download",
-                params={"url": video_id, "type": kind, "api_key": API_KEY},
+                f"{config.API_URL1}/download",
+                params={"url": video_id, "type": kind, "api_key": config.API_KEY1},
                 timeout=aiohttp.ClientTimeout(total=timeout)
             ) as resp:
                 if resp.status != 200:
@@ -133,8 +129,8 @@ async def get_autoplay(
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(
-                    f"{API_URL}/autoplay",
-                    params={"video_id": video_id, "api_key": API_KEY},
+                    f"{config.API_URL1}/autoplay",
+                    params={"video_id": video_id, "api_key": config.API_KEY1},
                     timeout=aiohttp.ClientTimeout(total=timeout),
                 ) as resp:
                     if resp.status == 200:
@@ -162,6 +158,7 @@ class YouTube:
         self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+        self.fallen = FallenApi(app)
 
     async def exists(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
