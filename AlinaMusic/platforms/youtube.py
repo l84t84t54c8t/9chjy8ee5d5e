@@ -108,6 +108,26 @@ async def download_video(link: str) -> str:
     return await _download_media(link, "video", 600)
 
 
+async def _download_audio_fallen(link: str, fallen: FallenApi) -> str:
+    """Download audio using Fallen API, fallback to API 2 on failure."""
+    try:
+        track = await fallen.get_track(link)
+        if track and track.cdnurl:
+            result = await fallen.download_track(track)
+            if result:
+                if os.path.isfile(str(result)):
+                    return result
+                if str(result).startswith("http"):
+                    downloaded = await fallen.download_cdn(
+                        str(result), track_id=track.id, platform=track.platform
+                    )
+                    if downloaded and os.path.isfile(str(downloaded)):
+                        return downloaded
+    except Exception:
+        pass
+    return await _download_media(link, "audio", 300)
+
+
 AUTOPLAY_REQUEST_TIMEOUT = 20
 AUTOPLAY_MAX_RETRIES = 3
 AUTOPLAY_RETRY_DELAY = 1
@@ -330,10 +350,18 @@ class YouTube:
         if videoid:
             link = self.base + link
         try:
-            if video:
+            if songaudio or songvideo:
+                # Song command: always use API 2
+                kind = "video" if songvideo else "audio"
+                downloaded_file = await _download_media(
+                    link, kind, 600 if songvideo else 300
+                )
+            elif video:
+                # Streaming video: use API 2
                 downloaded_file = await download_video(link)
             else:
-                downloaded_file = await download_song(link)
+                # Streaming audio: use Fallen API
+                downloaded_file = await _download_audio_fallen(link, self.fallen)
             if downloaded_file:
                 return downloaded_file, True
             return None, False

@@ -338,7 +338,11 @@ def _release_download(path):
 
 async def _fetch(item, kind):
     result = await YouTube.download(
-        item["id"], None, video=True if kind == "v" else None, videoid=True
+        item["id"],
+        None,
+        songaudio=True if kind == "a" else None,
+        songvideo=True if kind == "v" else None,
+        videoid=True,
     )
     path = result[0] if isinstance(result, tuple) else result
     if not path or not os.path.isfile(path):

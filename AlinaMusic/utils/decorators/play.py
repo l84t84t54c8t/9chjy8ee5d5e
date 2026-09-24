@@ -130,7 +130,6 @@ async def joinch(message):
             await message.reply(
                 f"**• You must join all channels/groups below\n• To be able to use commands\n\n{channel_lines}\n\n• پێویستە جۆینی ئەم کەناڵ/گرووپانە بکەیت\n• بۆ ئەوەی بتوانی فەرمان بەکاربھێنیت**",
                 reply_markup=InlineKeyboardMarkup(buttons),
-                disable_web_page_preview=True,
             )
             return True
     except Exception:

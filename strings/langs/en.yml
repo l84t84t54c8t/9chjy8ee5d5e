@@ -625,3 +625,37 @@ DEV_HELPER: |
   <b>{LOGGER_COMMAND} [enable / disable]</b> - گۆڕینی بۆت لۆگکردنی پرسیارە گەڕانەکان بۆ گروپی لۆگ
   <b>{GETLOG_COMMAND} [ژمارەی هێڵەکان]</b> - لۆگەکان لە سێرڤەرەوە وەربگرە
   <b>{AUTOEND_COMMAND} [enable / disable]</b> - بە شێوەیەکی ئۆتۆماتیکی کۆتایی بە پەخشکردن بهێنە دوای 30s ئەگەر کەس گوێ لە گۆرانیەکان نەگرێت
+
+# Rich Stream Buttons
+RICH_BTN_REPLAY : "↺ Replay"
+RICH_BTN_PAUSE : "II Pause"
+RICH_BTN_RESUME : "▷ Resume"
+RICH_BTN_SKIP : "» Skip"
+RICH_BTN_QUEUE : "☰ Queue · {0}"
+RICH_BTN_PLAYNOW : "▷ Play Now"
+RICH_BTN_END : "▢ End"
+RICH_PLAYNOW_GONE : "» ᴛʜɪs ᴛʀᴀᴄᴋ ɪs ɴᴏ ʟᴏɴɢᴇʀ ɪɴ ǫᴜᴇᴜᴇ."
+RICH_PLAYNOW_DONE : "➻ ᴘʟᴀʏɪɴɢ ɴᴏᴡ 🎄\n│ \n└ʙʏ : {0} 🥀"
+
+# Song Command
+SONG_USAGE : "<b>Sᴏɴɢ ᴅᴏᴡɴʟᴏᴀᴅ</b>\n\nSᴇɴᴅ ᴀ sᴏɴɢ ɴᴀᴍᴇ ᴏʀ ᴀ Yᴏᴜᴛᴜʙᴇ ʟɪɴᴋ ᴡɪᴛʜ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅ.\n\n<b>Exᴀᴍᴘʟᴇ :</b> <code>/song tum hi ho</code>\n\nYᴏᴜ ᴄᴀɴ ᴀʟsᴏ ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴛʜᴀᴛ ʜᴀs ᴀ ɴᴀᴍᴇ ᴏʀ ᴀ ʟɪɴᴋ."
+SONG_SEARCHING : "🍒"
+SONG_NOT_FOUND : "Cᴏᴜʟᴅɴ'ᴛ ғɪɴᴅ ᴛʜᴀᴛ ᴏɴᴇ. Cʜᴇᴄᴋ ᴛʜᴇ sᴘᴇʟʟɪɴɢ ᴏʀ ᴘᴀsᴛᴇ ᴛʜᴇ ʟɪɴᴋ."
+SONG_FAILED : "Cᴏᴜʟᴅɴ'ᴛ ɢᴇᴛ ᴛʜᴀᴛ ᴏɴᴇ ʀɪɢʜᴛ ɴᴏᴡ. Tʀʏ ᴀɢᴀɪɴ ɪɴ ᴀ ʙɪᴛ."
+SONG_COOLDOWN : "Gɪᴠᴇ ɪᴛ ᴀ ғᴇᴡ sᴇᴄᴏɴᴅs ʙᴇғᴏʀᴇ ᴛʜᴇ ɴᴇxᴛ sᴇᴀʀᴄʜ."
+SONG_PANEL : "<a href={0}>{1}</a>\n\n<b>Cʜᴀɴɴᴇʟ :</b> {2}\n<b>Dᴜʀᴀᴛɪᴏɴ :</b> {3}\n<b>Vɪᴇᴡs :</b> {4}\n<b>Uᴘʟᴏᴀᴅᴇᴅ :</b> {5}"
+SONG_BTN_AUDIO : "♪ Audio MP3"
+SONG_BTN_VIDEO : "▣ Video MP4"
+SONG_BTN_WATCH : "YouTube"
+SONG_WORD_AUDIO : "audio"
+SONG_WORD_VIDEO : "video"
+SONG_STATUS_DOWNLOAD : "Getting your {0}"
+SONG_STATUS_CONVERT : "Converting the file"
+SONG_STATUS_UPLOAD : "Uploading {0}%"
+SONG_CAPTION : "<b>{0}</b>\n\n<b>Cʜᴀɴɴᴇʟ :</b> {1}\n<b>Dᴜʀᴀᴛɪᴏɴ :</b> {2}\n<b>Rᴇǫᴜᴇsᴛᴇᴅ ʙʏ :</b> {3}\n\n{4}"
+SONG_NOT_YOURS : "Tʜɪs ᴏɴᴇ ʙᴇʟᴏɴɢs ᴛᴏ sᴏᴍᴇᴏɴᴇ ᴇʟsᴇ. Sᴇɴᴅ /song ᴛᴏ ɢᴇᴛ ʏᴏᴜʀ ᴏᴡɴ."
+SONG_EXPIRED : "Tʜɪs sᴇᴀʀᴄʜ ɪs ᴛᴏᴏ ᴏʟᴅ ɴᴏᴡ. Sᴇɴᴅ /song ᴀɢᴀɪɴ."
+SONG_BUSY : "Tʜᴀᴛ ᴅᴏᴡɴʟᴏᴀᴅ ɪs ᴀʟʀᴇᴀᴅʏ ʀᴜɴɴɪɴɢ."
+SONG_LIVE : "Lɪᴠᴇ sᴛʀᴇᴀᴍs ᴄᴀɴ'ᴛ ʙᴇ ᴅᴏᴡɴʟᴏᴀᴅᴇᴅ."
+SONG_TOO_LONG : "Tʜɪs ᴛʀᴀᴄᴋ ɪs ʟᴏɴɢᴇʀ ᴛʜᴀɴ {0} ᴍɪɴᴜᴛᴇs."
+SONG_TOO_BIG : "Tʜᴀᴛ ғɪʟᴇ ɪs ᴛᴏᴏ ʙɪɢ ғᴏʀ Tᴇʟᴇɢʀᴀᴍ."
