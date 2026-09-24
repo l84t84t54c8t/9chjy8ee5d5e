@@ -1,82 +1,93 @@
-#
-# Copyright (C) 2024-2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
-#
-# This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
-# and is released under the MIT License.
-# Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
-#
-# All rights reserved.
-#
+import aiohttp
 import asyncio
 import os
 import re
-from typing import Union, Optional
-
-import aiofiles
-import aiohttp
+from typing import Union
 import yt_dlp
-from py_yt import Playlist, VideosSearch
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
+from py_yt import VideosSearch, Playlist
 
 import config
+
 from AlinaMusic import app
-
 from AlinaMusic.utils.formatters import time_to_seconds
-
 from ._api import FallenApi
 
 DOWNLOAD_DIR = "downloads"
 
-# Module-level reusable session for download_video (API_URL1/API_KEY1)
-_video_session: Optional[aiohttp.ClientSession] = None
+
+def _env_dir(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    return os.path.abspath(os.path.expanduser(value)) if value else ""
 
 
-async def _get_video_session() -> aiohttp.ClientSession:
-    """Get or create the reusable aiohttp session for video downloads."""
-    global _video_session
-    if _video_session is None or _video_session.closed:
-        _video_session = aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=600)
-        )
-    return _video_session
+AUDIO_DOWNLOAD_PATH = _env_dir("AUDIO_DOWNLOAD_PATH")
+VIDEO_DOWNLOAD_PATH = _env_dir("VIDEO_DOWNLOAD_PATH")
+AUDIO_EXTENSIONS = ("webm", "m4a", "mp3", "ogg")
+VIDEO_EXTENSIONS = ("mp4", "mkv", "webm")
 
 
-async def close_video_session() -> None:
-    """Close the module-level video download session."""
-    global _video_session
-    if _video_session and not _video_session.closed:
-        await _video_session.close()
-        _video_session = None
+def is_external_path(path) -> bool:
+    if not path:
+        return False
+    full = os.path.abspath(str(path))
+    for base in (AUDIO_DOWNLOAD_PATH, VIDEO_DOWNLOAD_PATH):
+        if base and full.startswith(base + os.sep):
+            return True
+    return False
 
 
-async def download_video(link: str) -> str:
-    """Download video via API using API_URL1/API_KEY1. Returns file path or None."""
-    if not config.API_URL1 or not config.API_KEY1:
-        return None
+def _find_external(directory: str, video_id: str, extensions, resp=None):
+    names = []
+    if resp is not None:
+        disposition = resp.content_disposition
+        if disposition and disposition.filename:
+            name = os.path.basename(disposition.filename)
+            if name.startswith(video_id + "."):
+                names.append(name)
+    names.extend(f"{video_id}.{ext}" for ext in extensions)
+    for name in names:
+        path = os.path.join(directory, name)
+        if os.path.isfile(path) and os.path.getsize(path) > 0:
+            return path
+    return None
 
+async def _download_media(link: str, kind: str, timeout: int) -> str:
     video_id = link.split("v=")[-1].split("&")[0] if "v=" in link else link
     if not video_id or len(video_id) < 3:
         return None
 
-    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-    file_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.mp4")
+    is_audio = kind == "audio"
+    external = AUDIO_DOWNLOAD_PATH if is_audio else VIDEO_DOWNLOAD_PATH
+    extensions = AUDIO_EXTENSIONS if is_audio else VIDEO_EXTENSIONS
 
+    if external:
+        found = _find_external(external, video_id, extensions)
+        if found:
+            return found
+
+    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+    file_path = os.path.join(DOWNLOAD_DIR, f"{video_id}.{'mp3' if is_audio else 'mp4'}")
     if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
         return file_path
 
     try:
-        session = await _get_video_session()
-        async with session.get(
-            f"{config.API_URL1}/download",
-            params={"url": video_id, "type": "video", "api_key": config.API_KEY1},
-        ) as resp:
-            if resp.status != 200:
-                return None
-            async with aiofiles.open(file_path, "wb") as f:
-                async for chunk in resp.content.iter_chunked(131072):
-                    await f.write(chunk)
-
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                f"{config.API_URL1}/download",
+                params={"url": video_id, "type": kind, "api_key": config.API_KEY1},
+                timeout=aiohttp.ClientTimeout(total=timeout)
+            ) as resp:
+                if resp.status != 200:
+                    return None
+                if external:
+                    found = _find_external(external, video_id, extensions, resp)
+                    if found:
+                        return found
+                with open(file_path, "wb") as f:
+                    async for chunk in resp.content.iter_chunked(131072):
+                        f.write(chunk)
         if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
             return file_path
         return None
@@ -87,6 +98,77 @@ async def download_video(link: str) -> str:
             except Exception:
                 pass
         return None
+
+
+async def download_song(link: str) -> str:
+    return await _download_media(link, "audio", 300)
+
+
+async def download_video(link: str) -> str:
+    return await _download_media(link, "video", 600)
+
+
+async def _download_audio_fallen(link: str, fallen: FallenApi) -> str:
+    """Download audio using Fallen API, fallback to API 2 on failure."""
+    try:
+        track = await fallen.get_track(link)
+        if track and track.cdnurl:
+            result = await fallen.download_track(track)
+            if result:
+                if os.path.isfile(str(result)):
+                    return result
+                if str(result).startswith("http"):
+                    downloaded = await fallen.download_cdn(
+                        str(result), track_id=track.id, platform=track.platform
+                    )
+                    if downloaded and os.path.isfile(str(downloaded)):
+                        return downloaded
+    except Exception:
+        pass
+    return await _download_media(link, "audio", 300)
+
+
+AUTOPLAY_REQUEST_TIMEOUT = 20
+AUTOPLAY_MAX_RETRIES = 3
+AUTOPLAY_RETRY_DELAY = 1
+AUTOPLAY_RETRYABLE_STATUS = (408, 425, 429, 500, 502, 503, 504)
+
+
+async def get_autoplay(
+    video_id: str,
+    timeout: int = AUTOPLAY_REQUEST_TIMEOUT,
+    retries: int = AUTOPLAY_MAX_RETRIES,
+) -> list:
+    video_id = video_id.split("v=")[-1].split("&")[0] if "v=" in video_id else video_id
+    if not video_id or len(video_id) < 3:
+        return []
+
+    attempt = 0
+    while attempt < retries:
+        attempt += 1
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(
+                    f"{config.API_URL1}/autoplay",
+                    params={"video_id": video_id, "api_key": config.API_KEY1},
+                    timeout=aiohttp.ClientTimeout(total=timeout),
+                ) as resp:
+                    if resp.status == 200:
+                        data = await resp.json()
+                        return data.get("tracks", [])
+                    if resp.status in AUTOPLAY_RETRYABLE_STATUS and attempt < retries:
+                        await asyncio.sleep(AUTOPLAY_RETRY_DELAY)
+                        continue
+                    return []
+        except (asyncio.TimeoutError, aiohttp.ClientError):
+            if attempt < retries:
+                await asyncio.sleep(AUTOPLAY_RETRY_DELAY)
+                continue
+            return []
+        except Exception:
+            return []
+
+    return []
 
 
 class YouTube:
@@ -112,7 +194,7 @@ class YouTube:
                 for entity in message.entities:
                     if entity.type == MessageEntityType.URL:
                         text = message.text or message.caption
-                        return text[entity.offset : entity.offset + entity.length]
+                        return text[entity.offset: entity.offset + entity.length]
             elif message.caption_entities:
                 for entity in message.caption_entities:
                     if entity.type == MessageEntityType.TEXT_LINK:
@@ -241,9 +323,7 @@ class YouTube:
                     continue
         return formats_available, link
 
-    async def slider(
-        self, link: str, query_type: int, videoid: Union[bool, str] = None
-    ):
+    async def slider(self, link: str, query_type: int, videoid: Union[bool, str] = None):
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -269,31 +349,21 @@ class YouTube:
     ) -> str:
         if videoid:
             link = self.base + link
-
-        # For song (audio) downloads, use FallenApi (API_URL/API_KEY)
-        if not video and not songvideo and config.API_KEY and config.API_URL:
-            if file_path := await self.fallen.download_track(link):
-                # songs.py callers (songaudio/songvideo) expect a single string
-                if songaudio:
-                    return file_path
-                return file_path, True
-
-        # For video or fallback downloads, use download_video (API_URL1/API_KEY1)
         try:
-            downloaded_file = await download_video(link)
+            if songaudio or songvideo:
+                # Song command: always use API 2
+                kind = "video" if songvideo else "audio"
+                downloaded_file = await _download_media(
+                    link, kind, 600 if songvideo else 300
+                )
+            elif video:
+                # Streaming video: use API 2
+                downloaded_file = await download_video(link)
+            else:
+                # Streaming audio: use Fallen API
+                downloaded_file = await _download_audio_fallen(link, self.fallen)
             if downloaded_file:
-                # songs.py callers (songaudio/songvideo) expect a single string
-                if songaudio or songvideo:
-                    return downloaded_file
                 return downloaded_file, True
+            return None, False
         except Exception:
-            pass
-
-        # All methods failed
-        if songaudio or songvideo:
-            return None
-        return None, False
-
-    async def close(self):
-        await self.fallen.close()
-        await close_video_session()
+            return None, False

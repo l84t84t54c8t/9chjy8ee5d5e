@@ -1,18 +1,13 @@
-#
-# Copyright (C) 2024 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
-#
-# This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
-# and is released under the MIT License.
-# Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
-#
-# All rights reserved.
+import json
+import re
+import subprocess
 
 
 def get_readable_time(seconds: int) -> str:
     count = 0
     ping_time = ""
     time_list = []
-    time_suffix_list = ["s", "m", "h", "days"]
+    time_suffix_list = ["s", "ᴍ", "ʜ", "ᴅᴀʏs"]
     while count < 4:
         count += 1
         if count < 3:
@@ -42,7 +37,7 @@ def convert_bytes(size: float) -> str:
     while size > power:
         size /= power
         t_n += 1
-    return f"{size:.2f} {power_dict[t_n]}B"
+    return "{:.2f} {}B".format(size, power_dict[t_n])
 
 
 async def int_to_alpha(user_id: int) -> str:
@@ -79,14 +74,79 @@ def seconds_to_min(seconds):
             seconds % 3600 % 60,
         )
         if d > 0:
-            return f"{d:02d}:{h:02d}:{m:02d}:{s:02d}"
+            return "{:02d}:{:02d}:{:02d}:{:02d}".format(d, h, m, s)
         elif h > 0:
-            return f"{h:02d}:{m:02d}:{s:02d}"
+            return "{:02d}:{:02d}:{:02d}".format(h, m, s)
         elif m > 0:
-            return f"{m:02d}:{s:02d}"
+            return "{:02d}:{:02d}".format(m, s)
         elif s > 0:
-            return f"00:{s:02d}"
+            return "00:{:02d}".format(s)
     return "-"
+
+
+def speed_converter(seconds, speed):
+    if str(speed) == str("0.5"):
+        seconds = seconds * 2
+    if str(speed) == str("0.75"):
+        seconds = seconds + ((50 * seconds) // 100)
+    if str(speed) == str("1.5"):
+        seconds = seconds - ((25 * seconds) // 100)
+    if str(speed) == str("2.0"):
+        seconds = seconds - ((50 * seconds) // 100)
+    collect = seconds
+    if seconds is not None:
+        seconds = int(seconds)
+        d, h, m, s = (
+            seconds // (3600 * 24),
+            seconds // 3600 % 24,
+            seconds % 3600 // 60,
+            seconds % 3600 % 60,
+        )
+        if d > 0:
+            convert = "{:02d}:{:02d}:{:02d}:{:02d}".format(d, h, m, s)
+            return convert, collect
+        elif h > 0:
+            convert = "{:02d}:{:02d}:{:02d}".format(h, m, s)
+            return convert, collect
+        elif m > 0:
+            convert = "{:02d}:{:02d}".format(m, s)
+            return convert, collect
+        elif s > 0:
+            convert = "00:{:02d}".format(s)
+            return convert, collect
+    return "-"
+
+
+async def with_autoplay_status(text: str, chat_id: int) -> str:
+    return text
+
+
+def check_duration(file_path):
+    command = [
+        "ffprobe",
+        "-loglevel",
+        "quiet",
+        "-print_format",
+        "json",
+        "-show_format",
+        "-show_streams",
+        file_path,
+    ]
+
+    pipe = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    out, err = pipe.communicate()
+    _json = json.loads(out)
+
+    if "format" in _json:
+        if "duration" in _json["format"]:
+            return float(_json["format"]["duration"])
+
+    if "streams" in _json:
+        for s in _json["streams"]:
+            if "duration" in s:
+                return float(s["duration"])
+
+    return "Unknown"
 
 
 formats = [

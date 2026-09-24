@@ -343,10 +343,9 @@ async def update_(client, message, _):
         url = await pastebin.paste(updates)
         nrs = await response.edit(
             f"<b>⇜ نوێترین گۆڕانکاری لە فایلەکانی بۆت !\n\n➣ دەستی کرد بە نوێکردنەوە\n\nنوێکارییەکان \n\n[Check Upadtes]({url})</b>",
-            disable_web_page_preview=True,
         )
     else:
-        nrs = await response.edit(_final_updates_, disable_web_page_preview=True)
+        nrs = await response.edit(_final_updates_)
     os.system("git stash &> /dev/null && git pull")
 
     try:
@@ -366,7 +365,6 @@ async def update_(client, message, _):
         await response.edit(
             _final_updates_
             + f"<b>⇜ بۆت بە سەرکەوتوویی نوێ دەکرێتەوە\nئێستا چاوەڕێ بکە تاوەکو نوێ دەبێتەوە ⎋</b>",
-            disable_web_page_preview=True,
         )
     except Exception:
         pass

@@ -104,7 +104,7 @@ async def admin_callback(client, query, _):
         await music_on(chat_id)
         await Alina.resume_stream(chat_id)
         await query.message.reply_text(
-            _["admin_4"].format(mention), disable_web_page_preview=True
+            _["admin_4"].format(mention)
         )
     elif command == "Stop" or command == "End":
         try:
@@ -117,7 +117,7 @@ async def admin_callback(client, query, _):
         await Alina.stop_stream(chat_id)
         await set_loop(chat_id, 0)
         await query.message.reply_text(
-            _["admin_9"].format(mention), disable_web_page_preview=True
+            _["admin_9"].format(mention)
         )
     elif command == "Mute":
         if await is_muted(chat_id):
@@ -126,7 +126,7 @@ async def admin_callback(client, query, _):
         await mute_on(chat_id)
         await Alina.mute_stream(chat_id)
         await query.message.reply_text(
-            _["admin_6"].format(mention), disable_web_page_preview=True
+            _["admin_6"].format(mention)
         )
     elif command == "Unmute":
         if not await is_muted(chat_id):
@@ -135,7 +135,7 @@ async def admin_callback(client, query, _):
         await mute_off(chat_id)
         await Alina.unmute_stream(chat_id)
         await query.message.reply_text(
-            _["admin_8"].format(mention), disable_web_page_preview=True
+            _["admin_8"].format(mention)
         )
     elif command == "Loop":
         await query.answer()
@@ -158,7 +158,7 @@ async def admin_callback(client, query, _):
         random.shuffle(check)
         check.insert(0, popped)
         await query.message.reply_text(
-            _["admin_23"].format(mention), disable_web_page_preview=True
+            _["admin_23"].format(mention)
         )
     elif command in ["Skip", "Replay"]:
         check = db.get(chat_id)
@@ -172,7 +172,7 @@ async def admin_callback(client, query, _):
                 if not check:
                     await query.edit_message_text(txt)
                     await query.message.reply_text(
-                        _["admin_10"].format(mention), disable_web_page_preview=True
+                        _["admin_10"].format(mention)
                     )
                     try:
                         return await Alina.stop_stream(chat_id)
@@ -181,7 +181,7 @@ async def admin_callback(client, query, _):
             except Exception:
                 await query.edit_message_text(txt)
                 await query.message.reply_text(
-                    _["admin_10"].format(mention), disable_web_page_preview=True
+                    _["admin_10"].format(mention)
                 )
                 return await Alina.stop_stream(chat_id)
         elif command == "Replay":
@@ -221,7 +221,7 @@ async def admin_callback(client, query, _):
             await query.edit_message_text(txt)
         elif "vid_" in queued:
             mystic = await query.message.reply_text(
-                _["call_8"], disable_web_page_preview=True
+                _["call_8"]
             )
             try:
                 file_path, direct = await youtube.download(

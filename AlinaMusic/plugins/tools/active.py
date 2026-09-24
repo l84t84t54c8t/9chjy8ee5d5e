@@ -51,7 +51,6 @@ async def activevc(_, message: Message):
     else:
         await mystic.edit_text(
             f"**- تێلی دەنگی گرووپەکان :\n\n{text}**",
-            disable_web_page_preview=True,
         )
 
 
@@ -78,7 +77,6 @@ async def activevi_(_, message: Message):
     else:
         await mystic.edit_text(
             f"**- تێلی ڤیدیۆیی گرووپەکان :\n\n{text}**",
-            disable_web_page_preview=True,
         )
 
 

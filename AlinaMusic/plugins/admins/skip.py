@@ -61,7 +61,6 @@ async def skip(cli, message: Message, _, chat_id):
                                         _["admin_10"].format(
                                             message.from_user.first_name
                                         ),
-                                        disable_web_page_preview=True,
                                     )
                                     await Alina.stop_stream(chat_id)
                                 except Exception:
@@ -90,7 +89,6 @@ async def skip(cli, message: Message, _, chat_id):
             if not check:
                 await message.reply_text(
                     _["admin_10"].format(message.from_user.first_name),
-                    disable_web_page_preview=True,
                 )
                 try:
                     return await Alina.stop_stream(chat_id)
@@ -100,7 +98,6 @@ async def skip(cli, message: Message, _, chat_id):
             try:
                 await message.reply_text(
                     _["admin_10"].format(message.from_user.first_name),
-                    disable_web_page_preview=True,
                 )
                 return await Alina.stop_stream(chat_id)
             except Exception:
@@ -134,7 +131,7 @@ async def skip(cli, message: Message, _, chat_id):
         db[chat_id][0]["mystic"] = run
         db[chat_id][0]["markup"] = "tg"
     elif "vid_" in queued:
-        mystic = await message.reply_text(_["call_8"], disable_web_page_preview=True)
+        mystic = await message.reply_text(_["call_8"])
         try:
             file_path, direct = await youtube.download(
                 videoid,

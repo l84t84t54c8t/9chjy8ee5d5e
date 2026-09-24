@@ -44,15 +44,15 @@ async def drop_db(client, db_name):
 
 async def edit_or_reply(mystic, text):
     try:
-        return await mystic.edit_text(text, disable_web_page_preview=True)
+        return await mystic.edit_text(text)
     except FloodWait as e:
         await asyncio.sleep(e.value)
-        return await mystic.edit_text(text, disable_web_page_preview=True)
+        return await mystic.edit_text(text)
     try:
         await mystic.delete()
     except Exception:
         pass
-    return await app.send_message(mystic.chat.id, text, disable_web_page_preview=True)
+    return await app.send_message(mystic.chat.id, text)
 
 
 @app.on_message(filters.command("export") & ~BANNED_USERS)
