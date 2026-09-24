@@ -132,7 +132,7 @@ async def _panel_blocks(_, token, idx, notice=None):
     session = _sessions[token]
     results = session["results"]
     item = results[idx]
-    photo = await get_thumb(item["id"])
+    photo = await gen_thumb(item["id"])
     caption = _["SONG_PANEL"].format(
         item["link"],
         item["title"],
@@ -170,7 +170,7 @@ async def _panel_blocks(_, token, idx, notice=None):
 
 
 async def _status_blocks(item, text):
-    photo = await get_thumb(item["id"])
+    photo = await gen_thumb(item["id"])
     blocks = [_photo_block(photo)]
     blocks += caption_blocks(f"<a href={item['link']}>{item['title']}</a>")
     blocks.append(_row(_button(text, "SONG n", ButtonStyle.PRIMARY)))
@@ -377,7 +377,7 @@ async def _send_file(client, cq, _, item, kind, path, status):
             media = await _prepare_video(path, status, _)
         if os.path.getsize(media.path) > MAX_BYTES:
             raise SongError("SONG_TOO_BIG")
-        thumb = _small_thumb(await get_thumb(item["id"]))
+        thumb = _small_thumb(await gen_thumb(item["id"]))
         seconds = media.duration or item["seconds"]
         caption = _["SONG_CAPTION"].format(
             html.escape(item["title"]),
@@ -536,7 +536,7 @@ async def song_command(client, message, _):
     blocks = await _panel_blocks(_, token, 0)
     await deliver_rich(client, message.chat.id, blocks, replace=mystic)
     for other in results[1:]:
-        asyncio.ensure_future(get_thumb(other["id"]))
+        asyncio.ensure_future(gen_thumb(other["id"]))
 
 
 @app.on_callback_query(filters.regex(r"^SONG ") & ~BANNED_USERS)
@@ -581,7 +581,7 @@ async def _handle(client, cq, _):
         await cq.answer()
         await edit_rich(cq.message, await _panel_blocks(_, token, idx))
         for step in (1, -1):
-            asyncio.ensure_future(get_thumb(session["results"][(idx + step) % total]["id"]))
+            asyncio.ensure_future(gen_thumb(session["results"][(idx + step) % total]["id"]))
         return
     if action not in ("a", "v"):
         return await cq.answer()
