@@ -66,7 +66,7 @@ async def start_comm(client, message: Message, _):
                     reply_markup=keyboard,
                 )
         if name[0:4] == "song":
-            await message.reply_text(_["song_2"])
+            await message.reply_text(_["SONG_USAGE"])
             return
         if name == "mkdwn_help":
             await message.reply(
