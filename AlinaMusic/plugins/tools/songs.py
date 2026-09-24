@@ -384,7 +384,7 @@ async def _send_file(client, cq, _, item, kind, path, status):
             html.escape(item["channel"]),
             item["duration"] or "Live",
             cq.from_user.mention,
-            nand.mention,
+            app.mention,
         )
         chat_id = cq.message.chat.id
         options = {"reply_markup": _final_markup(_, item, cq.from_user.id)}
@@ -593,7 +593,7 @@ async def _handle(client, cq, _):
         return await cq.answer(_["SONG_LIVE"], show_alert=True)
     if item["seconds"] > SONG_DOWNLOAD_DURATION_LIMIT:
         return await cq.answer(
-            _["SONG_TOO_LONG"].format(DURATION_LIMIT_MIN), show_alert=True
+            _["SONG_TOO_LONG"].format(SONG_DOWNLOAD_DURATION), show_alert=True
         )
     _busy.add(key)
     try:
