@@ -547,7 +547,11 @@ async def song_command(client, message, _):
         asyncio.ensure_future(gen_thumb(other["id"]))
 
 
-@app.on_message(filters.command(["yt"]) & ~BANNED_USERS)
+@language
+@app.on_message(
+    filters.command(["yt"], prefixes=["/", "!", "%", ""])
+    & ~BANNED_USERS
+)
 @language
 async def yt_command(client, message, _):
     user = message.from_user
