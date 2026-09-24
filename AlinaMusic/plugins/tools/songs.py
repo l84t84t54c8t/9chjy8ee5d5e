@@ -16,7 +16,7 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from config import BANNED_USERS, SONG_DOWNLOAD_DURATION, SONG_DOWNLOAD_DURATION_LIMIT
 from AlinaMusic import app
 from AlinaMusic.misc import SUDOERS, db
-from AlinaMusic.platforms import youTube
+from AlinaMusic.platforms import youtube
 from AlinaMusic.platforms.youtube import is_external_path
 from AlinaMusic.utils.decorators.language import language, languageCB
 from AlinaMusic.utils.formatters import time_to_seconds
@@ -83,7 +83,7 @@ def _normalize(result):
 
 
 async def _search(query):
-    is_link = await YouTube.exists(query)
+    is_link = await youtube.exists(query)
     search = VideosSearch(query, limit=1 if is_link else RESULT_LIMIT * 2)
     data = (await search.next()).get("result") or []
     items = []
@@ -100,7 +100,7 @@ async def _search(query):
 
 
 async def _query_from(message):
-    url = await YouTube.url(message)
+    url = await youtube.url(message)
     if url:
         return url
     parts = message.text.split(None, 1) if message.text else []
@@ -337,7 +337,7 @@ def _release_download(path):
 
 
 async def _fetch(item, kind):
-    result = await YouTube.download(
+    result = await youtube.download(
         item["id"],
         None,
         songaudio=True if kind == "a" else None,
