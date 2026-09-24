@@ -367,3 +367,7 @@ class YouTube:
             return None, False
         except Exception:
             return None, False
+
+
+    async def close(self):
+        await self.fallen.close()
