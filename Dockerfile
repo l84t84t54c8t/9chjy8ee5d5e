@@ -15,6 +15,7 @@ ENV PATH="${DENO_INSTALL}/bin:${PATH}"
 RUN curl -Ls https://astral.sh/uv/install.sh | sh
 ENV PATH="/root/.local/bin:${PATH}"
 
+RUN pip install --no-cache-dir uv
 
 COPY . .
 
