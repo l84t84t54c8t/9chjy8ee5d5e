@@ -19,13 +19,11 @@ try:
 except RuntimeError:
     _asyncio.set_event_loop(_asyncio.new_event_loop())
 
-"""
-# from aiohttp import ClientSession
-# try:
-#    from Python_ARQ import ARQ
-# except ImportError:
-#    ARQ = None
-"""
+from aiohttp import ClientSession
+try:
+    from Python_ARQ import ARQ
+except ImportError:
+    ARQ = None
 
 from AlinaMusic.core.bot import AlinaBot
 from AlinaMusic.core.dir import dirr
@@ -34,7 +32,7 @@ from AlinaMusic.core.userbot import Userbot
 from AlinaMusic.misc import dbb, heroku
 
 from .logging import LOGGER
-# from config import ARQ_API_URL, ARQ_API_KEY
+from config import ARQ_API_URL, ARQ_API_KEY
 
 # Directories
 dirr()
@@ -53,15 +51,15 @@ userbot = Userbot()
 
 HELPABLE = {}
 
-# aiohttpsession = None
-# arq = None
+aiohttpsession = None
+arq = None
 
-# async def initialize_clients():
-#    global aiohttpsession, arq
-#    print("[INFO]: INITIALIZING AIOHTTP SESSION")
-#    aiohttpsession = ClientSession()
-#    if ARQ is not None:
-#        print("[INFO]: INITIALIZING ARQ CLIENT")
-#        arq = ARQ(ARQ_API_URL, ARQ_API_KEY, aiohttpsession)
-#    else:
-#        print("[WARNING]: ARQ module not available, skipping ARQ initialization")
+async def initialize_clients():
+    global aiohttpsession, arq
+    print("[INFO]: INITIALIZING AIOHTTP SESSION")
+    aiohttpsession = ClientSession()
+    if ARQ is not None:
+        print("[INFO]: INITIALIZING ARQ CLIENT")
+        arq = ARQ(ARQ_API_URL, ARQ_API_KEY, aiohttpsession)
+    else:
+        print("[WARNING]: ARQ module not available, skipping ARQ initialization")
