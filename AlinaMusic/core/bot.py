@@ -15,7 +15,6 @@ import traceback
 from datetime import datetime
 from functools import wraps
 
-from kurimod import listen  # for ask
 from pyrogram import Client, StopPropagation, errors
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import (
@@ -37,6 +36,7 @@ from pyrogram.types import (
     BotCommandScopeChatMember,
     LinkPreviewOptions,
 )
+from kurimod import listen  # noqa: F401 (needed for ask)
 
 import config
 
