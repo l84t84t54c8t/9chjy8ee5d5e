@@ -56,7 +56,7 @@ HELPABLE = {}
 # aiohttpsession = None
 # arq = None
 """
- async def initialize_clients():
+async def initialize_clients():
     global aiohttpsession, arq
     print("[INFO]: INITIALIZING AIOHTTP SESSION")
     aiohttpsession = ClientSession()
