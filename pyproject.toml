@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "AlinaMusic"
-version = "1.5.0"
+version = "1.6.0"
 description = "This is AlinaMusic an updated version of YukkiMusic for streaming in Telegram voice chats."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -50,6 +50,7 @@ dependencies = [
     "googletrans==4.0.2",
     "googlesearch-python==1.3.0",
     "gunicorn==26.2.0",
+    "gradio_client==2.7.1",
     "gTTS==2.5.4",
     "g4f==8.6.1",
     "heroku3==5.2.1",
@@ -86,6 +87,9 @@ dependencies = [
     "urllib3==2.8.0",
     "uvloop==0.23.0",
     "wget==3.2",
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+    "transformers==5.18.0",
     "yt-dlp==2026.8.19",
     "youtube-search-python==1.6.6",
 ]

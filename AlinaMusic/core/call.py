@@ -42,6 +42,7 @@ from AlinaMusic.utils.database import (
     get_active_chats,
     get_assistant,
     get_audio_bitrate,
+    get_autoplay as is_autoplay_on,
     get_lang,
     get_loop,
     get_video_bitrate,
@@ -365,6 +366,77 @@ class Call:
         if video:
             await add_active_video_chat(chat_id)
     
+    async def _enqueue_autoplay_track(self, chat_id: int, finished_track) -> bool:
+        try:
+            if not isinstance(finished_track, dict):
+                return False
+            if not await is_autoplay_on(chat_id):
+                return False
+
+            queued_file = str(finished_track.get("file") or "")
+            if "live_" in queued_file or "index_" in queued_file:
+                return False
+
+            videoid = str(finished_track.get("vidid") or "").strip()
+            if (
+                not videoid
+                or videoid in {"telegram", "soundcloud"}
+                or "saavn" in videoid
+            ):
+                return False
+
+            streamtype = str(finished_track.get("streamtype") or "audio")
+
+            try:
+                seed_seconds = int(finished_track.get("seconds") or 0)
+            except (TypeError, ValueError):
+                seed_seconds = 0
+            max_duration = None
+            if seed_seconds > 0:
+                max_duration = min(max(seed_seconds * 3, 240), 900)
+
+            recommendation = await youtube.autoplay(
+                videoid,
+                finished_track.get("title") or "",
+                max_duration=max_duration,
+            )
+            if not recommendation or not recommendation.get("vidid"):
+                return False
+
+            duration_min = recommendation.get("duration_min")
+            if not isinstance(duration_min, str) or not duration_min:
+                try:
+                    duration_sec = int(recommendation.get("duration_sec") or 0)
+                except (TypeError, ValueError):
+                    duration_sec = 0
+                minutes, seconds = divmod(duration_sec, 60)
+                duration_min = f"{minutes}:{seconds:02d}"
+
+            db.setdefault(chat_id, []).append(
+                {
+                    "title": str(recommendation["title"]).title(),
+                    "dur": duration_min,
+                    "streamtype": streamtype,
+                    "by": "Autoplay",
+                    "user_id": 0,
+                    "chat_id": finished_track.get("chat_id") or chat_id,
+                    "file": f"vid_{recommendation['vidid']}",
+                    "vidid": recommendation["vidid"],
+                    "seconds": recommendation.get("duration_sec") or 0,
+                    "played": 0,
+                    "url": None,
+                }
+            )
+            logger.info(
+                "Autoplay queued next track for chat %s: %s",
+                chat_id,
+                recommendation.get("title"),
+            )
+            return True
+        except Exception as err:
+            logger.warning("Autoplay failed for chat %s: %s", chat_id, err)
+            return False
+
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
         popped = None
@@ -383,8 +455,11 @@ class Call:
                     except Exception:
                         pass
             if not check:
-                await _clear_(chat_id)
-                return await client.leave_call(chat_id)
+                if popped and await self._enqueue_autoplay_track(chat_id, popped):
+                    check = db.get(chat_id) or check
+                else:
+                    await _clear_(chat_id)
+                    return await client.leave_call(chat_id)
         except Exception:
             try:
                 await _clear_(chat_id)

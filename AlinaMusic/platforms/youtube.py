@@ -1,16 +1,16 @@
 import aiohttp
-import asyncio
 import os
 import re
 from typing import Union
 import yt_dlp
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
-from py_yt import VideosSearch, Playlist
+from py_yt import VideosSearch, Playlist, Recommendations
 
 import config
 
 from AlinaMusic import app
+from AlinaMusic.logging import LOGGER
 from AlinaMusic.utils.formatters import time_to_seconds
 from ._api import FallenApi
 
@@ -128,49 +128,6 @@ async def _download_audio_fallen(link: str, fallen: FallenApi) -> str:
     return await _download_media(link, "audio", 300)
 
 
-AUTOPLAY_REQUEST_TIMEOUT = 20
-AUTOPLAY_MAX_RETRIES = 3
-AUTOPLAY_RETRY_DELAY = 1
-AUTOPLAY_RETRYABLE_STATUS = (408, 425, 429, 500, 502, 503, 504)
-
-
-async def get_autoplay(
-    video_id: str,
-    timeout: int = AUTOPLAY_REQUEST_TIMEOUT,
-    retries: int = AUTOPLAY_MAX_RETRIES,
-) -> list:
-    video_id = video_id.split("v=")[-1].split("&")[0] if "v=" in video_id else video_id
-    if not video_id or len(video_id) < 3:
-        return []
-
-    attempt = 0
-    while attempt < retries:
-        attempt += 1
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    f"{config.API_URL1}/autoplay",
-                    params={"video_id": video_id, "api_key": config.API_KEY1},
-                    timeout=aiohttp.ClientTimeout(total=timeout),
-                ) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        return data.get("tracks", [])
-                    if resp.status in AUTOPLAY_RETRYABLE_STATUS and attempt < retries:
-                        await asyncio.sleep(AUTOPLAY_RETRY_DELAY)
-                        continue
-                    return []
-        except (asyncio.TimeoutError, aiohttp.ClientError):
-            if attempt < retries:
-                await asyncio.sleep(AUTOPLAY_RETRY_DELAY)
-                continue
-            return []
-        except Exception:
-            return []
-
-    return []
-
-
 class YouTube:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
@@ -179,6 +136,71 @@ class YouTube:
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
         self.fallen = FallenApi(app)
+
+    def _clean_autoplay_query(self, title: str) -> str:
+        if not title:
+            return ""
+        title = re.sub(r"\[[^\]]*\]|\([^\)]*\)", " ", title)
+        title = re.sub(
+            r"\b(official|video|audio|lyrics?|lyrical|fullscreen|4k|hd|hq|remix|status|song|songs|music|feat\.?|ft\.?|prod\.?|visualizer)\b",
+            " ",
+            title,
+            flags=re.IGNORECASE,
+        )
+        title = re.sub(r"\s+", " ", title).strip()
+        return title[:100]
+
+    def _duration_to_seconds(self, duration: str) -> int:
+        if duration is None:
+            return 0
+        if isinstance(duration, (int, float)):
+            return int(duration)
+        text = str(duration).strip()
+        if not text or text == "None":
+            return 0
+        if text.isdigit():
+            return int(text)
+        try:
+            return int(time_to_seconds(text) or 0)
+        except Exception:
+            return 0
+
+    def _format_autoplay_candidate(
+        self,
+        result: dict,
+        current_videoid: str,
+        max_duration: Union[int, None] = None,
+    ) -> Union[dict, None]:
+        if not isinstance(result, dict):
+            return None
+        videoid = result.get("id")
+        duration_min = result.get("duration")
+        if not videoid or str(videoid) == str(current_videoid):
+            return None
+        duration_sec = self._duration_to_seconds(duration_min)
+        if not duration_sec or duration_sec > config.DURATION_LIMIT:
+            return None
+        if max_duration and duration_sec > max_duration:
+            return None
+        title = result.get("title")
+        thumbnails = result.get("thumbnails") or []
+        first_thumb = (
+            thumbnails[0] if isinstance(thumbnails, list) and thumbnails else None
+        )
+        thumb_url = (
+            first_thumb.get("url") if isinstance(first_thumb, dict) else first_thumb
+        )
+        thumbnail = thumb_url.split("?")[0] if thumb_url else None
+        if not title or not thumbnail:
+            return None
+        return {
+            "title": title,
+            "duration_min": duration_min,
+            "duration_sec": duration_sec,
+            "thumb": thumbnail,
+            "vidid": str(videoid),
+            "link": result.get("link") or f"{self.base}{videoid}",
+        }
 
     async def exists(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
@@ -295,6 +317,80 @@ class YouTube:
             "thumb": thumbnail,
         }
         return track_details, vidid
+
+    async def autoplay(
+        self,
+        videoid: str,
+        title: str = "",
+        max_duration: Union[int, None] = None,
+    ) -> Union[dict, None]:
+        candidates = []
+
+        if videoid and Recommendations is not None:
+            try:
+                related = getattr(Recommendations, "get_related", None) or getattr(
+                    Recommendations, "getRelated", None
+                )
+                if related is not None:
+                    data = await related(f"{self.base}{videoid}", timeout=5)
+                    if isinstance(data, dict):
+                        candidates = data.get("result") or []
+                    elif isinstance(data, list):
+                        candidates = data
+            except Exception as err:
+                LOGGER(__name__).warning(
+                    "Autoplay recommendations failed for %s: %s", videoid, err
+                )
+
+        if not candidates:
+            query = self._clean_autoplay_query(title)
+            if not query:
+                return None
+            try:
+                search = VideosSearch(query, limit=12)
+                candidates = (await search.next()).get("result", [])
+            except Exception as err:
+                LOGGER(__name__).warning(
+                    "Autoplay fallback search failed for %s: %s", query, err
+                )
+                return None
+
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                continue
+            formatted = self._format_autoplay_candidate(candidate, videoid, max_duration)
+            if formatted:
+                return formatted
+            candidate_id = candidate.get("id")
+            if not candidate_id or candidate_id == videoid:
+                continue
+            try:
+                (
+                    resolved_title,
+                    duration_min,
+                    duration_sec,
+                    thumbnail,
+                    resolved_videoid,
+                ) = await self.details(candidate_id, videoid=True)
+            except Exception:
+                continue
+            if (
+                not resolved_videoid
+                or resolved_videoid == videoid
+                or not duration_sec
+                or duration_sec > config.DURATION_LIMIT
+                or (max_duration and duration_sec > max_duration)
+            ):
+                continue
+            return {
+                "title": resolved_title,
+                "duration_min": duration_min,
+                "duration_sec": duration_sec,
+                "thumb": thumbnail,
+                "vidid": resolved_videoid,
+                "link": f"{self.base}{resolved_videoid}",
+            }
+        return None
 
     async def formats(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
