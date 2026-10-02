@@ -9,6 +9,7 @@
 #
 import asyncio
 import logging
+from collections import deque
 
 from ntgcalls import ConnectionNotFound, TelegramServerError
 from pyrogram.enums import ChatMemberStatus
@@ -61,12 +62,47 @@ from AlinaMusic.utils.thumbnails import gen_thumb
 links = {}
 logger = logging.getLogger(__name__)
 
+AUTOPLAY_HISTORY_LIMIT = 30
+autoplay_history: dict[int, deque] = {}
+
+
+def remember_played(chat_id: int, track) -> None:
+    if not isinstance(track, dict):
+        return
+    videoid = str(track.get("vidid") or "").strip()
+    if not videoid or videoid in {"telegram", "soundcloud"} or "saavn" in videoid:
+        return
+    history = autoplay_history.setdefault(chat_id, deque(maxlen=AUTOPLAY_HISTORY_LIMIT))
+    if history and history[-1]["vidid"] == videoid:
+        return
+    history.append({"vidid": videoid, "title": str(track.get("title") or "").strip()})
+
+
+def _autoplay_exclusions(chat_id: int):
+    exclude_ids = set()
+    exclude_titles = set()
+    for item in db.get(chat_id) or []:
+        if not isinstance(item, dict):
+            continue
+        vidid = str(item.get("vidid") or "").strip()
+        if vidid:
+            exclude_ids.add(vidid)
+        item_title = str(item.get("title") or "").strip()
+        if item_title:
+            exclude_titles.add(item_title)
+    for entry in autoplay_history.get(chat_id, ()):
+        exclude_ids.add(entry["vidid"])
+        if entry.get("title"):
+            exclude_titles.add(entry["title"])
+    return exclude_ids, exclude_titles
+
 
 async def _clear_(chat_id):
     popped = db.pop(chat_id, None)
     if popped:
         await auto_clean(popped)
     db[chat_id] = []
+    autoplay_history.pop(chat_id, None)
     await remove_active_video_chat(chat_id)
     await remove_active_chat(chat_id)
     await set_loop(chat_id, 0)
@@ -395,10 +431,14 @@ class Call:
             if seed_seconds > 0:
                 max_duration = min(max(seed_seconds * 3, 240), 900)
 
+            exclude_ids, exclude_titles = _autoplay_exclusions(chat_id)
+
             recommendation = await youtube.autoplay(
                 videoid,
                 finished_track.get("title") or "",
                 max_duration=max_duration,
+                exclude_ids=exclude_ids,
+                exclude_titles=exclude_titles,
             )
             if not recommendation or not recommendation.get("vidid"):
                 return False
@@ -427,6 +467,7 @@ class Call:
                     "url": None,
                 }
             )
+            remember_played(chat_id, recommendation)
             logger.info(
                 "Autoplay queued next track for chat %s: %s",
                 chat_id,
@@ -448,6 +489,7 @@ class Call:
                 loop = loop - 1
                 await set_loop(chat_id, loop)
             if popped:
+                remember_played(chat_id, popped)
                 await auto_clean(popped)
                 if popped.get("mystic"):
                     try:

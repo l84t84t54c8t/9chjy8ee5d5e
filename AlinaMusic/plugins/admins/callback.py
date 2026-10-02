@@ -24,7 +24,7 @@ from config import (
     lyrical,
 )
 from AlinaMusic import app
-from AlinaMusic.core.call import Alina
+from AlinaMusic.core.call import Alina, remember_played
 from AlinaMusic.misc import SUDOERS, db
 from AlinaMusic.platforms import apple, saavn
 from AlinaMusic.platforms import spotify as spotifyapi
@@ -168,6 +168,7 @@ async def admin_callback(client, query, _):
             try:
                 popped = check.pop(0)
                 if popped:
+                    remember_played(chat_id, popped)
                     await auto_clean(popped)
                 if not check:
                     await query.edit_message_text(txt)
