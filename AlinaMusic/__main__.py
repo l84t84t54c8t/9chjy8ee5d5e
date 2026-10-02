@@ -17,7 +17,6 @@ from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
 from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients, aiohttpsession
-from AlinaMusic.utils.zombie_reaper import zombie_reaper
 from AlinaMusic.core.call import Alina
 from AlinaMusic.platforms import youtube
 from AlinaMusic.misc import sudo
@@ -141,29 +140,12 @@ async def init():
         
     await Alina.decorators()
 
-    # -- Zombie process prevention --
-    # On Linux, install SIGCHLD handler so the kernel auto-reaps children
-    # spawned from worker threads (yt-dlp -> ffmpeg/ffprobe).
-    if sys.platform != "win32":
-        try:
-            signal.signal(signal.SIGCHLD, signal.SIG_IGN)
-            logger.info("SIGCHLD set to SIG_IGN (auto-reap children)")
-        except OSError as e:
-            logger.warning("Could not set SIGCHLD handler: %s", e)
-
-    # Periodic fallback reaper for any zombies the signal handler misses
-    reaper_task = asyncio.create_task(zombie_reaper(interval=30))
-    logger.info("Zombie reaper background task started")
-
     LOGGER("AlinaMusic").info("AlinaMusic Started Successfully")
     try:
         await idle()
     except (KeyboardInterrupt, asyncio.CancelledError):
         logger.info("Received Ctrl+C. Shutting down AlinaMusic...")
     finally:
-        reaper_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await reaper_task
         await shutdown()
 
 
