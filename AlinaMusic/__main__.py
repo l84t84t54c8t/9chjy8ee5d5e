@@ -16,7 +16,9 @@ from pyrogram import idle
 from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
-from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients, aiohttpsession
+from AlinaMusic import HELPABLE, LOGGER, app, userbot
+
+# initialize_clients, aiohttpsession
 from AlinaMusic.core.call import Alina
 from AlinaMusic.platforms import youtube
 from AlinaMusic.misc import sudo
@@ -51,13 +53,14 @@ async def init():
                     logger.info("Shutdown task cancelled during Ctrl+C, continuing...")
                 elif isinstance(result, Exception):
                     logger.warning(f"Error during shutdown: {result}")
-
+        """
         if aiohttpsession and not aiohttpsession.closed:
             with suppress(asyncio.CancelledError):
                 logger.info("Closing aiohttp session...")
                 await aiohttpsession.close()
                 logger.info("aiohttp session closed.")
-
+        """
+        
     if len(config.STRING_SESSIONS) == 0:
         logger.error("No Assistant Clients Vars Defined!.. Exiting Process.")
         return
@@ -75,7 +78,7 @@ async def init():
     except Exception:
         pass
     await sudo()
-    await initialize_clients()
+    # await initialize_clients()
     await app.start()
     started_services["app"] = True
     for mod in app.load_plugins_from("AlinaMusic/plugins"):
