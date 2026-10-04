@@ -43,34 +43,6 @@ import config
 from ..logging import LOGGER
 
 
-def _patch_pyromod_listener_guard() -> None:
-    """Guard pyromod listener checks against service updates without from_user."""
-    try:
-        from pyromod.listen import message_handler as _pmh
-    except Exception:
-        return
-
-    mh_cls = getattr(_pmh, "MessageHandler", None)
-    if mh_cls is None:
-        return
-
-    original_check = getattr(mh_cls, "check_if_has_matching_listener", None)
-    if not callable(original_check) or getattr(mh_cls, "_alina_guarded", False):
-        return
-
-    async def guarded_check(self, client, message):
-        # Some updates (e.g. service messages) may not have from_user.
-        if message is None or getattr(message, "from_user", None) is None:
-            return False
-        return await original_check(self, client, message)
-
-    mh_cls.check_if_has_matching_listener = guarded_check
-    mh_cls._alina_guarded = True
-
-
-_patch_pyromod_listener_guard()
-
-
 
 class AlinaBot(Client):
     def __init__(self, *args, **kwargs):
