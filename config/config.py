@@ -242,6 +242,38 @@ STRING_SESSIONS = parse_list(getenv("STRING_SESSIONS", ""))
 
 
 # DONT TOUCH or EDIT codes after this line
+
+# Anti-NSFW Detection Settings
+NSFW_MODEL_NAME = getenv("NSFW_MODEL_NAME", "Falconsai/nsfw_image_detection")
+NSFW_THRESHOLD = float(getenv("NSFW_THRESHOLD", "0.7"))
+NSFW_TORCH_DEVICE = getenv("NSFW_TORCH_DEVICE", "auto")
+NSFW_TORCH_NUM_THREADS = int(getenv("NSFW_TORCH_NUM_THREADS", "0"))
+NSFW_MAX_IMAGE_SIZE_MB = int(getenv("NSFW_MAX_IMAGE_SIZE_MB", "10"))
+NSFW_MAX_VIDEO_SIZE_MB = int(getenv("NSFW_MAX_VIDEO_SIZE_MB", "50"))
+NSFW_MAX_VIDEO_FRAMES = int(getenv("NSFW_MAX_VIDEO_FRAMES", "8"))
+NSFW_VIDEO_FRAME_INTERVAL = float(getenv("NSFW_VIDEO_FRAME_INTERVAL", "2.0"))
+NSFW_DOWNLOAD_TIMEOUT = int(getenv("NSFW_DOWNLOAD_TIMEOUT", "30"))
+NSFW_PROCESSING_TIMEOUT = int(getenv("NSFW_PROCESSING_TIMEOUT", "60"))
+NSFW_INFERENCE_CONCURRENCY = int(getenv("NSFW_INFERENCE_CONCURRENCY", "2"))
+NSFW_SAFE_CACHE_TTL_SECONDS = int(getenv("NSFW_SAFE_CACHE_TTL_SECONDS", "86400"))
+
+# NSFW Fallback (online API)
+NSFW_FALLBACK_ENABLED = is_bool(getenv("NSFW_FALLBACK_ENABLED", "False"))
+NSFW_FALLBACK_PROVIDER = getenv("NSFW_FALLBACK_PROVIDER", "huggingface")
+NSFW_FALLBACK_URL = getenv("NSFW_FALLBACK_URL", "")
+NSFW_FALLBACK_THRESHOLD = float(getenv("NSFW_FALLBACK_THRESHOLD", "0.7"))
+NSFW_FALLBACK_TIMEOUT = int(getenv("NSFW_FALLBACK_TIMEOUT", "15"))
+NSFW_FALLBACK_MIN_LOCAL_SCORE = float(getenv("NSFW_FALLBACK_MIN_LOCAL_SCORE", "0.3"))
+
+REPLICATE_API_TOKEN = getenv("REPLICATE_API_TOKEN")  # optional
+REPLICATE_API_TOKENS = getenv("REPLICATE_API_TOKENS", "")  # optional comma-separated pool
+GENVID_USE_PUBLIC_FALLBACKS = getenv("GENVID_USE_PUBLIC_FALLBACKS", "0")
+HF_TOKEN = getenv("HF_TOKEN")  # optional
+HF_TOKENS = getenv("HF_TOKENS", "")  # optional comma-separated pool
+OCR_SPACE_API_KEY = getenv("OCR_SPACE_API_KEY", "helloworld")  # optional shared free key
+ELITE_LLM_API_BASE = getenv("ELITE_LLM_API_BASE", "https://elite-llms.vercel.app/v1")
+ELITE_LLM_API_KEY = getenv("ELITE_LLM_API_KEY", "theelitekey")
+
 BANNED_USERS = _flt.user()
 YTDOWNLOADER = 1
 LOG = 2

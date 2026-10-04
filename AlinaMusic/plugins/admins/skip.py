@@ -14,7 +14,7 @@ from pyrogram.types import InlineKeyboardMarkup, Message
 
 import config
 from AlinaMusic import app
-from AlinaMusic.core.call import Alina
+from AlinaMusic.core.call import Alina, remember_played
 from AlinaMusic.misc import db
 from AlinaMusic.platforms import saavn, youtube
 from AlinaMusic.utils.database import get_loop
@@ -54,6 +54,7 @@ async def skip(cli, message: Message, _, chat_id):
                             except Exception:
                                 return await message.reply_text(_["admin_16"])
                             if popped:
+                                remember_played(chat_id, popped)
                                 await auto_clean(popped)
                             if not check:
                                 try:
@@ -80,6 +81,7 @@ async def skip(cli, message: Message, _, chat_id):
         try:
             popped = check.pop(0)
             if popped:
+                remember_played(chat_id, popped)
                 await auto_clean(popped)
                 if popped.get("mystic"):
                     try:

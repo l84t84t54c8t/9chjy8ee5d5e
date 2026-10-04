@@ -617,30 +617,25 @@ async def mute_off(chat_id: int):
     mute[chat_id] = False
 
 
-async def is_autoplay(chat_id: int) -> bool:
+async def get_autoplay(chat_id: int) -> bool:
     mode = autoplay.get(chat_id)
-    if mode is not None:
+    if mode is None:
+        data = await autoplaydb.find_one({"chat_id": chat_id})
+        if not data:
+            autoplay[chat_id] = False
+            return False
+        mode = bool(data.get("mode"))
+        autoplay[chat_id] = mode
         return mode
-    user = await autoplaydb.find_one({"chat_id": chat_id})
-    if not user:
-        autoplay[chat_id] = False
-        return False
-    autoplay[chat_id] = True
-    return True
+    return bool(mode)
 
 
-async def autoplay_on(chat_id: int):
-    autoplay[chat_id] = True
-    user = await autoplaydb.find_one({"chat_id": chat_id})
-    if not user:
-        await autoplaydb.insert_one({"chat_id": chat_id})
-
-
-async def autoplay_off(chat_id: int):
-    autoplay[chat_id] = False
-    user = await autoplaydb.find_one({"chat_id": chat_id})
-    if user:
-        await autoplaydb.delete_one({"chat_id": chat_id})
+async def set_autoplay(chat_id: int, mode: bool):
+    enabled = bool(mode)
+    autoplay[chat_id] = enabled
+    await autoplaydb.update_one(
+        {"chat_id": chat_id}, {"$set": {"mode": enabled}}, upsert=True
+    )
 
 
 # Pause-Skip

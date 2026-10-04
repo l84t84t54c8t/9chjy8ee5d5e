@@ -16,6 +16,7 @@ gunicorn==26.0.0
 gTTS==2.5.4
 g4f==7.6.6
 heroku3==5.2.1
+httpx==0.28.1
 kurigram==2.2.24
 lyricsgenius==3.12.2
 mutagen==1.47.0
@@ -24,6 +25,7 @@ motor==3.7.1
 nekos.py==1.1.0
 ntgcalls==2.2.4
 numpy==2.4.6
+opencv-python-headless==5.0.0.93
 phonenumbers==9.0.32
 pillow==12.2.0
 py-yt-search==0.7.2
@@ -45,7 +47,7 @@ speedtest-cli==2.1.3
 spotipy==2.26.0
 telegraph==2.2.0
 pytgcrypto==1.2.12
-urllib3==2.7.0
+urllib3==2.8.0
 uvloop==0.22.1
 uuid==1.30
 wget==3.2

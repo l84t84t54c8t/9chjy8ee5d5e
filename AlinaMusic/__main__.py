@@ -16,8 +16,9 @@ from pyrogram import idle
 from pytgcalls.exceptions import NoActiveGroupCall
 
 import config
-from AlinaMusic import HELPABLE, LOGGER, app, userbot, initialize_clients, aiohttpsession
-from AlinaMusic.utils.zombie_reaper import zombie_reaper
+from AlinaMusic import HELPABLE, LOGGER, app, userbot
+
+# initialize_clients, aiohttpsession
 from AlinaMusic.core.call import Alina
 from AlinaMusic.platforms import youtube
 from AlinaMusic.misc import sudo
@@ -52,13 +53,14 @@ async def init():
                     logger.info("Shutdown task cancelled during Ctrl+C, continuing...")
                 elif isinstance(result, Exception):
                     logger.warning(f"Error during shutdown: {result}")
-
+        """
         if aiohttpsession and not aiohttpsession.closed:
             with suppress(asyncio.CancelledError):
                 logger.info("Closing aiohttp session...")
                 await aiohttpsession.close()
                 logger.info("aiohttp session closed.")
-
+        """
+        
     if len(config.STRING_SESSIONS) == 0:
         logger.error("No Assistant Clients Vars Defined!.. Exiting Process.")
         return
@@ -76,7 +78,7 @@ async def init():
     except Exception:
         pass
     await sudo()
-    await initialize_clients()
+    # await initialize_clients()
     await app.start()
     started_services["app"] = True
     for mod in app.load_plugins_from("AlinaMusic/plugins"):
@@ -141,29 +143,12 @@ async def init():
         
     await Alina.decorators()
 
-    # -- Zombie process prevention --
-    # On Linux, install SIGCHLD handler so the kernel auto-reaps children
-    # spawned from worker threads (yt-dlp -> ffmpeg/ffprobe).
-    if sys.platform != "win32":
-        try:
-            signal.signal(signal.SIGCHLD, signal.SIG_IGN)
-            logger.info("SIGCHLD set to SIG_IGN (auto-reap children)")
-        except OSError as e:
-            logger.warning("Could not set SIGCHLD handler: %s", e)
-
-    # Periodic fallback reaper for any zombies the signal handler misses
-    reaper_task = asyncio.create_task(zombie_reaper(interval=30))
-    logger.info("Zombie reaper background task started")
-
     LOGGER("AlinaMusic").info("AlinaMusic Started Successfully")
     try:
         await idle()
     except (KeyboardInterrupt, asyncio.CancelledError):
         logger.info("Received Ctrl+C. Shutting down AlinaMusic...")
     finally:
-        reaper_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await reaper_task
         await shutdown()
 
 

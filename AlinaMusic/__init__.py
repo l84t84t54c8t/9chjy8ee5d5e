@@ -19,11 +19,13 @@ try:
 except RuntimeError:
     _asyncio.set_event_loop(_asyncio.new_event_loop())
 
+"""
 from aiohttp import ClientSession
 try:
     from Python_ARQ import ARQ
 except ImportError:
     ARQ = None
+"""
 
 from AlinaMusic.core.bot import AlinaBot
 from AlinaMusic.core.dir import dirr
@@ -51,9 +53,10 @@ userbot = Userbot()
 
 HELPABLE = {}
 
-aiohttpsession = None
-arq = None
 
+# aiohttpsession = None
+# arq = None
+"""
 async def initialize_clients():
     global aiohttpsession, arq
     print("[INFO]: INITIALIZING AIOHTTP SESSION")
@@ -63,3 +66,4 @@ async def initialize_clients():
         arq = ARQ(ARQ_API_URL, ARQ_API_KEY, aiohttpsession)
     else:
         print("[WARNING]: ARQ module not available, skipping ARQ initialization")
+"""

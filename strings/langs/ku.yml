@@ -81,6 +81,12 @@ admin_40 : "**ᴜᴘᴠᴏᴛᴇᴅ.**"
 admin_41 : "**ᴛʜᴇ ᴠᴏᴛɪɴɢ ʜᴀs ᴇɴᴅᴇᴅ ʙᴇᴄᴀᴜsᴇ ᴛʜᴇ ᴛʀᴀᴄᴋ ʜᴀs ᴇɴᴅᴇᴅ ғᴏʀ ᴡʜɪᴄʜ ᴛʜᴇ ᴠᴏᴛɪɴɢ ᴡᴀs ᴘʀᴏᴠɪᴅᴇᴅ.**"
 admin_42: "**ғᴀɪʟᴇᴅ ᴛᴏ ᴘᴇʀғᴏʀᴍ ᴛʜɪs ᴀᴄᴛɪᴏɴ ʙᴇᴄᴀᴜsᴇ ғᴏʀ ᴡʜɪᴄʜ ᴛʀᴀᴄᴋ ᴛʜᴇ ᴠᴏᴛɪɴɢ ᴡᴀs ᴘʀᴏᴠɪᴅᴇᴅ ɪs ᴇɪᴛʜᴇʀ ᴇɴᴅᴇᴅ ᴏʀ sᴛᴏᴘᴘᴇᴅ.**"
 
+# Autoplay
+admin_49: "**• Usage :**\n/autoplay [on/off]\n/cautoplay [on/off]"
+admin_50: "**• Autoplay turned on by {0}**"
+admin_51: "**• Autoplay turned off by {0}**"
+admin_52: "**• Autoplay status : {}**"
+
 
 # Bot 
 

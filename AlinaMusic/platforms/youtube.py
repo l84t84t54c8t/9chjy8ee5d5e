@@ -1,16 +1,17 @@
 import aiohttp
-import asyncio
 import os
+import random
 import re
 from typing import Union
 import yt_dlp
 from pyrogram.enums import MessageEntityType
 from pyrogram.types import Message
-from py_yt import VideosSearch, Playlist
+from py_yt import VideosSearch, Playlist, Recommendations
 
 import config
 
 from AlinaMusic import app
+from AlinaMusic.logging import LOGGER
 from AlinaMusic.utils.formatters import time_to_seconds
 from ._api import FallenApi
 
@@ -53,6 +54,7 @@ def _find_external(directory: str, video_id: str, extensions, resp=None):
             return path
     return None
 
+
 async def _download_media(link: str, kind: str, timeout: int) -> str:
     video_id = link.split("v=")[-1].split("&")[0] if "v=" in link else link
     if not video_id or len(video_id) < 3:
@@ -77,7 +79,7 @@ async def _download_media(link: str, kind: str, timeout: int) -> str:
             async with session.get(
                 f"{config.API_URL1}/download",
                 params={"url": video_id, "type": kind, "api_key": config.API_KEY1},
-                timeout=aiohttp.ClientTimeout(total=timeout)
+                timeout=aiohttp.ClientTimeout(total=timeout),
             ) as resp:
                 if resp.status != 200:
                     return None
@@ -128,49 +130,6 @@ async def _download_audio_fallen(link: str, fallen: FallenApi) -> str:
     return await _download_media(link, "audio", 300)
 
 
-AUTOPLAY_REQUEST_TIMEOUT = 20
-AUTOPLAY_MAX_RETRIES = 3
-AUTOPLAY_RETRY_DELAY = 1
-AUTOPLAY_RETRYABLE_STATUS = (408, 425, 429, 500, 502, 503, 504)
-
-
-async def get_autoplay(
-    video_id: str,
-    timeout: int = AUTOPLAY_REQUEST_TIMEOUT,
-    retries: int = AUTOPLAY_MAX_RETRIES,
-) -> list:
-    video_id = video_id.split("v=")[-1].split("&")[0] if "v=" in video_id else video_id
-    if not video_id or len(video_id) < 3:
-        return []
-
-    attempt = 0
-    while attempt < retries:
-        attempt += 1
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
-                    f"{config.API_URL1}/autoplay",
-                    params={"video_id": video_id, "api_key": config.API_KEY1},
-                    timeout=aiohttp.ClientTimeout(total=timeout),
-                ) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        return data.get("tracks", [])
-                    if resp.status in AUTOPLAY_RETRYABLE_STATUS and attempt < retries:
-                        await asyncio.sleep(AUTOPLAY_RETRY_DELAY)
-                        continue
-                    return []
-        except (asyncio.TimeoutError, aiohttp.ClientError):
-            if attempt < retries:
-                await asyncio.sleep(AUTOPLAY_RETRY_DELAY)
-                continue
-            return []
-        except Exception:
-            return []
-
-    return []
-
-
 class YouTube:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
@@ -179,6 +138,90 @@ class YouTube:
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
         self.fallen = FallenApi(app)
+
+    def _clean_autoplay_query(self, title: str) -> str:
+        if not title:
+            return ""
+        title = re.sub(r"\[[^\]]*\]|\([^\)]*\)", " ", title)
+        title = re.sub(
+            r"\b(official|video|audio|lyrics?|lyrical|fullscreen|4k|hd|hq|remix|status|song|songs|music|feat\.?|ft\.?|prod\.?|visualizer)\b",
+            " ",
+            title,
+            flags=re.IGNORECASE,
+        )
+        title = re.sub(r"\s+", " ", title).strip()
+        return title[:100]
+
+    def _normalize_autoplay_title(self, title: str) -> str:
+        cleaned = self._clean_autoplay_query(title).lower()
+        if not cleaned:
+            return ""
+        cleaned = re.sub(r"[^0-9a-z\u0600-\u06ff\s]", " ", cleaned)
+        return re.sub(r"\s+", " ", cleaned).strip()
+
+    def _autoplay_search_queries(self, title: str) -> list:
+        base = self._clean_autoplay_query(title)
+        if not base:
+            return []
+        queries = [base]
+        parts = re.split(r"\s+[-|\u2013]\s+", base)
+        if len(parts) > 1 and len(parts[0]) > 2:
+            queries.append(f"{parts[0]} mix")
+        else:
+            queries.append(f"{base} similar")
+        return queries
+
+    def _duration_to_seconds(self, duration: str) -> int:
+        if duration is None:
+            return 0
+        if isinstance(duration, (int, float)):
+            return int(duration)
+        text = str(duration).strip()
+        if not text or text == "None":
+            return 0
+        if text.isdigit():
+            return int(text)
+        try:
+            return int(time_to_seconds(text) or 0)
+        except Exception:
+            return 0
+
+    def _format_autoplay_candidate(
+        self,
+        result: dict,
+        current_videoid: str,
+        max_duration: Union[int, None] = None,
+    ) -> Union[dict, None]:
+        if not isinstance(result, dict):
+            return None
+        videoid = result.get("id")
+        duration_min = result.get("duration")
+        if not videoid or str(videoid) == str(current_videoid):
+            return None
+        duration_sec = self._duration_to_seconds(duration_min)
+        if not duration_sec or duration_sec > config.DURATION_LIMIT:
+            return None
+        if max_duration and duration_sec > max_duration:
+            return None
+        title = result.get("title")
+        thumbnails = result.get("thumbnails") or []
+        first_thumb = (
+            thumbnails[0] if isinstance(thumbnails, list) and thumbnails else None
+        )
+        thumb_url = (
+            first_thumb.get("url") if isinstance(first_thumb, dict) else first_thumb
+        )
+        thumbnail = thumb_url.split("?")[0] if thumb_url else None
+        if not title or not thumbnail:
+            return None
+        return {
+            "title": title,
+            "duration_min": duration_min,
+            "duration_sec": duration_sec,
+            "thumb": thumbnail,
+            "vidid": str(videoid),
+            "link": result.get("link") or f"{self.base}{videoid}",
+        }
 
     async def exists(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
@@ -194,7 +237,7 @@ class YouTube:
                 for entity in message.entities:
                     if entity.type == MessageEntityType.URL:
                         text = message.text or message.caption
-                        return text[entity.offset: entity.offset + entity.length]
+                        return text[entity.offset : entity.offset + entity.length]
             elif message.caption_entities:
                 for entity in message.caption_entities:
                     if entity.type == MessageEntityType.TEXT_LINK:
@@ -296,6 +339,134 @@ class YouTube:
         }
         return track_details, vidid
 
+    async def _pick_autoplay_candidate(
+        self,
+        candidates,
+        current_videoid: str,
+        max_duration: Union[int, None],
+        banned_ids: set,
+        banned_titles: set,
+    ) -> Union[dict, None]:
+        valid = []
+        seen = set(banned_titles)
+        resolved = 0
+        for candidate in candidates or []:
+            if not isinstance(candidate, dict):
+                continue
+            candidate_id = str(candidate.get("id") or "").strip()
+            if not candidate_id or candidate_id in banned_ids:
+                continue
+            normalized = self._normalize_autoplay_title(candidate.get("title") or "")
+            if normalized and normalized in seen:
+                continue
+            formatted = self._format_autoplay_candidate(
+                candidate, current_videoid, max_duration
+            )
+            if not formatted and resolved < 5:
+                resolved += 1
+                try:
+                    (
+                        resolved_title,
+                        duration_min,
+                        duration_sec,
+                        thumbnail,
+                        resolved_videoid,
+                    ) = await self.details(candidate_id, videoid=True)
+                except Exception:
+                    continue
+                if (
+                    not resolved_videoid
+                    or str(resolved_videoid) != candidate_id
+                    or not duration_sec
+                    or duration_sec > config.DURATION_LIMIT
+                    or (max_duration and duration_sec > max_duration)
+                ):
+                    continue
+                normalized = self._normalize_autoplay_title(resolved_title)
+                if normalized and normalized in seen:
+                    continue
+                formatted = {
+                    "title": resolved_title,
+                    "duration_min": duration_min,
+                    "duration_sec": duration_sec,
+                    "thumb": thumbnail,
+                    "vidid": str(resolved_videoid),
+                    "link": f"{self.base}{resolved_videoid}",
+                }
+            if not formatted:
+                continue
+            if normalized:
+                seen.add(normalized)
+            valid.append(formatted)
+        if not valid:
+            return None
+        random.shuffle(valid)
+        return valid[0]
+
+    async def autoplay(
+        self,
+        videoid: str,
+        title: str = "",
+        max_duration: Union[int, None] = None,
+        exclude_ids=None,
+        exclude_titles=None,
+    ) -> Union[dict, None]:
+        banned_ids = {str(v) for v in (exclude_ids or ()) if v}
+        banned_ids.add(str(videoid or ""))
+        banned_titles = set()
+        for value in exclude_titles or ():
+            normalized = self._normalize_autoplay_title(value)
+            if normalized:
+                banned_titles.add(normalized)
+        seed_title = self._normalize_autoplay_title(title)
+        if seed_title:
+            banned_titles.add(seed_title)
+
+        candidates = []
+
+        if videoid and Recommendations is not None:
+            try:
+                related = getattr(Recommendations, "get_related", None) or getattr(
+                    Recommendations, "getRelated", None
+                )
+                if related is not None:
+                    data = await related(f"{self.base}{videoid}", timeout=5)
+                    if isinstance(data, dict):
+                        candidates = (
+                            data.get("result")
+                            or data.get("related")
+                            or data.get("videos")
+                            or []
+                        )
+                    elif isinstance(data, list):
+                        candidates = data
+            except Exception as err:
+                LOGGER(__name__).warning(
+                    "Autoplay recommendations failed for %s: %s", videoid, err
+                )
+
+        picked = await self._pick_autoplay_candidate(
+            candidates, videoid, max_duration, banned_ids, banned_titles
+        )
+        if picked:
+            return picked
+
+        for query in self._autoplay_search_queries(title):
+            try:
+                search = VideosSearch(query, limit=15)
+                results = (await search.next()).get("result", [])
+            except Exception as err:
+                LOGGER(__name__).warning(
+                    "Autoplay fallback search failed for %s: %s", query, err
+                )
+                continue
+            picked = await self._pick_autoplay_candidate(
+                results, videoid, max_duration, banned_ids, banned_titles
+            )
+            if picked:
+                return picked
+        return None
+
     async def formats(self, link: str, videoid: Union[bool, str] = None):
         if videoid:
             link = self.base + link
@@ -323,7 +494,9 @@ class YouTube:
                     continue
         return formats_available, link
 
-    async def slider(self, link: str, query_type: int, videoid: Union[bool, str] = None):
+    async def slider(
+        self, link: str, query_type: int, videoid: Union[bool, str] = None
+    ):
         if videoid:
             link = self.base + link
         if "&" in link:
@@ -367,7 +540,6 @@ class YouTube:
             return None, False
         except Exception:
             return None, False
-
 
     async def close(self):
         await self.fallen.close()

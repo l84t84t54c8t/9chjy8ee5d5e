@@ -30,7 +30,6 @@ logging.getLogger("pymongo").setLevel(logging.ERROR)
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("pytgcalls").setLevel(logging.CRITICAL)
 logging.getLogger("py_yt").setLevel(logging.CRITICAL)
-logging.getLogger("webrtc").setLevel(logging.INFO)
 
 LOGGERR = logging.getLogger(__name__)
 
