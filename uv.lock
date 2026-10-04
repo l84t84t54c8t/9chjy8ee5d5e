@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 
 [[package]]
@@ -2166,28 +2166,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pyrogram"
-version = "2.0.106"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pyaes" },
-    { name = "pysocks" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/c8/8e/5d09eca17271320bb9a95e50b7e053770aee85b3fd338e8267e7b6b280ae/Pyrogram-2.0.106.tar.gz", hash = "sha256:30202995758fcb6e0f91224704ab7fedefea454297724bd70a6a71a23748c16f", size = 345997, upload-time = "2023-04-30T18:24:45.506Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/37/88/502ec24914d208e06baa6f27ff812f46815bb4f302018ad848ebf518abdf/Pyrogram-2.0.106-py3-none-any.whl", hash = "sha256:32b62b3d93030b1080cbe45b88c0e8790cf4e2179cf3321ede810d48edf97bc7", size = 3573685, upload-time = "2023-04-30T18:24:41.986Z" },
-]
-
-[[package]]
-name = "pysocks"
-version = "1.7.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/bd/11/293dd436aea955d45fc4e8a35b6ae7270f5b8e00b53cf6c024c83b657a11/PySocks-1.7.1.tar.gz", hash = "sha256:3f8804571ebe159c380ac6de37643bb4685970655d3bba243530d6558b799aa0", size = 284429, upload-time = "2019-09-20T02:07:35.714Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/8d/59/b4572118e098ac8e46e399a1dd0f2d85403ce8bbaad9ec79373ed6badaf9/PySocks-1.7.1-py3-none-any.whl", hash = "sha256:2725bd0a9925919b9b51739eea5f9e2bae91e83288108a9ad338b2e3a4435ee5", size = 16725, upload-time = "2019-09-20T02:06:22.938Z" },
-]
-
-[[package]]
 name = "pytgcrypto"
 version = "1.2.12"
 source = { registry = "https://pypi.org/simple" }
@@ -2242,16 +2220,12 @@ wheels = [
 [[package]]
 name = "python-arq"
 version = "6.0.7"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/IQ7amo/python-arq#6fd80daaea852b14cdd985fb5617baad94ce0f7f" }
 dependencies = [
     { name = "aiofiles" },
     { name = "aiohttp" },
     { name = "dotmap" },
-    { name = "pyrogram" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/d5/0a/5b84aa41f4378c3ae00ea1cc0795eb62626cf7d790451ef5b1f1f9f74d2c/python_arq-6.0.7.tar.gz", hash = "sha256:e1176f5d784f9f065f7dee34cd4cbd5034642281d42a250127be086fe8fee089", size = 6971, upload-time = "2024-04-01T18:34:16.145Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/ad/ee4cc9bbedbeec2599c4026488812d8d21b5de84acc79123f40fda6a8537/python_arq-6.0.7-py3-none-any.whl", hash = "sha256:6be85f6d6ee91d3dc2ff08c89bc5727ae2125c580ec156a81d4dbc087e19b823", size = 7074, upload-time = "2024-04-01T18:34:13.998Z" },
+    { name = "kurigram" },
 ]
 
 [[package]]
