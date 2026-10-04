@@ -161,7 +161,6 @@ async def play_playlist_command(client, message, _):
         try:
             return await message.reply(
                 _["playlist_3"],
-                quote=True,
             )
         except Exception:
             return
