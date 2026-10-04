@@ -26,6 +26,7 @@ from AlinaMusic.utils.database import (
     get_aud_bit_name,
     get_authuser,
     get_authuser_names,
+    get_autoplay,
     get_playmode,
     get_playtype,
     get_vid_bit_name,
@@ -35,6 +36,7 @@ from AlinaMusic.utils.database import (
     remove_nonadmin_chat,
     save_audio_bitrate,
     save_video_bitrate,
+    set_autoplay,
     set_playmode,
     set_playtype,
 )
@@ -57,7 +59,7 @@ from strings import command
 @app.on_message(command("SETTINGS_COMMAND") & filters.group & ~BANNED_USERS)
 @language
 async def settings_mar(client, message: Message, _):
-    buttons = setting_markup(_)
+    buttons = setting_markup(_, await get_autoplay(message.chat.id))
     await message.reply_text(
         _["setting_1"].format(message.chat.title, message.chat.id),
         reply_markup=InlineKeyboardMarkup(buttons),
@@ -71,7 +73,7 @@ async def settings_cb(client, query, _):
         await query.answer(_["set_cb_8"])
     except QueryIdInvalid:
         pass
-    buttons = setting_markup(_)
+    buttons = setting_markup(_, await get_autoplay(query.message.chat.id))
     return await query.edit_message_text(
         _["setting_1"].format(
             query.message.chat.title,
@@ -104,7 +106,7 @@ async def settings_back_markup(client, query, _):
         except MessageNotModified:
             pass
     else:
-        buttons = setting_markup(_)
+        buttons = setting_markup(_, await get_autoplay(query.message.chat.id))
         try:
             await query.edit_message_reply_markup(
                 reply_markup=InlineKeyboardMarkup(buttons)
@@ -346,6 +348,26 @@ async def cleanmode_mark(client, query, _):
             await commanddelete_on(chat_id)
             sta = True
         buttons = cleanmode_settings_markup(_, status=cle, dels=sta)
+    try:
+        return await query.edit_message_reply_markup(
+            reply_markup=InlineKeyboardMarkup(buttons)
+        )
+    except MessageNotModified:
+        return
+
+
+# Autoplay / Suggestion Mode
+@app.on_callback_query(filters.regex(pattern=r"^(AUTOPLAY)$") & ~BANNED_USERS)
+@ActualAdminCB
+async def autoplay_mark(client, query, _):
+    chat_id = query.message.chat.id
+    status = not await get_autoplay(chat_id)
+    await set_autoplay(chat_id, status)
+    try:
+        await query.answer(_["ST_B_18"] if status else _["ST_B_19"])
+    except QueryIdInvalid:
+        pass
+    buttons = setting_markup(_, status)
     try:
         return await query.edit_message_reply_markup(
             reply_markup=InlineKeyboardMarkup(buttons)

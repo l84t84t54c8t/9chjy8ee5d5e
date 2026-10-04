@@ -11,7 +11,7 @@
 from pyrogram.types import InlineKeyboardButton
 
 
-def setting_markup(_):
+def setting_markup(_, autoplay: bool | str = None):
     buttons = [
         [
             InlineKeyboardButton(text=_["ST_B_1"], callback_data="AQ"),
@@ -24,6 +24,16 @@ def setting_markup(_):
         [
             InlineKeyboardButton(text=_["ST_B_5"], callback_data="PM"),
             InlineKeyboardButton(text=_["ST_B_7"], callback_data="CM"),
+        ],
+        [
+            InlineKeyboardButton(
+                text=(
+                    f"{_['ST_B_31']} • {_['ST_B_18']}"
+                    if autoplay == True
+                    else f"{_['ST_B_31']} • {_['ST_B_19']}"
+                ),
+                callback_data="AUTOPLAY",
+            ),
         ],
         [
             InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
