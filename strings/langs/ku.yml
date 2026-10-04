@@ -87,6 +87,18 @@ admin_50: "**• Autoplay turned on by {0}**"
 admin_51: "**• Autoplay turned off by {0}**"
 admin_52: "**• Autoplay status : {}**"
 
+# Anti-NSFW
+antinsfw_1 : "**• Anti-NSFW :**\n\n» Status : {0}\n\nNSFW media is automatically deleted in this group."
+antinsfw_2 : "**• Anti-NSFW enabled by {0}**"
+antinsfw_3 : "**• Anti-NSFW disabled by {0}**"
+antinsfw_4 : "**• I need the delete messages permission before enabling Anti-NSFW.**"
+antinsfw_5 : "**• Usage :**\n/antinsfw - settings panel\n/antinsfw on - enable\n/antinsfw off - disable\n/antinsfw status - current status"
+antinsfw_6 : "**• You need to be an admin to use this command.**"
+antinsfw_7 : "{0} NSFW media detected and deleted. Please don't send it again."
+antinsfw_8 : "{0} NSFW media detected, but I can't delete it because I have no delete permission."
+antinsfw_9 : "✅ Enable"
+antinsfw_10 : "❌ Disable"
+
 
 # Bot 
 

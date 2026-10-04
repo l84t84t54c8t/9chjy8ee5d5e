@@ -343,3 +343,8 @@ CHECKSERVED_COMMAND:
   ar: ["فحص الخدمة"]
   ku: ["پشکنینی خزمەتگوزاری"]
   en: ["cs", "checkserved"]
+
+ANTINSFW_COMMAND:
+  ar: ["antinsfw", "حماية"]
+  ku: ["antinsfw", "دژەنەشیاو", "دژە نەشیاو"]
+  en: ["antinsfw"]
