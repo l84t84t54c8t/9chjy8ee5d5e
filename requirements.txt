@@ -32,7 +32,7 @@ py-yt-search==0.7.2
 py-tgcalls==2.3.3
 pyfiglet==1.0.4
 pykeyboard2==0.1.6
-pymongo==4.17.0
+pymongo==4.18.2
 pyromod==3.1.6
 pytube==15.0.0
 pytz==2026.2
