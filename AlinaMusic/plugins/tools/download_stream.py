@@ -5,8 +5,7 @@ import wget
 from AlinaMusic import app
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from youtubesearchpython import SearchVideos
-from youtubesearchpython.__future__ import VideosSearch
+from py_yt import VideosSearch
 from yt_dlp import YoutubeDL
 # from AlinaMusic.platforms.youtube import YouTubeUtils  # <-- API downloader
 
@@ -14,9 +13,10 @@ user_last_CallbackQuery_time = {}
 SPAM_WINDOW_SECONDS = 30
 BANNED_USERS = []
 
-def get_video_info(videoid):
+async def get_video_info(videoid):
     try:
-        results = VideosSearch(videoid, limit=1).result()
+        search = VideosSearch(videoid, limit=1)
+        results = await search.next()
         return results.get("result", [None])[0]
     except:
         return None
@@ -46,7 +46,7 @@ async def download_video(client, CallbackQuery):
         f"**● ꒐ {mention} دەگەڕێم بۆ ڤیدیۆ چاوەڕێ بکە 🧑🏻‍💻**",
     )
 
-    info = get_video_info(videoid)
+    info = await get_video_info(videoid)
     if not info:
         return await pablo.edit(f"**● ꒐ {mention} ڤیدیۆ نەدۆزرایەوە**")
 
@@ -140,8 +140,9 @@ async def download_audio(client, CallbackQuery):
 
     # Search by link or ID
     try:
-        results = SearchVideos(f"https://youtube.com/{videoid}", mode="dict", max_results=1).result()
-        info = results["search_result"][0]
+        search = VideosSearch(f"https://youtube.com/{videoid}", limit=1)
+        results = await search.next()
+        info = results["result"][0]
     except:
         return await pablo.edit(f"**● ꒐ {mention} گۆرانی نەدۆزرایەوە**")
 
