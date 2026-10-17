@@ -656,7 +656,7 @@ SONG_PANEL : "<a href={0}>{1}</a>\n\n<b>کەناڵ :</b> {2}\n<b>ماوە :</b> 
 SONG_BTN_AUDIO : "♪ دەنگ MP3"
 SONG_BTN_VIDEO : "▣ ڤیدیۆ MP4"
 SONG_BTN_WATCH : "یوتیوب"
-SONG_WORD_AUDIO : "دەنگ"
+SONG_WORD_AUDIO : "گۆرانی"
 SONG_WORD_VIDEO : "ڤیدیۆ"
 SONG_STATUS_DOWNLOAD : "وەرگرتنی {0}ت"
 SONG_STATUS_CONVERT : "گۆڕینی فایلەکە"
