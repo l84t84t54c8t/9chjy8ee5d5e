@@ -16,11 +16,13 @@ from io import BytesIO
 
 import httpx
 from aiofiles.os import path as aiopath
+from gpytranslate import Translator
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 from py_yt import VideosSearch
 
 from AlinaMusic import LOGGER
 
+translator = Translator()
 FALLBACK_LOCAL_THUMB = "assets/upic.png"
 
 
