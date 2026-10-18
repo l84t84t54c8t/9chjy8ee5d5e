@@ -314,3 +314,31 @@ async def queue_back(client, query, _):
                     break
         except Exception:
             return
+
+
+@app.on_callback_query(filters.regex(r"^nowplaying_queue (-?\d+)$") & ~BANNED_USERS)
+@languageCB
+async def nowplaying_queue_btn(client, query, _):
+    chat_id = int(query.matches[0].group(1))
+    if not await is_active_chat(chat_id):
+        return await query.answer(_["general_6"], show_alert=True)
+    got = db.get(chat_id)
+    if not got:
+        return await query.answer(_["queue_2"], show_alert=True)
+    if len(got) == 1:
+        return await query.answer(_["queue_5"], show_alert=True)
+    await query.answer()
+    msg = ""
+    for j, x in enumerate(got, 1):
+        if j == 1:
+            msg += f"Current playing:\n\n🏷Title: {x['title']}\nDuration: {x['dur']}\nBy: {x['by']}\n\n"
+        elif j == 2:
+            msg += f"Queued:\n\n🏷Title: {x['title']}\nDuration: {x['dur']}\nBy: {x['by']}\n\n"
+        else:
+            msg += f"🏷Title: {x['title']}\nDuration: {x['dur']}\nBy: {x['by']}\n\n"
+    if "Queued" not in msg or len(msg) < 700:
+        return await query.message.reply_text(msg)
+    if "🏷" in msg:
+        msg = msg.replace("🏷", "")
+    link = await Alinabin(msg)
+    return await query.message.reply_text(_["queue_3"].format(link))

@@ -333,7 +333,7 @@ ST_B_27 : "🏘 المجموعة"
 ST_B_28 : "🏷 القناة"
 ST_B_29 : "🫂 نوع التشغيل"
 ST_B_30 : "🗑 تنظيف الأوامر"
-ST_B_31 : "🧑‍🚀 وضع الاقتراحات"
+ST_B_31 : "🎵 التشغيل التلقائي"
 
 #Song
 SG_B_1 : "↗️ فتح في الخاص"
@@ -569,6 +569,9 @@ RICH_BTN_SKIP : "» تخطي"
 RICH_BTN_QUEUE : "☰ قائمة · {0}"
 RICH_BTN_PLAYNOW : "▷ تشغيل الآن"
 RICH_BTN_END : "▢ إنهاء"
+RICH_BTN_END_QUEUE : "▢ إنهاء القائمة"
+RICH_BTN_AUTOPLAY_ON : "🎵 التشغيل التلقائي ✅"
+RICH_BTN_AUTOPLAY_OFF : "🎵 التشغيل التلقائي ❌"
 RICH_PLAYNOW_GONE : "» هذا المقطع لم يعد في قائمة الانتظار."
 RICH_PLAYNOW_DONE : "➻ يتم التشغيل الآن 🎄\n│ \n└بواسطة : {0} 🥀"
 

@@ -1,6 +1,5 @@
 import aiohttp
 import os
-import random
 import re
 from typing import Union
 import yt_dlp
@@ -163,13 +162,20 @@ class YouTube:
         base = self._clean_autoplay_query(title)
         if not base:
             return []
-        queries = [base]
-        parts = re.split(r"\s+[-|\u2013]\s+", base)
-        if len(parts) > 1 and len(parts[0]) > 2:
-            queries.append(f"{parts[0]} mix")
-        else:
-            queries.append(f"{base} similar")
-        return queries
+        return [base]
+
+    MIXED_TITLE_PATTERN = re.compile(
+        r"\b(mix|mixes|mixed|mixing|megamix|mashup|mashups|medley|compilation|"
+        r"compilations|playlist|playlists|nonstop|non-stop|non stop|radio|"
+        r"bestof|best\s+of|greatesthits|greatest\s+hits|fullalbum|full\s+album|"
+        r"24\s*\/\s*7|looped|extended\s+mix|dj\s+set|dj\s+set)\b",
+        re.IGNORECASE,
+    )
+
+    def _is_mixed_autoplay_title(self, title: str) -> bool:
+        if not title:
+            return True
+        return bool(self.MIXED_TITLE_PATTERN.search(title))
 
     def _duration_to_seconds(self, duration: str) -> int:
         if duration is None:
@@ -346,6 +352,9 @@ class YouTube:
         max_duration: Union[int, None],
         banned_ids: set,
         banned_titles: set,
+        seed_tokens: set = None,
+        seed_artist_tokens: set = None,
+        seed_song_tokens: set = None,
     ) -> Union[dict, None]:
         valid = []
         seen = set(banned_titles)
@@ -355,6 +364,8 @@ class YouTube:
                 continue
             candidate_id = str(candidate.get("id") or "").strip()
             if not candidate_id or candidate_id in banned_ids:
+                continue
+            if self._is_mixed_autoplay_title(candidate.get("title") or ""):
                 continue
             normalized = self._normalize_autoplay_title(candidate.get("title") or "")
             if normalized and normalized in seen:
@@ -382,6 +393,8 @@ class YouTube:
                     or (max_duration and duration_sec > max_duration)
                 ):
                     continue
+                if self._is_mixed_autoplay_title(resolved_title):
+                    continue
                 normalized = self._normalize_autoplay_title(resolved_title)
                 if normalized and normalized in seen:
                     continue
@@ -400,7 +413,26 @@ class YouTube:
             valid.append(formatted)
         if not valid:
             return None
-        random.shuffle(valid)
+        if seed_artist_tokens or seed_song_tokens:
+
+            def _similarity(item):
+                tokens = set(self._normalize_autoplay_title(item["title"]).split())
+                artist_hits = len(tokens & (seed_artist_tokens or set()))
+                song_hits = len(tokens & (seed_song_tokens or set()))
+                song_share = 0
+                if seed_song_tokens:
+                    song_share = song_hits / len(seed_song_tokens)
+                same_song = song_share >= 0.7
+                return (-1 if same_song else 0, artist_hits, -song_hits)
+
+            valid.sort(key=_similarity, reverse=True)
+        elif seed_tokens:
+
+            def _similarity(item):
+                tokens = set(self._normalize_autoplay_title(item["title"]).split())
+                return len(tokens & seed_tokens)
+
+            valid.sort(key=_similarity, reverse=True)
         return valid[0]
 
     async def autoplay(
@@ -419,8 +451,19 @@ class YouTube:
             if normalized:
                 banned_titles.add(normalized)
         seed_title = self._normalize_autoplay_title(title)
+        seed_tokens = set(seed_title.split()) if seed_title else set()
+        seed_artist_tokens = set()
+        seed_song_tokens = set()
         if seed_title:
             banned_titles.add(seed_title)
+            parts = re.split(r"\s+[-|\u2013]\s+", self._clean_autoplay_query(title))
+            if len(parts) > 1 and len(parts[0].strip()) > 2:
+                seed_artist_tokens = set(
+                    self._normalize_autoplay_title(parts[0]).split()
+                )
+                seed_song_tokens = set(self._normalize_autoplay_title(parts[1]).split())
+            else:
+                seed_song_tokens = seed_tokens
 
         candidates = []
 
@@ -446,7 +489,14 @@ class YouTube:
                 )
 
         picked = await self._pick_autoplay_candidate(
-            candidates, videoid, max_duration, banned_ids, banned_titles
+            candidates,
+            videoid,
+            max_duration,
+            banned_ids,
+            banned_titles,
+            seed_tokens,
+            seed_artist_tokens,
+            seed_song_tokens,
         )
         if picked:
             return picked
@@ -461,7 +511,14 @@ class YouTube:
                 )
                 continue
             picked = await self._pick_autoplay_candidate(
-                results, videoid, max_duration, banned_ids, banned_titles
+                results,
+                videoid,
+                max_duration,
+                banned_ids,
+                banned_titles,
+                seed_tokens,
+                seed_artist_tokens,
+                seed_song_tokens,
             )
             if picked:
                 return picked

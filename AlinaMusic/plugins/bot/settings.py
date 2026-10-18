@@ -30,6 +30,7 @@ from AlinaMusic.utils.database import (
     get_playmode,
     get_playtype,
     get_vid_bit_name,
+    is_active_chat,
     is_cleanmode_on,
     is_commanddelete_on,
     is_nonadmin_chat,
@@ -361,6 +362,8 @@ async def cleanmode_mark(client, query, _):
 @ActualAdminCB
 async def autoplay_mark(client, query, _):
     chat_id = query.message.chat.id
+    if not await is_active_chat(chat_id):
+        return await query.answer(_["general_6"], show_alert=True)
     status = not await get_autoplay(chat_id)
     await set_autoplay(chat_id, status)
     try:

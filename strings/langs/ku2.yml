@@ -341,7 +341,7 @@ ST_B_27 : "🏘 گرووپ"
 ST_B_28 : "🏷 کەناڵ"
 ST_B_29 : "🫂 جۆری پەخشکردن"
 ST_B_30 : "🗑 پاککردنەوەی فەرمان"
-ST_B_31 : "🧑‍🚀 دۆخی پێشنیار"
+ST_B_31 : "🎵 لێدانی خۆکار"
 
 # Song Buttons
 SG_B_1 : "↗️ بیکەوە لە تایبەت"
@@ -615,6 +615,9 @@ RICH_BTN_SKIP : "» تێپەڕاندن"
 RICH_BTN_QUEUE : "☰ ڕیز · {0}"
 RICH_BTN_PLAYNOW : "▷ ئێستا لێبدە"
 RICH_BTN_END : "▢ کۆتایی"
+RICH_BTN_END_QUEUE : "▢ کۆتایی ڕیز"
+RICH_BTN_AUTOPLAY_ON : "🎵 لێدانی خۆکار ✅"
+RICH_BTN_AUTOPLAY_OFF : "🎵 لێدانی خۆکار ❌"
 RICH_PLAYNOW_GONE : "» ئەم گۆرانییە چیتر لە ڕیزدا نییە."
 RICH_PLAYNOW_DONE : "➻ ئێستا لێدەدرێت 🎄\n│ \n└لەلایەن : {0} 🥀"
 
