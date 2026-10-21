@@ -28,7 +28,7 @@ ntgcalls==3.0.3
 numpy==2.5.4
 opencv-python-headless==5.0.0.93
 phonenumbers==9.0.41
-pillow==12.3.0
+pillow==13.0.0
 py-yt-search==0.8.0
 py-tgcalls==3.0.0
 pyfiglet==1.0.4
