@@ -287,7 +287,7 @@ class LocalNsfwDetector:
             return False
         return any(
             token in normalized
-            for token in ("nsfw", "porn", "hentai", "sexy", "explicit", "nude", "sexual")
+            for token in ("nsfw", "porn", "hentai", "explicit", "nude", "sexual")
         )
 
 
