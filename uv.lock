@@ -244,7 +244,7 @@ requires-dist = [
     { name = "edge-tts", specifier = "==7.3.1" },
     { name = "filetype", specifier = "==1.2.0" },
     { name = "flask", specifier = "==3.1.3" },
-    { name = "g4f", specifier = "==8.8.0" },
+    { name = "g4f", specifier = "==8.8.1" },
     { name = "geopy", specifier = "==2.5.0" },
     { name = "gitpython", specifier = "==3.2.1" },
     { name = "googlesearch-python", specifier = "==1.3.0" },
@@ -1020,7 +1020,7 @@ wheels = [
 
 [[package]]
 name = "g4f"
-version = "8.8.0"
+version = "8.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -1029,9 +1029,9 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6b/20/19fb600beb1b99d0f339111a0258259407c1cffeba23afc4935d7989031e/g4f-8.8.0.tar.gz", hash = "sha256:df43e209f89337f50f7653d086200fc505e6639d432a2757c9e6b9d81fa16924", size = 825430, upload-time = "2026-10-19T19:25:34.512Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/60/17df32e09690c5e8208ee9703e628d5fb0c5f877438759dad367459df487/g4f-8.8.1.tar.gz", hash = "sha256:4e6b414a8537ab3a1a17c7221e566536fdce4539b04b83edd64fe1e6fe3fb793", size = 826217, upload-time = "2026-10-20T12:42:25.242Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e9/98/48c65b1039ae73ecd7441259996c68a39294465452598fc2fd4e44e4d18d/g4f-8.8.0-py3-none-any.whl", hash = "sha256:e46108f3971b25d8aad46fb459e084a5e77fb3111a086e8f714c76141cd8fbe6", size = 909939, upload-time = "2026-10-19T19:25:32.356Z" },
+    { url = "https://files.pythonhosted.org/packages/08/a9/019db3bdbc954a906f626b3d36c43b645674bfa2a68c70dd7e7789a815d5/g4f-8.8.1-py3-none-any.whl", hash = "sha256:5e068c43e5f9a5dcd1d1b83206ced566f101248c7f1626c635e8d247b11a07ed", size = 911516, upload-time = "2026-10-20T12:42:22.784Z" },
 ]
 
 [[package]]
@@ -2040,11 +2040,11 @@ wheels = [
 
 [[package]]
 name = "parse"
-version = "1.22.3"
+version = "1.22.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/64/47/3d816e5e8f65b17667a4fcc672806d9ecf3dd997691d56ae5345a445b653/parse-1.22.3.tar.gz", hash = "sha256:7e79bb39c72c3bf1613510fd5cdffe5baa9a7873892bef1d4566f1672c8a42f4", size = 37944, upload-time = "2026-10-10T17:29:41.029Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/0f/4bada23d2848aaa61f3577181dbd83895fa49fb9beb406835ed7eaca1b96/parse-1.22.4.tar.gz", hash = "sha256:706d458feed5a81b02768d3156e8070baf6cee7d150a3a3c0cd43101a875c3b5", size = 40279, upload-time = "2026-10-20T21:16:07.702Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/04/07/5c578992b965e9c5101c7ad377440ca250769b34542a1781ab06b25c56fc/parse-1.22.3-py2.py3-none-any.whl", hash = "sha256:2cd33a301b5a4b400ee79952f42364fe486e5f10701fbf819fbbab1eab478139", size = 21221, upload-time = "2026-10-10T17:29:39.676Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/5f/fbe039e06108eefad9e6b1f7d915a9c73ca0451700c7d48ce05eaa3a2833/parse-1.22.4-py2.py3-none-any.whl", hash = "sha256:ae430a4477316eed4a9710f642b2db968ec89d5d82e6b0908b8169673b476847", size = 21919, upload-time = "2026-10-20T21:16:06.547Z" },
 ]
 
 [[package]]
@@ -2946,11 +2946,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "84.2.0"
+version = "84.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/63/40/e2c41d00a4bfea5548c31420a74c6cf149cc0e7c36b45c4c82202ce867aa/setuptools-84.2.0.tar.gz", hash = "sha256:6f445ca2ce864605f81e223f262b4c94ffcb9a4a63473bae0ed7be5aab0291da", size = 1227656, upload-time = "2026-10-19T20:38:03.407Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dd/a2/2e1af99d56c8145aa69496026c7e5fd7b6ec759b500c3ad697e2062832dc/setuptools-84.2.0-py3-none-any.whl", hash = "sha256:8cc107ac7a403105dc8d6477664171f36135fab26adf8b5e0edaebc313f39b21", size = 875816, upload-time = "2026-10-19T20:38:01.629Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]
