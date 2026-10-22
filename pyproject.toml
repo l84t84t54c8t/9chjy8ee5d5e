@@ -84,7 +84,7 @@ dependencies = [
     "wget==3.2",
     "torch==2.14.1",
     "transformers==5.20.2",
-    "yt-dlp==2026.8.19",
+    "yt-dlp==2026.10.21",
 ]
 
 [project.urls]
