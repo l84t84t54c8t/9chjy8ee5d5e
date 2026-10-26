@@ -201,8 +201,12 @@ async def _run(*cmd, timeout):
     )
     try:
         out, _err = await asyncio.wait_for(proc.communicate(), timeout)
-    except asyncio.TimeoutError:
-        proc.kill()
+    except (asyncio.TimeoutError, asyncio.CancelledError):
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
+        await proc.wait()  # reap the process so it doesn't stay a zombie
         raise
     return proc.returncode, out
 
