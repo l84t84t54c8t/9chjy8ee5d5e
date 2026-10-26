@@ -238,7 +238,7 @@ requires-dist = [
     { name = "aiofiles", specifier = "==25.1.0" },
     { name = "aiohttp", specifier = "==3.14.5" },
     { name = "apscheduler", specifier = "==3.11.3" },
-    { name = "cachetools", specifier = "==7.2.4" },
+    { name = "cachetools", specifier = "==7.2.5" },
     { name = "cryptography", specifier = ">=50.0.2" },
     { name = "edge-tts", specifier = "==7.3.1" },
     { name = "filetype", specifier = "==1.2.0" },
@@ -265,7 +265,7 @@ requires-dist = [
     { name = "pillow", specifier = "==13.0.0" },
     { name = "psutil", specifier = "==7.2.2" },
     { name = "py-tgcalls", specifier = "==3.0.0" },
-    { name = "py-yt-search", specifier = "==0.8.0" },
+    { name = "py-yt-search", specifier = "==0.8.1" },
     { name = "pycryptodome", specifier = "==4.2.0" },
     { name = "pydantic", specifier = "==2.14.1" },
     { name = "pydub", specifier = "==0.25.1" },
@@ -385,11 +385,11 @@ wheels = [
 
 [[package]]
 name = "cachetools"
-version = "7.2.4"
+version = "7.2.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3a/5d/15ea0494ebcb9062c7ca79bf026cbba380a50538ae73753fb40bdffa79e2/cachetools-7.2.4.tar.gz", hash = "sha256:e0203b04b75fe13e62098eeb5b2018c4eb1a14c04e2b5b450e70db3ee7e92ec5", size = 44251, upload-time = "2026-10-19T19:09:44.931Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/e5/43f9a3f926cc182a0ee95cfd53ec0b5ac0e2cdafa184af6fc50166fd03fd/cachetools-7.2.5.tar.gz", hash = "sha256:a2223b80de434291ddf4c105354e533bbaf4d29382f5d1bc3e4b9332cb31061e", size = 46088, upload-time = "2026-10-25T08:53:17.172Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/4c/694f7d44f2399b3901232d6ded1c88442a02fc8141936396d9289d951848/cachetools-7.2.4-py3-none-any.whl", hash = "sha256:4cfbebf3eec4040d2073b19c460511ad47eef7b852dbf9a0d385099b4dafa31e", size = 18571, upload-time = "2026-10-19T19:09:43.296Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/bd/bd8f45fbdf05ce06dbadda61bf0a09844bb0cf0a048d7f5c4a368d437e24/cachetools-7.2.5-py3-none-any.whl", hash = "sha256:9033308cc26b678784a27b096aab1541b9e698d785c3e9918b691ccd458d88df", size = 19132, upload-time = "2026-10-25T08:53:15.638Z" },
 ]
 
 [[package]]
@@ -2221,14 +2221,14 @@ wheels = [
 
 [[package]]
 name = "py-yt-search"
-version = "0.8.0"
+version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/39/29/6c4270fc835f1aefd8428ba148b61f555d461a519a5901b9966ea9773b3e/py_yt_search-0.8.0.tar.gz", hash = "sha256:4fe95b366c5b800a4b85385b457b136cdf51ec6f6bc871fddf1fea74e4635b2a", size = 671030, upload-time = "2026-08-30T05:34:08.526Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/34/a0/f86a181a7f3ec714d44242839ee6db92c96ef8223c6caa304e6f66f89861/py_yt_search-0.8.1.tar.gz", hash = "sha256:d64c326629315be4c67fcdb9c8a7211c3c6c1ca7308e7329463dc94a5e846b4d", size = 739344, upload-time = "2026-10-25T17:45:28.644Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/36/c9/a36dae5d0ecb2763752a39cb53cb4e3e0a074e2b66ddbfad0bf666274817/py_yt_search-0.8.0-py3-none-any.whl", hash = "sha256:c8f1ef45f5637b952e018438df183e77919a43125b13b648bf506668a2e35a9f", size = 684928, upload-time = "2026-08-30T05:34:06.672Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/52/318ffd1a05c1ba025ab8540b026741ad9145b40f302dda9b0d21d3200858/py_yt_search-0.8.1-py3-none-any.whl", hash = "sha256:5a186b9302f6b8d3f9b600aed39b0d2eed5993e0e01658d02e19838b6bb21e9e", size = 753113, upload-time = "2026-10-25T17:45:26.909Z" },
 ]
 
 [[package]]
