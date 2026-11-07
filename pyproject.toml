@@ -59,7 +59,7 @@ dependencies = [
     "motor==3.7.1",
     "nekos.py==1.1.0",
     "ntgcalls==3.0.6",
-    "phonenumbers==9.0.42",
+    "phonenumbers==9.0.43",
     "pillow==13.0.0",
     "py-yt-search==0.8.2",
     "py-tgcalls==3.0.0",
@@ -83,7 +83,7 @@ dependencies = [
     "uvloop==0.23.0",
     "wget==3.2",
     "torch==2.15.0",
-    "transformers==5.22.1",
+    "transformers==5.22.2",
     "yt-dlp==2026.10.26",
 ]
 
