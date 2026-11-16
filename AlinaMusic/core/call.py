@@ -113,10 +113,7 @@ class Call:
         self.calls = []
 
         for client in userbot.clients:
-            pycall = PyTgCalls(
-                client,
-                cache_duration=100,
-            )
+            pycall = PyTgCalls(client)
             self.calls.append(pycall)
 
     async def pause_stream(self, chat_id: int):
