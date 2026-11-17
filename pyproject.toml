@@ -50,7 +50,7 @@ dependencies = [
     "gradio_client==2.7.1",
     "heroku3==5.2.1",
     "httpx==0.28.1",
-    "kuricrypt+=0.1.2",
+    "kuricrypt==0.1.2",
     "kurigram==2.2.27",
     "kurimod @git+https://github.com/IQ7amo/kurimod.git",
     "lyricsgenius==3.16.0",
