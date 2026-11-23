@@ -1,177 +1,85 @@
-name: Batch Dependency Updates
+name: Update dependencies
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '0 0 * * *'
-  workflow_dispatch:
-
-env:
-  BRANCH_NAME: deps/batch-updates
+  push:
+    paths:
+      - "pyproject.toml"
+      - "**.yml"
 
 jobs:
-  batch-update:
+  deps:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
         with:
-          fetch-depth: 0
+          python-version: '3.12'
 
-      - name: Set up Git user
+      - name: install
+        run: pip install uv jq tomlkit
+
+      - name: update
+        id: update
         run: |
-          git config --global user.name "IQ7amo"
-          git config --global user.email "168920438+IQ7amo@users.noreply.github.com"
+          uv sync --refresh
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install uv jq tomli tomli-w packaging
-          uv venv .venv
-          source .venv/bin/activate
-          uv pip install tomli tomli-w packaging
-
-      - name: Get package versions
-        id: get-versions
-        run: |
-          source .venv/bin/activate
-          uv pip install -e .
-
-          ALL_PKGS=$(uv pip list --format=json)
-          OUTDATED=$(uv pip list --outdated --format=json)
-          VERSION_MAP=$(jq -n --argjson all "$ALL_PKGS" --argjson outdated "$OUTDATED" '
-            ($all | map({(.name): {version: .version}})) +
-            ($outdated | map({(.name): {latest_version: .latest_version}}))
-            | add
-            | with_entries(.value |= (.version // .latest_version // ""))
-          ')
-
-          ENCODED_VERS=$(echo "$VERSION_MAP" | base64 -w0)
-          echo "versions_b64=${ENCODED_VERS}" >> $GITHUB_OUTPUT
-
-          COUNT=$(echo "$OUTDATED" | jq -r 'length')
-          echo "count=${COUNT}" >> $GITHUB_OUTPUT
-
-          PKG_MD=$(echo "$OUTDATED" | jq -r '.[] | "| \(.name) | \(.version) | \(.latest_version) |"')
-          echo "pkg_list_markdown<<EOF" >> $GITHUB_OUTPUT
-          echo "$PKG_MD" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Update pyproject.toml
-        id: update-deps
-        run: |
-          source .venv/bin/activate
           python <<EOF
-          import json, base64
-          import tomli, tomli_w
-          from packaging.requirements import Requirement
+          import json
+          from pathlib import Path
+          import tomlkit
 
-          version_map = json.loads(base64.b64decode("${{ steps.get-versions.outputs.versions_b64 }}"))
+          pyproject_path = Path("pyproject.toml")
+          outdated = json.loads(__import__("subprocess").check_output(
+              ["uv", "pip", "list", "--outdated", "--format", "json"]
+          ))
 
-          with open("pyproject.toml", "rb") as f:
-              pyproject = tomli.load(f)
+          doc = tomlkit.parse(pyproject_path.read_text())
+          sections = [("project", "dependencies"), ("project", "optional-dependencies")]
+          changed = 0
 
-          updated_packages = []
-          state = {"updated": False}
+          for dep in outdated:
+              name = dep["name"]
+              latest = dep["latest_version"]
+              for section, key in sections:
+                  if section in doc and key in doc[section]:
+                      deps = doc[section][key]
+                      for i, d in enumerate(deps):
+                          if isinstance(d, str) and d.lower().startswith(name.lower()):
+                              new_dep = f"{name}=={latest}"
+                              if deps[i] != new_dep:
+                                  deps[i] = new_dep
+                                  changed += 1
 
-          def process_deps(deps):
-              for i, dep in enumerate(deps):
-                  try:
-                      req = Requirement(dep)
-                      spec = next(iter(req.specifier), None)
-                      op = spec.operator if spec else None
+          pyproject_path.write_text(tomlkit.dumps(doc))
 
-                      pkg_name = req.name.lower()
-                      if pkg_name in version_map and version_map[pkg_name]:
-                          old_version = spec.version if spec else "?"
-                          new_version = version_map[pkg_name]
-
-                          if str(old_version) == str(new_version):
-                              continue
-
-                          new_op = op if op else "~="
-                          deps[i] = f"{req.name}{new_op}{new_version}"
-                          updated_packages.append({
-                              "name": req.name,
-                              "old": str(old_version),
-                              "new": str(new_version)
-                          })
-                          state["updated"] = True
-
-                  except Exception as e:
-                      print(f"Skipping invalid requirement {dep}: {e}")
-
-          process_deps(pyproject["project"]["dependencies"])
-
-          if "optional-dependencies" in pyproject["project"]:
-              for group in pyproject["project"]["optional-dependencies"].values():
-                  process_deps(group)
-
-          if state["updated"]:
-              with open("pyproject.toml", "wb") as f:
-                  tomli_w.dump(pyproject, f)
-              print("::set-output name=updates_made::true")
-              print("::set-output name=updated_packages::" + json.dumps(updated_packages))
-          else:
-              print("::set-output name=updates_made::false")
-              print("::set-output name=updated_packages::[]")
+          title = "Update dependencies" if not changed else f"Update dependencies [{changed} packages]"
+          with open("/tmp/title.txt", "w") as f:
+              f.write(title)
           EOF
 
-      - name: Get clean diff of changes
-        id: get-diff
-        run: |
+          uv lock
+
+          echo "title=$(cat /tmp/title.txt)" >> $GITHUB_OUTPUT
           echo "diff<<EOF" >> $GITHUB_OUTPUT
           git diff -U0 pyproject.toml | grep '^[+-][^+-]' >> $GITHUB_OUTPUT || true
           echo "EOF" >> $GITHUB_OUTPUT
 
-      - name: Sync lockfile
-        if: steps.update-deps.outputs.updates_made == 'true'
-        run: |
-          source .venv/bin/activate
-          uv sync --upgrade
-          echo "Lockfile updated via uv sync"
-
-      - name: Generate commit message
-        if: steps.update-deps.outputs.updates_made == 'true'
-        id: commit-message
-        run: |
-          COUNT=$(echo '${{ steps.update-deps.outputs.updated_packages }}' | jq length)
-          echo "commit_title=chore(deps): update $COUNT packages" >> $GITHUB_OUTPUT
-          CHANGES=$(echo '${{ steps.update-deps.outputs.updated_packages }}' | jq -r '.[] | "- \(.name) \(.old) → \(.new)"')
-          echo "commit_body<<EOF" >> $GITHUB_OUTPUT
-          echo "$CHANGES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Create Pull Request
-        if: steps.update-deps.outputs.updates_made == 'true'
-        uses: peter-evans/create-pull-request@v8
+      - name: pull request
+        uses: peter-evans/create-pull-request@v7
         with:
-          title: "${{ steps.commit-message.outputs.commit_title }}"
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update deps"
+          title: ${{ steps.update.outputs.title }}
           body: |
-            Automated dependency updates:
+            Updated dependencies:
 
-            ${{ steps.commit-message.outputs.commit_body }}
-
-            Diff:
             ```diff
-            ${{ steps.get-diff.outputs.diff }}
+            ${{ steps.update.outputs.diff }}
             ```
-          branch: "${{ env.BRANCH_NAME }}"
-          commit-message: "${{ steps.commit-message.outputs.commit_title }}"
-          committer: "IQ7amo <168920438+IQ7amo@users.noreply.github.com>"
-          author: "IQ7amo <168920438+IQ7amo@users.noreply.github.com>"
-          delete-branch: false
-          branch-suffix: ""
-          title-prefix: ""
-
-      - name: No updates found
-        if: steps.update-deps.outputs.updates_made == 'false'
-        run: |
-          echo "No dependency updates available at this time."
+          branch: deps/update-pip-deps
+          delete-branch: true
+          author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
